@@ -1,0 +1,791 @@
+#!/usr/bin/env python3
+"""Compile data/*.csv and data/*.json into one site file.
+
+Stdlib only. A missing optional file does not stop the build. The matching
+section of the dashboard then has no data.
+
+Usage:
+    python3 scripts/compile.py
+    python3 scripts/compile.py --data data --out docs/data.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MEASUREMENT = re.compile(r"(?<![A-Za-z0-9])\d+(?![A-Za-z0-9-])")
+EMPTY_WORDS = {"", "no data", "ไม่มีข้อมูล", "n/a", "na", "null", "none"}
+OPTIONAL_FILES = [
+    "labels.csv",
+    "activities.csv",
+    "pantip_items.csv",
+    "news_items.csv",
+    "summary.json",
+    "coverage.csv",
+    "prices.csv",
+]
+CORE_FILES = [
+    "fb_posts.csv",
+    "fb_comments.csv",
+    "meta_ads.csv",
+    "meta_ads_counts.csv",
+    "x_posts.csv",
+    "x_accounts.csv",
+]
+
+
+def as_bool(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return bool(value)
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return False
+
+
+def parse_dt(value: str):
+    text = (value or "").strip()
+    if text.lower() in EMPTY_WORDS:
+        return None
+    normalised = text
+    match = re.match(r"^(.*?)([+-]\d{2}):(\d{2})$", text)
+    if match:
+        normalised = match.group(1) + match.group(2) + match.group(3)
+    for fmt in (
+        "%Y-%m-%d %H:%M:%S %z",
+        "%Y-%m-%d %H:%M %z",
+        "%Y-%m-%dT%H:%M:%S%z",
+        "%Y-%m-%d",
+    ):
+        try:
+            return datetime.strptime(normalised, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def date_key(value: str) -> str:
+    parsed = parse_dt(value)
+    if not parsed:
+        return ""
+    return parsed.date().isoformat()
+
+
+def week_start(value: str) -> str:
+    parsed = parse_dt(value)
+    if not parsed:
+        return ""
+    monday = parsed.date() - timedelta(days=parsed.date().weekday())
+    return monday.isoformat()
+
+
+def has_measurement(text: str) -> bool:
+    return bool(MEASUREMENT.search(text or ""))
+
+
+def read_csv(folder: Path, name: str, missing: list) -> list | None:
+    path = folder / name
+    if not path.exists():
+        missing.append(name)
+        return None
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        return list(csv.DictReader(handle))
+
+
+def read_json(folder: Path, name: str, missing: list):
+    path = folder / name
+    if not path.exists():
+        missing.append(name)
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def brand_id(raw: str, config: dict) -> str:
+    text = (raw or "").strip()
+    if not text:
+        return ""
+    aliases = config.get("brand_aliases") or {}
+    if text in aliases:
+        return aliases[text]
+    lowered = text.lower()
+    if lowered in aliases:
+        return aliases[lowered]
+    for brand in config.get("brands") or []:
+        if brand.get("id") == lowered or (brand.get("name") or "").lower() == lowered:
+            return brand["id"]
+    pages = config.get("page_brand") or {}
+    if text in pages:
+        return pages[text]
+    return lowered
+
+
+def clean_sources(sources: list) -> list | None:
+    cleaned = []
+    for source in sources:
+        url = (source.get("url") or "").strip()
+        collected = (source.get("collected_at") or "").strip()
+        method = (source.get("method") or "").strip()
+        if not url.startswith("http") or not collected or not method:
+            return None
+        cleaned.append(
+            {
+                "url": url,
+                "collected_at": collected,
+                "method": method,
+                "label": (source.get("label") or "").strip(),
+            }
+        )
+    return cleaned or None
+
+
+def make_metric(display, sources: list) -> dict | None:
+    text = "" if display is None else str(display)
+    if text.strip().lower() in EMPTY_WORDS:
+        return None
+    cleaned = clean_sources(sources)
+    if not cleaned:
+        return None
+    return {
+        "display": text,
+        "summable": bool(re.fullmatch(r"-?\d+", text.strip())),
+        "sources": cleaned,
+    }
+
+
+def cell_metric(display, url, collected_at, method, label="") -> dict | None:
+    return make_metric(
+        display,
+        [{"url": url, "collected_at": collected_at, "method": method, "label": label}],
+    )
+
+
+def split_tags(value: str) -> list:
+    return [part.strip() for part in (value or "").split("|") if part.strip()]
+
+
+def presenter_of(tags: list) -> str:
+    for tag in tags:
+        if tag.lower().startswith("presenter:"):
+            return tag.split(":", 1)[1].strip()
+    return ""
+
+
+def split_list(value: str) -> list:
+    if not value:
+        return []
+    parts = re.split(r"[|,]", value)
+    return [part.strip() for part in parts if part.strip()]
+
+
+def audit(node, path="$") -> None:
+    if isinstance(node, dict):
+        if {"display", "summable", "sources"} <= set(node):
+            sources = node["sources"]
+            if not sources:
+                raise SystemExit(f"metric without sources at {path}")
+            if str(node["display"]).strip().lower() in EMPTY_WORDS:
+                raise SystemExit(f"empty metric at {path}")
+            for source in sources:
+                if not str(source.get("url", "")).startswith("http"):
+                    raise SystemExit(f"metric source has no URL at {path}")
+                if not source.get("collected_at") or not source.get("method"):
+                    raise SystemExit(f"metric source missing date or method at {path}")
+        for key, value in node.items():
+            audit(value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            audit(value, f"{path}[{index}]")
+
+
+def build_items(config, tables, warnings) -> list:
+    items = []
+    methods = config.get("dataset_methods") or {}
+
+    for row in tables.get("fb_posts") or []:
+        url = (row.get("post_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        if not url:
+            warnings.append("fb post skipped: no post_url")
+            continue
+        tags = split_tags(row.get("tags") or "")
+        metrics = {}
+        for key, label in (
+            ("reactions", "reactions"),
+            ("comments", "comments shown on the post"),
+            ("shares", "shares"),
+        ):
+            metric = cell_metric(row.get(key) or "", url, collected, method, label)
+            if metric:
+                metrics[key] = metric
+        items.append(
+            {
+                "id": "fb:" + (row.get("post_id") or url),
+                "kind": "post",
+                "brand": brand_id(row.get("brand"), config),
+                "channel": "facebook",
+                "type": "brand",
+                "presenter": presenter_of(tags),
+                "date": date_key(row.get("datetime")),
+                "datetime": (row.get("datetime") or "").strip(),
+                "week": week_start(row.get("datetime")),
+                "title": (row.get("caption_first_200") or "").strip(),
+                "url": url,
+                "collected_at": collected,
+                "method": method,
+                "metrics": metrics,
+                "tags": tags,
+                "page": "",
+            }
+        )
+
+    for index, row in enumerate(tables.get("fb_comments") or []):
+        url = (row.get("post_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        parent = next((item for item in items if item["url"] == url), None)
+        items.append(
+            {
+                "id": f"comment:{index}:{url}",
+                "kind": "comment",
+                "brand": brand_id(row.get("brand"), config),
+                "channel": "facebook",
+                "type": "public",
+                "presenter": "",
+                "date": parent["date"] if parent else date_key(collected),
+                "datetime": parent["datetime"] if parent else collected,
+                "week": parent["week"] if parent else week_start(collected),
+                "title": (row.get("comment_text") or "").strip(),
+                "url": url,
+                "collected_at": collected,
+                "method": method,
+                "metrics": {},
+                "tags": [],
+                "page": "",
+            }
+        )
+
+    ad_method = methods.get("meta_ads") or ""
+    for row in tables.get("meta_ads") or []:
+        url = (row.get("ad_library_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        page = (row.get("page") or "").strip()
+        items.append(
+            {
+                "id": "ad:" + (row.get("ad_id") or url),
+                "kind": "ad",
+                "brand": brand_id(page, config),
+                "channel": "facebook",
+                "type": "paid",
+                "presenter": "",
+                "date": date_key(row.get("start_date")),
+                "datetime": (row.get("start_date") or "").strip(),
+                "week": week_start(row.get("start_date")),
+                "title": (row.get("text_snippet") or "").strip(),
+                "url": url,
+                "collected_at": collected,
+                "method": ad_method,
+                "metrics": {},
+                "tags": [],
+                "page": page,
+            }
+        )
+
+    for row in tables.get("x_posts") or []:
+        url = (row.get("post_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        metrics = {}
+        for key in ("likes", "reposts", "replies", "quotes"):
+            metric = cell_metric(row.get(key) or "", url, collected, method, key)
+            if metric:
+                metrics[key] = metric
+        post_type = (row.get("post_type") or "").strip().lower()
+        items.append(
+            {
+                "id": "x:" + url,
+                "kind": "post",
+                "brand": brand_id(row.get("brand"), config),
+                "channel": "x",
+                "type": "brand" if post_type == "brand" else "public",
+                "presenter": "",
+                "date": date_key(row.get("datetime")),
+                "datetime": (row.get("datetime") or "").strip(),
+                "week": week_start(row.get("datetime")),
+                "title": (row.get("text") or "").strip(),
+                "url": url,
+                "collected_at": collected,
+                "method": method,
+                "metrics": metrics,
+                "tags": [post_type] if post_type else [],
+                "page": "",
+            }
+        )
+
+    for spec in config.get("item_files") or []:
+        channel = (spec.get("channel") or "").strip().lower()
+        default_type = (spec.get("type") or "public").strip().lower()
+        for index, row in enumerate(tables.get(spec.get("file") or "") or []):
+            url = (row.get("item_url") or "").strip()
+            collected = (row.get("collected_at") or "").strip()
+            method = (row.get("method") or "").strip()
+            title = (row.get("title") or "").strip()
+            text = (row.get("text") or "").strip()
+            items.append(
+                {
+                    "id": f"{channel}:{index}:{url}",
+                    "kind": "post",
+                    "brand": brand_id(row.get("brand"), config),
+                    "channel": channel,
+                    "type": default_type,
+                    "presenter": "",
+                    "date": date_key(row.get("datetime") or collected),
+                    "datetime": (row.get("datetime") or collected).strip(),
+                    "week": week_start(row.get("datetime") or collected),
+                    "title": title or text,
+                    "url": url,
+                    "collected_at": collected,
+                    "method": method,
+                    "metrics": {},
+                    "tags": [],
+                    "page": (row.get("source_name") or "").strip(),
+                }
+            )
+    return items
+
+
+def apply_labels(items: list, labels: list | None, config: dict, warnings: list) -> bool:
+    if not labels:
+        return False
+    known_types = {entry["id"] for entry in config.get("types") or []}
+    by_url = {}
+    for item in items:
+        by_url.setdefault(item["url"], []).append(item)
+    used = False
+    for index, row in enumerate(labels):
+        url = (row.get("item_url") or "").strip()
+        labeled_at = (row.get("labeled_at") or "").strip()
+        method = (row.get("method") or "").strip() or "human label recorded in labels.csv"
+        if not url.startswith("http") or not labeled_at:
+            warnings.append(f"label row {index + 1} skipped: needs item_url and labeled_at")
+            continue
+        status = (row.get("checky_status") or "").strip().lower() or "pending"
+        if status not in {"pending", "agree", "disagree"}:
+            warnings.append(f"label row {index + 1} has unknown checky_status")
+            status = "pending"
+        label = {
+            "sentiment": (row.get("sentiment") or "").strip(),
+            "topics": split_list(row.get("topics") or ""),
+            "campaign": (row.get("campaign") or "").strip(),
+            "evidence_quote": (row.get("evidence_quote") or "").strip(),
+            "label_version": (row.get("label_version") or "").strip(),
+            "labeled_at": labeled_at,
+            "checky_status": status,
+            "checky_note": (row.get("checky_note") or "").strip(),
+            "method": method,
+        }
+        matches = by_url.get(url) or []
+        if not matches:
+            item = {
+                "id": f"label:{index}:{url}",
+                "kind": "post",
+                "brand": brand_id(row.get("brand"), config),
+                "channel": (row.get("channel") or "").strip().lower(),
+                "type": "public",
+                "presenter": "",
+                "date": date_key(labeled_at),
+                "datetime": labeled_at,
+                "week": week_start(labeled_at),
+                "title": label["evidence_quote"],
+                "url": url,
+                "collected_at": labeled_at,
+                "method": method,
+                "metrics": {},
+                "tags": [],
+                "page": "",
+                "label": label,
+            }
+            raw_type = (row.get("type") or "").strip().lower()
+            if raw_type in known_types:
+                item["type"] = raw_type
+            items.append(item)
+            by_url.setdefault(url, []).append(item)
+            used = True
+            continue
+        raw_type = (row.get("type") or "").strip().lower()
+        for item in matches:
+            item["label"] = label
+            if raw_type in known_types:
+                item["type"] = raw_type
+            if label["evidence_quote"] and not item.get("title"):
+                item["title"] = label["evidence_quote"]
+            used = True
+    return used
+
+
+def build_accounts(rows: list | None, config: dict) -> list:
+    accounts = []
+    for row in rows or []:
+        url = (row.get("profile_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        metrics = {}
+        if url.startswith("http") and collected and method:
+            for key in ("followers", "following", "tweet_count", "nov_2026_brand_posts"):
+                metric = cell_metric(row.get(key) or "", url, collected, method, key)
+                if metric:
+                    metrics[key] = metric
+        last = (row.get("last_post_at") or "").strip()
+        if last.lower() in EMPTY_WORDS:
+            last = ""
+        accounts.append(
+            {
+                "brand": brand_id(row.get("brand"), config),
+                "channel": "x",
+                "handle": (row.get("handle") or "").strip(),
+                "profile_url": url,
+                "name": (row.get("name") or "").strip(),
+                "role": (row.get("account_role") or "").strip(),
+                "collected_at": collected,
+                "method": method,
+                "last_post_at": last,
+                "metrics": metrics,
+            }
+        )
+    return accounts
+
+
+def build_ad_counts(rows: list | None, config: dict) -> list:
+    method = (config.get("dataset_methods") or {}).get("meta_ads_counts") or ""
+    counts = []
+    for row in rows or []:
+        url = (row.get("source_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        page = (row.get("page") or "").strip()
+        metrics = {}
+        for key in ("official_count", "listed_ad_ids"):
+            metric = cell_metric(row.get(key) or "", url, collected, method, f"{page} {key}")
+            if metric:
+                metrics[key] = metric
+        complete_raw = (row.get("count_complete") or "").strip().lower()
+        counts.append(
+            {
+                "brand": brand_id(page, config),
+                "channel": "facebook",
+                "page": page,
+                "page_id": (row.get("page_id") or "").strip(),
+                "source_url": url,
+                "collected_at": collected,
+                "method": method,
+                "count_complete": complete_raw in {"true", "yes", "1"},
+                "has_next_page": (row.get("has_next_page") or "").strip().lower() in {"true", "yes", "1"},
+                "note": (row.get("note") or "").strip(),
+                "metrics": metrics,
+            }
+        )
+    return counts
+
+
+def build_activities(rows: list | None, warnings: list) -> list | None:
+    if rows is None:
+        return None
+    activities = []
+    for index, row in enumerate(rows):
+        urls = [part.strip() for part in split_list(row.get("evidence_urls") or "") if part.strip().startswith("http")]
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        sources = [
+            {"url": url, "collected_at": collected, "method": method, "label": "activity evidence"}
+            for url in urls
+        ]
+        title = (row.get("title") or "").strip()
+        metrics_text = (row.get("metrics") or "").strip()
+        metric = None
+        if metrics_text and metrics_text.lower() not in EMPTY_WORDS:
+            metric = make_metric(metrics_text, sources)
+            if metric is None:
+                warnings.append(f"activity row {index + 1}: metrics dropped (no source)")
+                metrics_text = ""
+        if has_measurement(title) and not clean_sources(sources):
+            warnings.append(f"activity row {index + 1}: title hidden (number without a source)")
+            title = ""
+        activities.append(
+            {
+                "brand": (row.get("brand") or "").strip().lower(),
+                "date": date_key(row.get("date")),
+                "datetime": (row.get("date") or "").strip(),
+                "type": (row.get("type") or "").strip(),
+                "title": title,
+                "channel": (row.get("channel") or "").strip().lower(),
+                "note": (row.get("note") or "").strip(),
+                "metric": metric,
+                "sources": clean_sources(sources) or [],
+            }
+        )
+    return activities
+
+
+def build_prices(rows: list | None, config: dict, warnings: list) -> list | None:
+    if rows is None:
+        return None
+    prices = []
+    for index, row in enumerate(rows):
+        url = (row.get("source_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        metric = cell_metric(row.get("price_display") or "", url, collected, method, "price")
+        if (row.get("price_display") or "").strip() and metric is None:
+            warnings.append(f"price row {index + 1} dropped: price has no source")
+            continue
+        prices.append(
+            {
+                "brand": brand_id(row.get("brand"), config),
+                "product": (row.get("product") or "").strip(),
+                "category": (row.get("category") or "").strip(),
+                "channel": (row.get("channel") or "").strip().lower(),
+                "date": date_key(row.get("date")),
+                "note": (row.get("note") or "").strip(),
+                "metric": metric,
+            }
+        )
+    return prices
+
+
+def build_coverage(rows: list | None, config: dict) -> list | None:
+    if rows is None:
+        return None
+    allowed = {"complete", "partial", "no_data", "on_hold", "parked"}
+    coverage = []
+    for row in rows:
+        status = (row.get("status") or "").strip().lower().replace(" ", "_")
+        if status == "nodata":
+            status = "no_data"
+        if status not in allowed:
+            status = "no_data"
+        coverage.append(
+            {
+                "brand": brand_id(row.get("brand"), config),
+                "channel": (row.get("channel") or "").strip().lower(),
+                "status": status,
+                "reason_en": (row.get("reason_en") or "").strip(),
+                "reason_th": (row.get("reason_th") or "").strip(),
+                "evidence_url": (row.get("evidence_url") or "").strip(),
+                "collected_at": (row.get("collected_at") or "").strip(),
+                "method": (row.get("method") or "").strip(),
+            }
+        )
+    return coverage
+
+
+def count_metric(rows: list) -> dict | None:
+    if not rows:
+        return None
+    sources = []
+    for row in rows:
+        url = (row.get("url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        label = (row.get("title") or "")[:90]
+        if not url.startswith("http") or not collected or not method:
+            return None
+        sources.append(
+            {"url": url, "collected_at": collected, "method": method, "label": label}
+        )
+    return make_metric(str(len(rows)), sources)
+
+
+def resolve_figures(summary, items, accounts, ad_counts, warnings):
+    if not summary:
+        return None
+    moves = []
+    for move in summary.get("moves") or []:
+        figures = []
+        for spec in move.get("figures") or []:
+            metric = None
+            if "count" in spec:
+                query = spec["count"]
+                matched = [
+                    item
+                    for item in items
+                    if item["kind"] == query.get("kind", "post")
+                    and (not query.get("brand") or item["brand"] == query["brand"])
+                    and (not query.get("channel") or item["channel"] == query["channel"])
+                    and (not query.get("date_from") or (item["date"] and item["date"] >= query["date_from"]))
+                    and (not query.get("date_to") or (item["date"] and item["date"] <= query["date_to"]))
+                ]
+                metric = count_metric(matched)
+            elif "pick" in spec:
+                query = spec["pick"]
+                item = next((entry for entry in items if entry["url"] == query.get("url")), None)
+                metric = (item or {}).get("metrics", {}).get(query.get("metric"))
+            elif "ad_field" in spec:
+                query = spec["ad_field"]
+                row = next((entry for entry in ad_counts if entry["page"] == query.get("page")), None)
+                metric = (row or {}).get("metrics", {}).get(query.get("field"))
+            elif "account_field" in spec:
+                query = spec["account_field"]
+                handle = (query.get("handle") or "").lower()
+                row = next(
+                    (entry for entry in accounts if entry["handle"].lower() == handle),
+                    None,
+                )
+                metric = (row or {}).get("metrics", {}).get(query.get("field"))
+            if not metric:
+                raise SystemExit(
+                    "summary figure did not resolve: "
+                    + (spec.get("label_en") or move.get("id") or "figure")
+                )
+            figures.append(
+                {
+                    "label_en": spec.get("label_en") or "",
+                    "label_th": spec.get("label_th") or "",
+                    "brands": spec.get("brands") or [],
+                    "metric": metric,
+                }
+            )
+        evidence = []
+        for url in move.get("evidence_urls") or []:
+            item = next((entry for entry in items if entry["url"] == url), None)
+            account = next((entry for entry in accounts if entry["profile_url"] == url), None)
+            ad = next((entry for entry in ad_counts if entry["source_url"] == url), None)
+            source_row = item or account or ad
+            if not source_row:
+                warnings.append(f"summary evidence URL not in the files: {url}")
+                continue
+            evidence.append(
+                {
+                    "url": url,
+                    "collected_at": source_row.get("collected_at") or "",
+                    "method": source_row.get("method") or "",
+                    "label": (source_row.get("title") or source_row.get("name") or source_row.get("page") or "")[:120],
+                }
+            )
+        moves.append(
+            {
+                "id": move.get("id"),
+                "date": move.get("date") or "",
+                "brands": move.get("brands") or [],
+                "channels": move.get("channels") or [],
+                "title_en": move.get("title_en") or "",
+                "title_th": move.get("title_th") or "",
+                "so_what_en": move.get("so_what_en") or "",
+                "so_what_th": move.get("so_what_th") or "",
+                "then_what_en": move.get("then_what_en") or "",
+                "then_what_th": move.get("then_what_th") or "",
+                "figures": figures,
+                "evidence": evidence,
+            }
+        )
+    window = summary.get("window") or {}
+    return {"window": window, "moves": moves}
+
+
+def compile_data(data_dir: Path, out_path: Path) -> dict:
+    config = json.loads((data_dir / "config.json").read_text(encoding="utf-8"))
+    missing: list[str] = []
+    warnings: list[str] = []
+    tables = {
+        "fb_posts": read_csv(data_dir, "fb_posts.csv", missing),
+        "fb_comments": read_csv(data_dir, "fb_comments.csv", missing),
+        "meta_ads": read_csv(data_dir, "meta_ads.csv", missing),
+        "meta_ads_counts": read_csv(data_dir, "meta_ads_counts.csv", missing),
+        "x_posts": read_csv(data_dir, "x_posts.csv", missing),
+        "x_accounts": read_csv(data_dir, "x_accounts.csv", missing),
+        }
+    for spec in config.get("item_files") or []:
+        filename = spec.get("file") or ""
+        if filename:
+            tables[filename] = read_csv(data_dir, filename, missing)
+    labels = read_csv(data_dir, "labels.csv", missing)
+    activities = build_activities(read_csv(data_dir, "activities.csv", missing), warnings)
+    prices = build_prices(read_csv(data_dir, "prices.csv", missing), config, warnings)
+    coverage = build_coverage(read_csv(data_dir, "coverage.csv", missing), config)
+    summary_raw = read_json(data_dir, "summary.json", missing)
+
+    items = build_items(config, tables, warnings)
+    labels_on = apply_labels(items, labels, config, warnings)
+    accounts = build_accounts(tables.get("x_accounts"), config)
+    ad_counts = build_ad_counts(tables.get("meta_ads_counts"), config)
+    summary = resolve_figures(summary_raw, items, accounts, ad_counts, warnings)
+
+    # Normalise activity brand ids now that config is known.
+    for activity in activities or []:
+        activity["brand"] = brand_id(activity["brand"], config)
+
+    items.sort(key=lambda item: (item.get("date") or "", item.get("url") or ""), reverse=True)
+
+    payload = {
+        "meta": {
+            "project": config.get("project") or "",
+            "timezone": config.get("timezone") or "",
+            "collected_date": config.get("collected_date") or "",
+            "pilot_mode": as_bool(config.get("pilot_mode")),
+            "feedback_url": ((config.get("feedback") or {}).get("url") or "").strip(),
+            "defaults": config.get("defaults") or {},
+            "missing_files": missing,
+            "warnings": warnings,
+        },
+        "brands": config.get("brands") or [],
+        "channels": [
+            {
+                "id": key,
+                "status": value.get("status") or "parked",
+                "label_en": value.get("label_en") or key,
+                "label_th": value.get("label_th") or key,
+                "note": value.get("note") or "",
+                "urls": value.get("urls") or {},
+            }
+            for key, value in (config.get("channels") or {}).items()
+        ],
+        "types": config.get("types") or [],
+        "topics": config.get("topics") or [],
+        "products": config.get("products") or [],
+        "role_labels": config.get("role_labels") or {},
+        "items": items,
+        "accounts": accounts,
+        "ad_counts": ad_counts,
+        "summary": summary,
+        "activities": activities,
+        "prices": prices,
+        "coverage": coverage,
+        "sections": {
+            "summary": bool(summary and summary.get("moves")),
+            "activities": bool(activities),
+            "prices": bool(prices),
+            "sentiment": labels_on,
+            "coverage": bool(coverage),
+            "posts": any(item["kind"] == "post" for item in items),
+        },
+    }
+    audit(payload)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {out_path}")
+    print(f"items {len(items)} accounts {len(accounts)} ad_counts {len(ad_counts)}")
+    print(f"missing {', '.join(missing) if missing else '(none)'}")
+    for warning in warnings:
+        print(f"warning: {warning}")
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Compile Malee's CI evidence into docs/data.json")
+    parser.add_argument("--data", default=str(ROOT / "data"))
+    parser.add_argument("--out", default=str(ROOT / "docs" / "data.json"))
+    args = parser.parse_args()
+    compile_data(Path(args.data), Path(args.out))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BrokenPipeError:
+        sys.exit(0)

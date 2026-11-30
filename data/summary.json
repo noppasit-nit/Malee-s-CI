@@ -1,0 +1,283 @@
+{
+  "window": {
+    "start": "2026-10-31",
+    "end": "2026-11-30",
+    "label_en": "Last 30 days",
+    "label_th": "30 วันล่าสุด"
+  },
+  "moves": [
+    {
+      "id": "november-pace",
+      "date": "2026-11-16",
+      "brands": ["malee", "cocomax", "if", "unif", "tipco"],
+      "channels": ["facebook"],
+      "title_en": "Unif and Malee posted less often than Tipco, Cocomax, and IF",
+      "title_th": "ยูนิฟและมาลีโพสต์น้อยกว่าทิปโก้ โคโค่แม็ก และอีฟ",
+      "so_what_en": "Each page fetch keeps one fixed recent window, and that window reaches back before November for every brand. Unif and Malee have the shorter November lists. Tipco, Cocomax, and IF posted more often inside the same kind of window. These counts are the posts in that window, not a promise that a page had nothing else.",
+      "so_what_th": "การดึงแต่ละเพจได้แค่หน้าต่างโพสต์ล่าสุดชุดเดียว และชุดนั้นย้อนไปก่อนเดือนพฤศจิกายนทุกแบรนด์ ยูนิฟและมาลีมีรายการเดือนพฤศจิกายนสั้นกว่า ทิปโก้ โคโค่แม็ก และอีฟโพสต์บ่อยกว่าในหน้าต่างแบบเดียวกัน ตัวเลขนี้คือโพสต์ในชุดที่เก็บมา ไม่ได้รับประกันว่าเพจไม่มีโพสต์อื่น",
+      "then_what_en": "Use Malee's November list as Malee's working set: the Chen Zhe Yuan giveaway, the Bangsaen run, and the 7-Eleven promo. Read Unif's short list as a quiet page, not as a scoreboard win. If a post is missing, add it with the browser method on the methods page before the next meeting.",
+      "then_what_th": "ใช้รายการเดือนพฤศจิกายนของมาลีเป็นชุดทำงาน คือกิจกรรมแจกของเฉินเจ๋อหย่วน งานวิ่งบางแสน และโปร 7-Eleven อ่านรายการสั้นของยูนิฟว่าเพจเงียบ ไม่ใช่ชัยชนะบนสกอร์บอร์ด ถ้ามีโพสต์ขาด ให้เพิ่มด้วยวิธีเปิดเบราว์เซอร์ในหน้าวิธีเก็บข้อมูลก่อนการประชุมครั้งถัดไป",
+      "evidence_urls": [
+        "https://www.facebook.com/MaleeSociety/posts/1552934950203187",
+        "https://www.facebook.com/MaleeSociety/posts/1534976475332368",
+        "https://www.facebook.com/MaleeSociety/posts/1541534708009878",
+        "https://www.facebook.com/ILoveUnif/posts/1653883550116968"
+      ],
+      "figures": [
+        {
+          "brands": ["malee"],
+          "label_en": "Malee Facebook posts in November, inside the collected window",
+          "label_th": "โพสต์เฟซบุ๊กของมาลีในเดือนพฤศจิกายน ที่อยู่ในชุดที่เก็บมา",
+          "count": {"kind": "post", "brand": "malee", "channel": "facebook", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        },
+        {
+          "brands": ["unif"],
+          "label_en": "Unif Facebook posts in November, inside the collected window",
+          "label_th": "โพสต์เฟซบุ๊กของยูนิฟในเดือนพฤศจิกายน ที่อยู่ในชุดที่เก็บมา",
+          "count": {"kind": "post", "brand": "unif", "channel": "facebook", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        },
+        {
+          "brands": ["tipco"],
+          "label_en": "Tipco Facebook posts in November, inside the collected window",
+          "label_th": "โพสต์เฟซบุ๊กของทิปโก้ในเดือนพฤศจิกายน ที่อยู่ในชุดที่เก็บมา",
+          "count": {"kind": "post", "brand": "tipco", "channel": "facebook", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        },
+        {
+          "brands": ["cocomax"],
+          "label_en": "Cocomax Facebook posts in November, inside the collected window",
+          "label_th": "โพสต์เฟซบุ๊กของโคโค่แม็กในเดือนพฤศจิกายน ที่อยู่ในชุดที่เก็บมา",
+          "count": {"kind": "post", "brand": "cocomax", "channel": "facebook", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        },
+        {
+          "brands": ["if"],
+          "label_en": "IF Facebook posts in November, inside the collected window",
+          "label_th": "โพสต์เฟซบุ๊กของอีฟในเดือนพฤศจิกายน ที่อยู่ในชุดที่เก็บมา",
+          "count": {"kind": "post", "brand": "if", "channel": "facebook", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        }
+      ]
+    },
+    {
+      "id": "cocomax-launch",
+      "date": "2026-11-16",
+      "brands": ["cocomax", "malee"],
+      "channels": ["facebook", "x"],
+      "title_en": "Cocomax launched a magnesium coconut water with Billkin",
+      "title_th": "โคโค่แม็กเปิดตัวน้ำมะพร้าวสูตรแมกนีเซียมกับบิวกิ้น",
+      "so_what_en": "Inside the collected Facebook window, this is the loudest coconut-water launch. Reaction counts on the Billkin post and the follow-up post sit far above Malee's page posts in the same month. Public posts on X bunch up in the same weeks. Malee was also on a short 7-Eleven price promo that week. The Cocomax X file had not finished the early part of November.",
+      "so_what_th": "ในชุดโพสต์เฟซบุ๊กที่เก็บมา นี่คือการเปิดตัวน้ำมะพร้าวที่ดังที่สุด ปฏิกิริยาบนโพสต์บิวกิ้นและโพสต์ถัดไปสูงกว่าโพสต์เพจมาลีในเดือนเดียวกันมาก โพสต์สาธารณะบน X กองอยู่ในสัปดาห์เดียวกัน และมาลีก็มีโปรราคาที่ 7-Eleven ในสัปดาห์นั้น ไฟล์ X ของโคโค่แม็กยังค้นไม่จบช่วงต้นเดือนพฤศจิกายน",
+      "then_what_en": "In the meeting, open the Cocomax posts next to Malee's 7-Eleven promo and decide whether Malee replies on Facebook this week. Do not turn rounded on-screen counts into exact totals, and do not treat the Cocomax X count as a finished month.",
+      "then_what_th": "ในการประชุม ให้เปิดโพสต์โคโค่แม็กคู่กับโปร 7-Eleven ของมาลี แล้วตัดสินว่ามาลีจะตอบบนเฟซบุ๊กสัปดาห์นี้หรือไม่ อย่าแปลงตัวเลขที่ถูกปัดบนหน้าจอให้เป็นจำนวนเต็ม และอย่าใช้จำนวนบน X ของโคโค่แม็กเป็นยอดทั้งเดือน",
+      "evidence_urls": [
+        "https://www.facebook.com/CocomaxThailand/posts/1624297989738534",
+        "https://www.facebook.com/CocomaxThailand/posts/1621973326637667",
+        "https://www.facebook.com/CocomaxThailand/posts/1626454062856260",
+        "https://www.facebook.com/MaleeSociety/posts/1552934950203187"
+      ],
+      "figures": [
+        {
+          "brands": ["cocomax"],
+          "label_en": "Reactions on the Billkin launch post",
+          "label_th": "ปฏิกิริยาบนโพสต์เปิดตัวของบิวกิ้น",
+          "pick": {"url": "https://www.facebook.com/CocomaxThailand/posts/1624297989738534", "metric": "reactions"}
+        },
+        {
+          "brands": ["cocomax"],
+          "label_en": "Reactions on the next Billkin post",
+          "label_th": "ปฏิกิริยาบนโพสต์บิวกิ้นถัดไป",
+          "pick": {"url": "https://www.facebook.com/CocomaxThailand/posts/1621973326637667", "metric": "reactions"}
+        },
+        {
+          "brands": ["cocomax"],
+          "label_en": "Reactions on the product film",
+          "label_th": "ปฏิกิริยาบนคลิปสินค้า",
+          "pick": {"url": "https://www.facebook.com/CocomaxThailand/posts/1626454062856260", "metric": "reactions"}
+        },
+        {
+          "brands": ["malee"],
+          "label_en": "Reactions on Malee's 7-Eleven promo post",
+          "label_th": "ปฏิกิริยาบนโพสต์โปร 7-Eleven ของมาลี",
+          "pick": {"url": "https://www.facebook.com/MaleeSociety/posts/1552934950203187", "metric": "reactions"}
+        },
+        {
+          "brands": ["cocomax"],
+          "label_en": "Cocomax X mentions saved in November. The search had not finished the early part of the month.",
+          "label_th": "การพูดถึงโคโค่แม็กบน X ที่บันทึกไว้ในเดือนพฤศจิกายน การค้นหายังไม่จบช่วงต้นเดือน",
+          "count": {"kind": "post", "brand": "cocomax", "channel": "x", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        }
+      ]
+    },
+    {
+      "id": "if-comments",
+      "date": "2026-11-29",
+      "brands": ["if", "malee"],
+      "channels": ["facebook", "x"],
+      "title_en": "IF is drawing comments with Xiao Zhan and giveaways",
+      "title_th": "อีฟได้คอมเมนต์จากเซียวจ้านและกิจกรรมแจกของ",
+      "so_what_en": "IF's collected page posts draw more comments than Malee's posts in the same window. Two reaction figures are rounded on screen, so they stay as shown and are not added up. The X file for IF is not a finished search of the whole month. The active-ad list for IF is complete against the official count.",
+      "so_what_th": "โพสต์เพจของอีฟที่เก็บมาได้คอมเมนต์มากกว่าโพสต์ของมาลีในช่วงเดียวกัน ตัวเลขปฏิกิริยาสองรายการถูกปัดบนหน้าจอ จึงคงไว้ตามที่เห็นและไม่นำไปบวก ไฟล์ X ของอีฟยังไม่ใช่การค้นหาทั้งเดือนที่จบแล้ว รายการโฆษณาที่กำลังทำงานของอีฟครบตรงกับจำนวนตามระบบ",
+      "then_what_en": "Use the Facebook comment counts in the meeting. Keep the rounded reaction figures as they are shown. Do not put IF's X mention count on a scorecard until a later pull covers the early part of the month.",
+      "then_what_th": "ใช้จำนวนคอมเมนต์บนเฟซบุ๊กในการประชุม คงตัวเลขปฏิกิริยาที่ถูกปัดไว้ตามที่เห็น อย่านำจำนวนการพูดถึงบน X ของอีฟขึ้นสกอร์การ์ดจนกว่าจะดึงข้อมูลช่วงต้นเดือนเพิ่ม",
+      "evidence_urls": [
+        "https://www.facebook.com/ifofficialTH/posts/1545056411059192",
+        "https://www.facebook.com/ifofficialTH/posts/pfbid0daXBkQPrNWnLTpRzJq56rapzEhhBcehMJa8HTpu5KZaJqV5qEKeQUr1ffuXbUsR5l",
+        "https://www.facebook.com/ifofficialTH/posts/pfbid02uP1eDCsTf4zmtjd5Nf5xPZkk2naB7XVr7rabo8ZBtjK4H9ij1evShxRqPdPrwKG6l",
+        "https://www.facebook.com/ifofficialTH/posts/1535104465387720"
+      ],
+      "figures": [
+        {
+          "brands": ["if"],
+          "label_en": "Comments shown on the new-flavour giveaway post",
+          "label_th": "คอมเมนต์ที่แสดงบนโพสต์ชวนเลือกรสใหม่",
+          "pick": {"url": "https://www.facebook.com/ifofficialTH/posts/1545056411059192", "metric": "comments"}
+        },
+        {
+          "brands": ["if"],
+          "label_en": "Reactions on the run-ticket giveaway, as shown on screen",
+          "label_th": "ปฏิกิริยาบนโพสต์แจกบัตรวิ่ง ตามที่เห็นบนหน้าจอ",
+          "pick": {"url": "https://www.facebook.com/ifofficialTH/posts/pfbid0daXBkQPrNWnLTpRzJq56rapzEhhBcehMJa8HTpu5KZaJqV5qEKeQUr1ffuXbUsR5l", "metric": "reactions"}
+        },
+        {
+          "brands": ["if"],
+          "label_en": "Reactions on the pose contest, as shown on screen",
+          "label_th": "ปฏิกิริยาบนโพสต์ชวนอวดท่าดื่ม ตามที่เห็นบนหน้าจอ",
+          "pick": {"url": "https://www.facebook.com/ifofficialTH/posts/pfbid02uP1eDCsTf4zmtjd5Nf5xPZkk2naB7XVr7rabo8ZBtjK4H9ij1evShxRqPdPrwKG6l", "metric": "reactions"}
+        },
+        {
+          "brands": ["if"],
+          "label_en": "Reactions on the Xiao Zhan post",
+          "label_th": "ปฏิกิริยาบนโพสต์เซียวจ้าน",
+          "pick": {"url": "https://www.facebook.com/ifofficialTH/posts/1535104465387720", "metric": "reactions"}
+        },
+        {
+          "brands": ["if"],
+          "label_en": "IF official active-ad count",
+          "label_th": "จำนวนโฆษณาอีฟที่กำลังทำงาน ตามระบบ",
+          "ad_field": {"page": "IF", "field": "official_count"}
+        },
+        {
+          "brands": ["if"],
+          "label_en": "IF active ads listed in the file",
+          "label_th": "โฆษณาอีฟที่กำลังทำงาน ที่อยู่ในไฟล์",
+          "ad_field": {"page": "IF", "field": "listed_ad_ids"}
+        }
+      ]
+    },
+    {
+      "id": "tipco-ads",
+      "date": "2026-11-16",
+      "brands": ["tipco", "malee"],
+      "channels": ["facebook"],
+      "title_en": "Tipco is pushing Just Squeezed and leads on active Meta ads",
+      "title_th": "ทิปโก้ดัน Just Squeezed และมีโฆษณา Meta ที่กำลังทำงานมากสุด",
+      "so_what_en": "Tipco's official active-ad totals sit well above Malee's, across the Health Society page and the Herbs page. We do not hold every creative, because the library page stopped after the first page of IDs. Malee's official field and the IDs saved in the file do not match. Both figures are shown as collected. The official field is not a full list of IDs.",
+      "so_what_th": "จำนวนโฆษณาที่กำลังทำงานตามระบบของทิปโก้สูงกว่ามาลีชัดเจน ทั้งเพจ Health Society และเพจ Herbs เรายังไม่มีครีเอทีฟครบ เพราะหน้าคลังโฆษณาหยุดที่หน้าแรกของรหัสโฆษณา ช่องจำนวนตามระบบของมาลีกับรหัสที่บันทึกในไฟล์ไม่ตรงกัน ทั้งสองตัวแสดงตามที่เก็บมา ช่องจำนวนตามระบบไม่ใช่รายการรหัสที่ครบ",
+      "then_what_en": "Open both Tipco library links in the meeting. Brief the gap between the official total and the IDs we saved. Do not brief Malee's official field as if every ad had been opened.",
+      "then_what_th": "เปิดลิงก์คลังโฆษณาของทิปโก้ทั้งสองหน้าในการประชุม อธิบายช่องว่างระหว่างยอดตามระบบกับรหัสที่บันทึกไว้ อย่าเล่าช่องจำนวนตามระบบของมาลีราวกับว่าเปิดดูทุกชิ้นแล้ว",
+      "evidence_urls": [
+        "https://www.facebook.com/Tipco.HealthSociety/posts/1552622373565776",
+        "https://www.facebook.com/Tipco.HealthSociety/posts/1538811578280189"
+      ],
+      "figures": [
+        {
+          "brands": ["tipco"],
+          "label_en": "Tipco Health Society official active ads",
+          "label_th": "โฆษณาที่กำลังทำงานตามระบบ ของ Tipco Health Society",
+          "ad_field": {"page": "Tipco Health Society", "field": "official_count"}
+        },
+        {
+          "brands": ["tipco"],
+          "label_en": "Tipco Health Society ads listed in the file",
+          "label_th": "โฆษณา Tipco Health Society ที่อยู่ในไฟล์",
+          "ad_field": {"page": "Tipco Health Society", "field": "listed_ad_ids"}
+        },
+        {
+          "brands": ["tipco"],
+          "label_en": "Tipco Herbs official active ads",
+          "label_th": "โฆษณาที่กำลังทำงานตามระบบ ของ Tipco Herbs",
+          "ad_field": {"page": "Tipco Herbs", "field": "official_count"}
+        },
+        {
+          "brands": ["tipco"],
+          "label_en": "Tipco Herbs ads listed in the file",
+          "label_th": "โฆษณา Tipco Herbs ที่อยู่ในไฟล์",
+          "ad_field": {"page": "Tipco Herbs", "field": "listed_ad_ids"}
+        },
+        {
+          "brands": ["malee"],
+          "label_en": "Malee official active-ad field, as collected",
+          "label_th": "ช่องจำนวนโฆษณามาลีที่กำลังทำงาน ตามที่เก็บมา",
+          "ad_field": {"page": "Malee", "field": "official_count"}
+        },
+        {
+          "brands": ["malee"],
+          "label_en": "Malee active ads listed in the file",
+          "label_th": "โฆษณามาลีที่กำลังทำงาน ที่อยู่ในไฟล์",
+          "ad_field": {"page": "Malee", "field": "listed_ad_ids"}
+        }
+      ]
+    },
+    {
+      "id": "x-quiet",
+      "date": "2026-11-06",
+      "brands": ["malee", "tipco", "unif", "if", "cocomax"],
+      "channels": ["x"],
+      "title_en": "The official X accounts did not post, and Unif's page was quiet",
+      "title_th": "บัญชีทางการบน X ไม่ได้โพสต์ และเพจยูนิฟเงียบ",
+      "so_what_en": "The official-account check found no November posts from the Malee, Malee Group, Tipco, or Unif accounts. No official IF or Cocomax account was found, so there is no follower figure and no account-post figure for those two. Unif's official active-ad count is a measured zero, and the public X posts about Unif fall on one day and talk about a fridge ad. Instagram and TikTok have no follower figure in the files.",
+      "so_what_th": "การตรวจบัญชีทางการไม่พบโพสต์เดือนพฤศจิกายนจากบัญชีมาลี มาลีกรุ๊ป ทิปโก้ หรือยูนิฟ ไม่พบบัญชีทางการของอีฟและโคโค่แม็ก จึงไม่มีตัวเลขผู้ติดตามและไม่มีตัวเลขโพสต์ของบัญชีสำหรับสองแบรนด์นั้น จำนวนโฆษณาที่กำลังทำงานของยูนิฟเป็นศูนย์ที่วัดได้จริง โพสต์สาธารณะบน X ที่พูดถึงยูนิฟอยู่แค่วันเดียวและพูดถึงโฆษณาตู้เย็น อินสตาแกรมและติ๊กต็อกไม่มีตัวเลขผู้ติดตามในไฟล์",
+      "then_what_en": "Keep X for listening. Do not build a Malee posting plan for X from this file. Leave Instagram and TikTok on hold until someone can pass the phone check and the captcha.",
+      "then_what_th": "ใช้ X เพื่อฟังเสียงอย่างเดียว อย่าวางแผนโพสต์ของมาลีบน X จากไฟล์นี้ ปล่อยอินสตาแกรมและติ๊กต็อกไว้ในสถานะพักจนกว่าจะมีคนผ่านการยืนยันเบอร์และแคปต์ชา",
+      "evidence_urls": [
+        "https://x.com/malee_thailand",
+        "https://x.com/MaleeGroup",
+        "https://x.com/Tipcoonline",
+        "https://x.com/iLoveUnif",
+        "https://www.facebook.com/ILoveUnif/posts/1653883550116968"
+      ],
+      "figures": [
+        {
+          "brands": ["malee"],
+          "label_en": "November posts by @malee_thailand",
+          "label_th": "โพสต์เดือนพฤศจิกายนโดย @malee_thailand",
+          "account_field": {"handle": "malee_thailand", "field": "nov_2026_brand_posts"}
+        },
+        {
+          "brands": ["malee"],
+          "label_en": "November posts by @MaleeGroup",
+          "label_th": "โพสต์เดือนพฤศจิกายนโดย @MaleeGroup",
+          "account_field": {"handle": "MaleeGroup", "field": "nov_2026_brand_posts"}
+        },
+        {
+          "brands": ["tipco"],
+          "label_en": "November posts by @Tipcoonline",
+          "label_th": "โพสต์เดือนพฤศจิกายนโดย @Tipcoonline",
+          "account_field": {"handle": "Tipcoonline", "field": "nov_2026_brand_posts"}
+        },
+        {
+          "brands": ["unif"],
+          "label_en": "November posts by @iLoveUnif",
+          "label_th": "โพสต์เดือนพฤศจิกายนโดย @iLoveUnif",
+          "account_field": {"handle": "iLoveUnif", "field": "nov_2026_brand_posts"}
+        },
+        {
+          "brands": ["unif"],
+          "label_en": "Unif official active-ad count",
+          "label_th": "จำนวนโฆษณายูนิฟที่กำลังทำงาน ตามระบบ",
+          "ad_field": {"page": "Unif", "field": "official_count"}
+        },
+        {
+          "brands": ["malee"],
+          "label_en": "Followers on @malee_thailand",
+          "label_th": "ผู้ติดตามของ @malee_thailand",
+          "account_field": {"handle": "malee_thailand", "field": "followers"}
+        },
+        {
+          "brands": ["unif"],
+          "label_en": "Unif X mentions saved in November. The saved query was finished for the month.",
+          "label_th": "การพูดถึงยูนิฟบน X ที่บันทึกไว้ในเดือนพฤศจิกายน คำค้นที่บันทึกไว้จบทั้งเดือนแล้ว",
+          "count": {"kind": "post", "brand": "unif", "channel": "x", "date_from": "2026-11-01", "date_to": "2026-11-30"}
+        }
+      ]
+    }
+  ]
+}
