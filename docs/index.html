@@ -23,14 +23,13 @@
         </div>
       </div>
       <p class="collected"><span data-i18n="collected"></span> <time class="when" id="collected-date"></time> <span class="literal" id="tz"></span></p>
-      <nav class="jump">
-        <a href="#summary" data-i18n="nav_summary"></a>
-        <a href="#frequency" data-i18n="nav_frequency"></a>
-        <a href="#timeline" data-i18n="nav_timeline"></a>
-        <a href="#prices" data-i18n="nav_prices"></a>
-        <a href="#sentiment" data-i18n="nav_sentiment"></a>
-        <a href="#compare" data-i18n="nav_compare"></a>
-        <a href="#coverage" data-i18n="nav_coverage"></a>
+      <nav class="tabs" id="tabs">
+        <button type="button" data-tab="overview" data-i18n="tab_overview"></button>
+        <button type="button" data-tab="sentiment" data-i18n="tab_sentiment"></button>
+        <button type="button" data-tab="campaigns" data-i18n="tab_campaigns"></button>
+        <button type="button" data-tab="timeline" data-i18n="tab_timeline"></button>
+        <button type="button" data-tab="prices" data-i18n="tab_prices"></button>
+        <button type="button" data-tab="coverage" data-i18n="tab_coverage"></button>
         <a href="methods.html" data-i18n="nav_methods"></a>
       </nav>
     </div>
@@ -42,13 +41,28 @@
     </div>
   </div>
   <main id="app" class="wrap">
-    <section id="summary"></section>
-    <section id="frequency"></section>
-    <section id="timeline"></section>
-    <section id="prices"></section>
-    <section id="sentiment"></section>
-    <section id="compare"></section>
-    <section id="coverage"></section>
+    <div id="panel-overview">
+      <section id="scoreboard"></section>
+      <section id="summary"></section>
+      <section id="detail"></section>
+    </div>
+    <div id="panel-sentiment" hidden>
+      <section id="sentiment"></section>
+    </div>
+    <div id="panel-campaigns" hidden>
+      <section id="frequency"></section>
+      <section id="compare"></section>
+    </div>
+    <div id="panel-timeline" hidden>
+      <section id="timeline"></section>
+    </div>
+    <div id="panel-prices" hidden>
+      <section id="prices"></section>
+    </div>
+    <div id="panel-coverage" hidden>
+      <section id="coverage"></section>
+      <p class="hint"><a href="methods.html" data-i18n="nav_methods"></a></p>
+    </div>
   </main>
   <div id="pop" class="src-pop" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>

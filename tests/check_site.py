@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import urllib.parse
 import subprocess
 import sys
 import time
@@ -37,7 +38,7 @@ SCAN = r"""
     const el = node.parentElement;
     if (!el) continue;
     if (el.closest("script, style, noscript")) continue;
-    if (el.closest(".ev, .when, .literal, .caveat, #pop, .src-pop, input, textarea, select, option")) continue;
+    if (el.closest(".ev, .when, .literal, .caveat, .formula, #pop, .src-pop, input, textarea, select, option")) continue;
     if (el.closest("[hidden]")) continue;
     bad.push(text.trim().slice(0, 160));
   }
@@ -65,10 +66,10 @@ SCAN = r"""
     lang: document.documentElement.lang,
     pilotFlag: document.body.dataset.pilotFlag || "",
     summary: (document.querySelector("#summary") || document.body).innerText.slice(0, 400),
-    timeline: (document.querySelector("#timeline") || {innerText: ""}).innerText,
+    timeline: (document.querySelector("#timeline") || {textContent: ""}).textContent.slice(0, 240),
     sentiment: (document.querySelector("#sentiment") || {innerText: ""}).innerText.slice(0, 500),
     coverage: (document.querySelector("#coverage") || {innerText: ""}).innerText.slice(0, 400),
-    prices: (document.querySelector("#prices") || {innerText: ""}).innerText
+    prices: (document.querySelector("#prices") || {textContent: ""}).textContent.slice(0, 400)
   };
 }
 """
@@ -173,8 +174,11 @@ def main() -> None:
                     if literal not in allowed_literals:
                         fail(f"unexpected literal on {name}: {literal}")
                 if lang == "en":
-                    if "Executive summary" not in report["summary"]:
-                        fail("English summary heading missing")
+                    if "Actions for Malee" not in report["summary"]:
+                        fail("English actions heading missing")
+                    height = page.evaluate("() => document.documentElement.scrollHeight")
+                    if width >= 1200 and height > 1700:
+                        fail(f"overview is taller than two laptop screens: {height}")
                     if "no data" not in report["prices"]:
                         fail("English price no-data state missing\nPRICES " + report["prices"][:400])
                     if "Launches" not in report["timeline"]:
@@ -182,15 +186,15 @@ def main() -> None:
                     if report["lang"] != "en":
                         fail("html lang was not en")
                 else:
-                    if "สรุปสำหรับผู้บริหาร" not in report["summary"]:
-                        fail("Thai summary heading missing")
+                    if "สิ่งที่มาลีควรทำ" not in report["summary"]:
+                        fail("Thai actions heading missing")
                     if "ไม่มีข้อมูล" not in report["prices"]:
                         fail("Thai price no-data state missing")
                     if "การเปิดตัว" not in report["timeline"]:
                         fail("Thai timeline heading missing")
                     if report["lang"] != "th":
                         fail("html lang was not th")
-                if "2.2K (as shown)" not in page.inner_text("body"):
+                if "2.2K (as shown)" not in page.evaluate("() => document.body.textContent"):
                     fail("rounded reaction is not on the page")
                 if "2200" in page.inner_text("body") or "1300" in page.inner_text("body"):
                     fail("converted reaction appeared on the page")
@@ -205,6 +209,17 @@ def main() -> None:
                   pop.innerHTML = '';
                 }""")
                 page.screenshot(path=str(ART / name), full_page=False)
+                if lang == "en" and width == 1280:
+                    page.locator('[data-brand-card="cocomax"] .bhead').click()
+                    page.wait_for_timeout(200)
+                    page.evaluate("""() => {
+                      const el = document.getElementById('detail');
+                      const y = el.getBoundingClientRect().top + window.scrollY - 70;
+                      window.scrollTo(0, Math.max(0, y));
+                    }""")
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(ART / "malee-ci-detail-en-1280x800.png"), full_page=False)
+                    page.locator('[data-brand-card="cocomax"] .bhead').click()
                 sentiment = page.evaluate(
                     """() => {
                       const bad = [];
@@ -226,6 +241,30 @@ def main() -> None:
                 )
                 if sentiment["count"] < 4 or sentiment["bad"]:
                     fail(f"sentiment n check failed on {name}: {sentiment}")
+                if lang == "en" and width == 1280:
+                    def read_score(kind):
+                        return page.locator(f'button[data-brand="if"][data-score="{kind}"]').first.inner_text().strip()
+                    all_before = read_score("all")
+                    nofan_before = read_score("nofan")
+                    page.locator("#presenter").uncheck()
+                    page.wait_for_timeout(250)
+                    all_after = read_score("all")
+                    nofan_after = read_score("nofan")
+                    if all_before == all_after:
+                        fail(f"all-posts score did not change when fan posts were excluded: {all_before}")
+                    if nofan_before != nofan_after:
+                        fail(f"without-fan score changed unexpectedly: {nofan_before} -> {nofan_after}")
+                    for brand in ("malee", "cocomax", "if", "unif", "tipco"):
+                        for kind in ("all", "nofan"):
+                            button = page.locator(f'button[data-brand="{brand}"][data-score="{kind}"]').first
+                            if button.count() == 0:
+                                continue
+                            raw = button.get_attribute("data-evidence") or ""
+                            sources = json.loads(urllib.parse.unquote(raw))
+                            if not sources or not str(sources[0].get("url", "")).startswith("http"):
+                                fail(f"score for {brand} {kind} does not link to items")
+                    page.locator("#presenter").check()
+                    page.wait_for_timeout(200)
                 for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):
                     page.evaluate(
                         """(id) => {
@@ -269,7 +308,7 @@ def main() -> None:
                     fail(f"pilot copy still visible: {phrase}")
             if report["bad"]:
                 fail(f"unsourced number with pilot off: {report['bad'][:5]}")
-            if "Executive summary" not in body:
+            if "Actions for Malee" not in body:
                 fail("dashboard broke when pilot mode was turned off")
             context.close()
 
@@ -282,7 +321,7 @@ def main() -> None:
             report = page.evaluate(SCAN)
             if "No coverage file yet." not in report["coverage"] or "no data" not in report["coverage"]:
                 fail(f"missing coverage file did not render no data: {report['coverage']}")
-            if "Executive summary" not in report["summary"]:
+            if "Actions for Malee" not in report["summary"]:
                 fail("summary disappeared when coverage.csv was removed")
             if report["scrollWidth"] > report["clientWidth"] + 1:
                 fail("overflow after removing coverage")

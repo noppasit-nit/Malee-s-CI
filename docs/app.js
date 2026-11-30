@@ -13,6 +13,30 @@
       nav_compare: "Comparison",
       nav_coverage: "Coverage",
       nav_methods: "Methods",
+      tab_overview: "Overview",
+      tab_sentiment: "Sentiment",
+      tab_campaigns: "Campaigns and frequency",
+      tab_timeline: "Timeline",
+      tab_prices: "Prices",
+      tab_coverage: "Coverage and methods",
+      actions_title: "Actions for Malee",
+      actions_do: "What to do",
+      actions_why: "Why",
+      score_all: "All posts",
+      score_nofan: "Without presenter posts",
+      indicative: "Indicative only",
+      vs_period: "Vs an earlier period",
+      driving: "What's driving it",
+      why_score: "Why this score?",
+      lifted: "Pushed up",
+      pulled: "Pulled down",
+      complaints: "Complaints",
+      trend: "Score by week",
+      trend_empty: "Not enough weeks to show a trend.",
+      healthy: "Healthy",
+      watch: "Watch",
+      risk: "At risk",
+      open_brand: "Open this brand",
       filters: "Filters",
       all: "All",
       from: "From",
@@ -153,6 +177,30 @@
       nav_compare: "เปรียบเทียบ",
       nav_coverage: "ความครอบคลุม",
       nav_methods: "วิธีเก็บ",
+      tab_overview: "ภาพรวม",
+      tab_sentiment: "ความรู้สึก",
+      tab_campaigns: "แคมเปญและความถี่",
+      tab_timeline: "ไทม์ไลน์",
+      tab_prices: "ราคา",
+      tab_coverage: "ความครอบคลุมและวิธีเก็บ",
+      actions_title: "สิ่งที่มาลีควรทำ",
+      actions_do: "ทำอะไร",
+      actions_why: "เพราะอะไร",
+      score_all: "ทุกโพสต์",
+      score_nofan: "ไม่รวมโพสต์พรีเซนเตอร์",
+      indicative: "ใช้ดูแนวทางเท่านั้น",
+      vs_period: "เทียบกับช่วงก่อนหน้า",
+      driving: "อะไรเป็นตัวขับ",
+      why_score: "ทำไมได้คะแนนนี้",
+      lifted: "ดันขึ้น",
+      pulled: "ดึงลง",
+      complaints: "เรื่องร้องเรียน",
+      trend: "คะแนนรายสัปดาห์",
+      trend_empty: "ยังมีสัปดาห์ไม่พอสำหรับแนวโน้ม",
+      healthy: "ดี",
+      watch: "เฝ้าระวัง",
+      risk: "เสี่ยง",
+      open_brand: "เปิดแบรนด์นี้",
       filters: "ตัวกรอง",
       all: "ทั้งหมด",
       from: "จาก",
@@ -301,7 +349,10 @@
     priceMin: "",
     priceMax: "",
     data: null,
-    charts: []
+    charts: [],
+    tab: "overview",
+    focus: null,
+    lastPosts: []
   };
 
   const MEASUREMENT = /(?<![A-Za-z0-9])\d+(?![A-Za-z0-9-])/;
@@ -548,6 +599,288 @@
       (bits.length ? '<div class="mrow">' + bits.join("") + "</div>" : "") +
       feedbackButton(item) +
       "</article>";
+  }
+
+  const SCORE_AS_OF = "2026-11-30";
+  const SCORE_WEIGHT = { new: 1, recent: 0.75, year: 0.4, old: 0.1, unk: 0.1 };
+  const LOW_N = 10;
+
+  function ageDays(iso) {
+    if (!iso || String(iso).length < 10) return null;
+    const parts = String(iso).slice(0, 10).split("-");
+    if (parts.length !== 3) return null;
+    const asOf = Date.UTC(2026, 10, 30);
+    const day = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!Number.isFinite(day)) return null;
+    return Math.round((asOf - day) / 86400000);
+  }
+  function scoreBucket(age) {
+    if (age == null || age < 0) return "unk";
+    if (age <= 7) return "new";
+    if (age <= 30) return "recent";
+    if (age <= 365) return "year";
+    return "old";
+  }
+  function sentimentValue(item) {
+    const label = item.label || {};
+    const sentiment = label.sentiment;
+    const severe = sentiment === "negative" && (label.topics || []).indexOf("quality complaint") !== -1;
+    if (sentiment === "positive") return { v: 1, m: 1 };
+    if (sentiment === "negative") return severe ? { v: -2, m: 2 } : { v: -1, m: 1 };
+    if (sentiment === "neutral" || sentiment === "mixed") return { v: 0, m: 1 };
+    return null;
+  }
+  function healthOf(rows) {
+    let num = 0;
+    let den = 0;
+    const used = [];
+    rows.forEach(function (row) {
+      const value = sentimentValue(row);
+      if (!value) return;
+      const weight = SCORE_WEIGHT[scoreBucket(ageDays(row.date))];
+      num += weight * value.v;
+      den += weight * value.m;
+      used.push(row);
+    });
+    const score = den ? Math.round(50 + 50 * num / den) : null;
+    return { n: used.length, score: score, num: num, den: den, rows: used };
+  }
+  function labeledPool(dropFans) {
+    return state.data.items.filter(function (item) {
+      if (!item.label) return false;
+      if (!state.brands.has(item.brand)) return false;
+      if (state.channel !== "all" && item.channel !== state.channel) return false;
+      if (!inDates(item.date)) return false;
+      if (!state.types.has(item.type)) return false;
+      if ((dropFans || !state.presenter) && (item.type === "fan" || item.presenter)) return false;
+      return true;
+    });
+  }
+  function scoreSources(rows) {
+    return rows.map(function (item) { return labelSources(item)[0]; }).filter(goodSource);
+  }
+  function scoreButton(health, brand, kind) {
+    if (health.score == null || !health.n) return nodata();
+    const sources = scoreSources(health.rows);
+    if (sources.length !== health.n) return nodata();
+    const indicative = health.n < LOW_N ? " indicative" : "";
+    return '<button type="button" class="ev metric score-num' + indicative + '" data-brand="' + esc(brand) + '" data-score="' + kind + '" data-evidence="' + enc(sources) + '">' + esc(String(health.score)) + "</button>";
+  }
+  function nButton(health, brand, kind) {
+    if (!health.n) return nodata();
+    const sources = scoreSources(health.rows);
+    if (sources.length !== health.n) return nodata();
+    return '<button type="button" class="ev metric sentiment-n" data-brand="' + esc(brand) + '" data-n="' + kind + '" data-evidence="' + enc(sources) + '">' + esc(String(health.n)) + "</button>";
+  }
+  function bandOf(score) {
+    if (score == null) return ["na", t("no_data")];
+    if (score >= 60) return ["ok", t("healthy")];
+    if (score >= 40) return ["watch", t("watch")];
+    return ["risk", t("risk")];
+  }
+  function gauge(score, indicative) {
+    const turn = score == null ? 0 : (score - 50) * 1.8;
+    const colour = indicative || score == null ? "#8a96a3" : "#1f2a24";
+    return '<svg viewBox="0 0 200 118" role="img"><title>' + esc(t("why_score")) + '</title>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#eceeea" stroke-width="16"/>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#d64545" stroke-width="16" pathLength="100" stroke-dasharray="40 100"/>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#f59e0b" stroke-width="16" pathLength="100" stroke-dasharray="0 40 20 100"/>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#14a05a" stroke-width="16" pathLength="100" stroke-dasharray="0 60 40 100"/>' +
+      '<g transform="rotate(' + turn + ' 100 100)"><line x1="100" y1="100" x2="100" y2="36" stroke="' + colour + '" stroke-width="4" stroke-linecap="round"/></g>' +
+      '<circle cx="100" cy="100" r="6" fill="' + colour + '"/>' +
+      '<text class="formula" x="22" y="114" text-anchor="middle" font-size="11" fill="#6b7280">0</text>' +
+      '<text class="formula" x="178" y="114" text-anchor="middle" font-size="11" fill="#6b7280">100</text></svg>';
+  }
+  function splitBar(rows) {
+    const counts = { positive: 0, neutral: 0, mixed: 0, negative: 0 };
+    rows.forEach(function (row) {
+      const name = (row.label || {}).sentiment;
+      if (counts[name] != null) counts[name] += 1;
+    });
+    const total = counts.positive + counts.neutral + counts.mixed + counts.negative || 1;
+    return '<div class="sentbar" aria-hidden="true">' +
+      '<i class="pos" style="width:' + (100 * counts.positive / total) + '%"></i>' +
+      '<i class="neu" style="width:' + (100 * counts.neutral / total) + '%"></i>' +
+      '<i class="mix" style="width:' + (100 * counts.mixed / total) + '%"></i>' +
+      '<i class="neg" style="width:' + (100 * counts.negative / total) + '%"></i></div>';
+  }
+  function topicPoints(rows, den) {
+    const table = {};
+    rows.forEach(function (row) {
+      const value = sentimentValue(row);
+      if (!value || !value.v || !den) return;
+      const weight = SCORE_WEIGHT[scoreBucket(ageDays(row.date))];
+      const tags = (row.label.topics && row.label.topics.length) ? row.label.topics : ["other"];
+      const share = 50 * weight * value.v / den / tags.length;
+      tags.forEach(function (tag) {
+        const side = share > 0 ? "up" : "dn";
+        const key = side + "|" + tag;
+        const entry = table[key] || { tag: tag, side: side, pts: 0, rows: [] };
+        entry.pts += share;
+        entry.rows.push(row);
+        table[key] = entry;
+      });
+    });
+    return Object.keys(table).map(function (key) { return table[key]; });
+  }
+  function driverLine(rows) {
+    const health = healthOf(rows);
+    if (!health.n) return t("no_data");
+    const points = topicPoints(rows, health.den);
+    const up = points.filter(function (row) { return row.side === "up"; }).sort(function (a, b) { return b.pts - a.pts; })[0];
+    const down = points.filter(function (row) { return row.side === "dn"; }).sort(function (a, b) { return a.pts - b.pts; })[0];
+    const name = function (topic) {
+      const configured = (state.data.topics || []).find(function (row) { return row.id === topic; });
+      return configured ? (state.lang === "th" ? configured.th : configured.en) : topic;
+    };
+    if (up && down) return t("lifted") + " " + name(up.tag) + ". " + t("pulled") + " " + name(down.tag) + ".";
+    if (up) return t("lifted") + " " + name(up.tag) + ".";
+    if (down) return t("pulled") + " " + name(down.tag) + ".";
+    return t("no_data");
+  }
+  function applyTab() {
+    ["overview", "sentiment", "campaigns", "timeline", "prices", "coverage"].forEach(function (id) {
+      const panel = document.getElementById("panel-" + id);
+      if (panel) panel.hidden = state.tab !== id;
+    });
+    document.querySelectorAll("#tabs [data-tab]").forEach(function (button) {
+      button.setAttribute("aria-selected", button.dataset.tab === state.tab ? "true" : "false");
+    });
+    if (state.tab === "campaigns") drawCharts(state.lastPosts || []);
+  }
+  function renderActions(root) {
+    const summary = state.data.summary;
+    let html = "<h2>" + esc(t("actions_title")) + "</h2>";
+    if (!summary || !summary.moves) {
+      html += "<p>" + nodata() + "</p>";
+      root.innerHTML = html;
+      return;
+    }
+    const moves = summary.moves.filter(function (move) {
+      return (move.brands || []).indexOf("malee") !== -1 && inDates(move.date);
+    });
+    if (!moves.length) {
+      html += "<p>" + nodata() + " " + esc(t("filter_empty")) + "</p>";
+      root.innerHTML = html;
+      return;
+    }
+    html += '<div class="actions">';
+    moves.forEach(function (move) {
+      const evidence = (move.evidence || []).filter(goodSource);
+      const link = evidence.length
+        ? '<a class="ev evidence" data-evidence="' + enc(evidence) + '" href="' + esc(evidence[0].url) + '" target="_blank" rel="noopener">' + esc(t("evidence")) + "</a>"
+        : nodata();
+      html += '<article class="action"><h3>' + esc(state.lang === "th" ? move.title_th : move.title_en) + "</h3>" +
+        "<p><strong>" + esc(t("actions_do")) + "</strong> " + esc(state.lang === "th" ? move.then_what_th : move.then_what_en) + "</p>" +
+        "<p><strong>" + esc(t("actions_why")) + "</strong> " + esc(state.lang === "th" ? move.so_what_th : move.so_what_en) + "</p>" +
+        "<p>" + link + "</p></article>";
+    });
+    html += "</div>";
+    root.innerHTML = html;
+  }
+  function renderBoard() {
+    const root = document.getElementById("scoreboard");
+    const pool = labeledPool(false);
+    const barePool = labeledPool(true);
+    let html = '<div class="board">';
+    selectedBrands().forEach(function (brand) {
+      const rows = pool.filter(function (item) { return item.brand === brand.id; });
+      const fansOff = barePool.filter(function (item) { return item.brand === brand.id; });
+      const all = healthOf(rows);
+      const bare = healthOf(fansOff);
+      const band = bandOf(all.n < LOW_N ? null : all.score);
+      const indicative = all.n > 0 && all.n < LOW_N;
+      html += '<article class="bcard' + (brand.us ? " us" : "") + (indicative ? " indicative" : "") + '" data-brand-card="' + esc(brand.id) + '">' +
+        '<div class="bhead"><strong>' + esc(brand.name) + "</strong>" + (brand.us ? '<span class="pill active">' + esc(t("us")) + "</span>" : "") + "</div>" +
+        gauge(all.score, indicative || all.score == null) +
+        '<div class="scoreline">' + scoreButton(all, brand.id, "all") +
+        (indicative ? '<span class="low">' + esc(t("indicative")) + "</span>" : '<span class="hs ' + band[0] + '">' + esc(band[1]) + "</span>") + "</div>" +
+        '<p class="pair"><span class="k">' + esc(t("score_all")) + "</span> " + scoreButton(all, brand.id, "all") + ' <span class="k">n</span> ' + nButton(all, brand.id, "all") + "</p>" +
+        '<p class="pair"><span class="k">' + esc(t("score_nofan")) + "</span> " + scoreButton(bare, brand.id, "nofan") + ' <span class="k">n</span> ' + nButton(bare, brand.id, "nofan") +
+        (bare.n > 0 && bare.n < LOW_N ? ' <span class="low">' + esc(t("indicative")) + "</span>" : "") + "</p>" +
+        splitBar(all.rows) +
+        '<p class="driver"><span class="k">' + esc(t("driving")) + "</span> " + esc(driverLine(all.rows)) + "</p>" +
+        '<p class="pair"><span class="k">' + esc(t("vs_period")) + "</span> " + nodata() + "</p>" +
+        "</article>";
+    });
+    html += "</div>";
+    html += '<ul class="caveats"><li class="caveat">' + esc(t("caveat_x")) + '</li><li class="caveat">' + esc(t("caveat_comments")) + '</li><li class="caveat">' + esc(t("caveat_ads")) + '</li><li class="caveat">' + esc(t("caveat_labels")) + "</li></ul>";
+    root.innerHTML = html;
+  }
+  function renderDetail() {
+    const root = document.getElementById("detail");
+    if (!state.focus) { root.innerHTML = ""; return; }
+    const brand = state.data.brands.find(function (row) { return row.id === state.focus; });
+    if (!brand) { root.innerHTML = ""; return; }
+    const pool = labeledPool(false).filter(function (item) { return item.brand === brand.id; });
+    const health = healthOf(pool);
+    let html = '<article class="card detail"><h2>' + esc(brand.name) + " · " + esc(t("why_score")) + "</h2>";
+    if (!health.n) {
+      html += "<p>" + nodata() + "</p></article>";
+      root.innerHTML = html;
+      return;
+    }
+    const points = topicPoints(pool, health.den);
+    const up = points.filter(function (row) { return row.side === "up"; }).sort(function (a, b) { return b.pts - a.pts; }).slice(0, 4);
+    const down = points.filter(function (row) { return row.side === "dn"; }).sort(function (a, b) { return a.pts - b.pts; }).slice(0, 4);
+    function pointRow(entry) {
+      const configured = (state.data.topics || []).find(function (row) { return row.id === entry.tag; });
+      const name = configured ? (state.lang === "th" ? configured.th : configured.en) : entry.tag;
+      const sources = scoreSources(entry.rows);
+      const shown = (entry.pts >= 0 ? "+" : "−") + Math.abs(entry.pts).toFixed(1);
+      const chip = sources.length ? '<button type="button" class="ev metric" data-evidence="' + enc(sources) + '">' + esc(shown) + "</button>" : nodata();
+      return "<li>" + esc(name) + " " + chip + " <span class=\"k\">n</span> " + nButton(healthOf(entry.rows), brand.id, "topic") + "</li>";
+    }
+    html += '<div class="wcols"><div><h3 class="up">' + esc(t("lifted")) + "</h3><ul>" + (up.map(pointRow).join("") || "<li>" + nodata() + "</li>") + "</ul></div>" +
+      '<div><h3 class="dn">' + esc(t("pulled")) + "</h3><ul>" + (down.map(pointRow).join("") || "<li>" + nodata() + "</li>") + "</ul></div></div>";
+    const complaints = pool.filter(function (item) { return item.label.sentiment === "negative"; });
+    html += "<h3>" + esc(t("complaints")) + "</h3>";
+    if (!complaints.length) html += "<p>" + nodata() + "</p>";
+    else {
+      html += "<p>" + nButton(healthOf(complaints), brand.id, "complaints") + "</p><ul class=\"complaints\">";
+      complaints.slice(0, 6).forEach(function (item) {
+        html += "<li>" + quote(item.label.evidence_quote || item.title, labelSources(item)) + "</li>";
+      });
+      html += "</ul>";
+      if (complaints.length > 6) {
+        html += "<details><summary>" + esc(t("feed")) + "</summary><ul>";
+        complaints.slice(6).forEach(function (item) {
+          html += "<li>" + quote(item.label.evidence_quote || item.title, labelSources(item)) + "</li>";
+        });
+        html += "</ul></details>";
+      }
+    }
+    html += "<h3>" + esc(t("by_campaign")) + "</h3>";
+    const campaigns = new Map();
+    pool.forEach(function (item) {
+      const key = (item.label.campaign || "").trim() || "__none__";
+      if (!campaigns.has(key)) campaigns.set(key, []);
+      campaigns.get(key).push(item);
+    });
+    campaigns.forEach(function (rows, key) {
+      const name = key === "__none__" ? t("no_campaign") : key;
+      const group = healthOf(rows);
+      html += '<p class="pair">' + sourcedText(name, scoreSources(rows)) + " " + scoreButton(group, brand.id, "camp") + " <span class=\"k\">n</span> " + nButton(group, brand.id, "campn") + "</p>";
+    });
+    html += "<h3>" + esc(t("trend")) + "</h3>";
+    const byWeek = new Map();
+    pool.forEach(function (item) {
+      if (!item.week) return;
+      if (!byWeek.has(item.week)) byWeek.set(item.week, []);
+      byWeek.get(item.week).push(item);
+    });
+    const usable = Array.from(byWeek.keys()).sort().filter(function (week) { return healthOf(byWeek.get(week)).n >= 3; });
+    if (usable.length < 2) html += "<p>" + nodata() + " " + esc(t("trend_empty")) + "</p>";
+    else {
+      html += '<div class="cells">';
+      usable.forEach(function (week) {
+        const group = healthOf(byWeek.get(week));
+        html += '<div class="cell">' + when(week) + " " + scoreButton(group, brand.id, "week") + " <span class=\"k\">n</span> " + nButton(group, brand.id, "weekn") + "</div>";
+      });
+      html += "</div>";
+    }
+    html += "</article>";
+    root.innerHTML = html;
   }
 
   function renderSummary(root) {
@@ -1081,13 +1414,17 @@ root.innerHTML = html;
     const ads = visible.filter(function (item) { return item.kind === "ad"; });
     const labeled = visible.filter(function (item) { return item.label; });
 
-    renderSummary(document.getElementById("summary"));
+    renderActions(document.getElementById("summary"));
+    renderBoard();
+    renderDetail();
     renderFrequency(postOnly, comments, ads);
     renderActivities(document.getElementById("timeline"));
     renderPrices(document.getElementById("prices"));
     renderSentiment(labeled);
     renderComparison(postOnly, comments, ads);
     renderCoverage(document.getElementById("coverage"));
+    state.lastPosts = postOnly;
+    applyTab();
     document.body.dataset.ready = "1";
     document.body.dataset.pilotFlag = state.data.meta.pilot_mode ? "on" : "off";
   }
@@ -1173,6 +1510,12 @@ root.innerHTML = html;
       });
       return;
     }
+    const brandCard = event.target.closest ? event.target.closest("[data-brand-card]") : null;
+    if (brandCard && !(event.target.closest(".ev") || event.target.closest("a"))) {
+      state.focus = state.focus === brandCard.dataset.brandCard ? "" : brandCard.dataset.brandCard;
+      renderDetail();
+      return;
+    }
     if (event.target.closest && event.target.closest("#pop")) return;
     if (pinned && !(event.target.closest && event.target.closest("button.ev"))) closePop();
   });
@@ -1202,6 +1545,12 @@ root.innerHTML = html;
     if (event.target.id === "price-min") state.priceMin = event.target.value;
     if (event.target.id === "price-max") state.priceMax = event.target.value;
     if (event.target.id && event.target.id.indexOf("price-") === 0) renderSections();
+  });
+  document.getElementById("tabs").addEventListener("click", function (event) {
+    const button = event.target.closest("[data-tab]");
+    if (!button) return;
+    state.tab = button.dataset.tab;
+    applyTab();
   });
   document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
   document.getElementById("lang-th").addEventListener("click", function () { setLang("th"); });
