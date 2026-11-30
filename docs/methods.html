@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methods · Malee's CI</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div>
+          <p class="eyebrow" data-en="Competitor intelligence" data-th="ข้อมูลคู่แข่ง"></p>
+          <h1>Malee's CI</h1>
+          <p class="sub" data-en="How the figures were collected." data-th="ตัวเลขเหล่านี้ถูกเก็บมาอย่างไร"></p>
+        </div>
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" id="lang-en">EN</button>
+          <button type="button" id="lang-th">TH</button>
+        </div>
+      </div>
+      <nav class="jump"><a href="index.html" data-en="Back to the dashboard" data-th="กลับไปที่แดชบอร์ด"></a></nav>
+    </div>
+  </header>
+  <main id="app" class="wrap">
+    <section id="methods">
+      <h2 data-en="Collection methods" data-th="วิธีเก็บข้อมูล"></h2>
+      <p class="prose" data-en="This page is the short version of the collection notes. The dashboard does not estimate a missing figure. If a file is not in the folder, that section says no data." data-th="หน้านี้คือบันทึกการเก็บข้อมูลฉบับสั้น แดชบอร์ดไม่ประมาณตัวเลขที่ขาด ถ้าโฟลเดอร์ไม่มีไฟล์ ส่วนนั้นจะขึ้นว่าไม่มีข้อมูล"></p>
+      <p class="prose"><span data-en="Collected" data-th="เก็บเมื่อ"></span> <time class="when" datetime="2026-11-30">30 Nov 2026</time> <span data-en="Bangkok time. No login. Nobody liked, commented, followed, or posted." data-th="เวลาไทย ไม่ได้ล็อกอิน ไม่มีการกดถูกใจ คอมเมนต์ ติดตาม หรือโพสต์"></span></p>
+
+      <article class="card">
+        <h3>Facebook</h3>
+        <p class="prose" data-en="Each public page was fetched with a crawler-style browser header. A fetch returns one fixed recent window of posts, not the full archive. For every brand that window reaches back before November, so the November posts inside the window are in the file. That is not a promise that the page had nothing else. Comment text is the preview on the post page, not the whole thread. Reaction counts that the screen rounds are kept exactly as shown and are not turned into exact totals." data-th="แต่ละเพจสาธารณะถูกดึงด้วยหัวเบราว์เซอร์แบบโปรแกรมเก็บข้อมูล ได้แค่หน้าต่างโพสต์ล่าสุดชุดเดียว ไม่ใช่คลังทั้งหมด ทุกแบรนด์ชุดนั้นย้อนไปก่อนเดือนพฤศจิกายน ดังนั้นโพสต์เดือนพฤศจิกายนที่อยู่ในชุดจึงอยู่ในไฟล์ นั่นไม่ได้รับประกันว่าเพจไม่มีโพสต์อื่น ข้อความคอมเมนต์เป็นตัวอย่างบนหน้าโพสต์ ไม่ใช่ทั้งเธรด จำนวนปฏิกิริยาที่หน้าจอปัดไว้ถูกเก็บตามที่เห็น และไม่ถูกแปลงเป็นยอดเต็ม"></p>
+        <p><a href="https://www.facebook.com/MaleeSociety/">Malee</a> · <a href="https://www.facebook.com/Tipco.HealthSociety/">Tipco</a> · <a href="https://www.facebook.com/ILoveUnif/">Unif</a> · <a href="https://www.facebook.com/ifofficialTH/">IF</a> · <a href="https://www.facebook.com/CocomaxThailand/">Cocomax</a></p>
+      </article>
+
+      <article class="card">
+        <h3>Meta Ad Library</h3>
+        <p class="prose" data-en="Each page was opened in the Thailand ad library, active ads only. The official total and the IDs on the first page are stored as two separate figures. Adding a cursor to the URL did not load the next page, so missing IDs are not guessed. Tipco has a second page, Tipco Herbs, found from the library rather than from a page slug." data-th="แต่ละเพจถูกเปิดในคลังโฆษณาประเทศไทย เฉพาะโฆษณาที่กำลังทำงาน ยอดตามระบบกับรหัสบนหน้าแรกถูกเก็บเป็นสองตัวแยกกัน การเติมเคอร์เซอร์ในลิงก์ไม่ได้โหลดหน้าถัดไป จึงไม่มีการเดารหัสที่ขาด ทิปโก้มีเพจที่สองคือ Tipco Herbs ซึ่งเจอจากคลังโฆษณา ไม่ใช่จากชื่อเพจ"></p>
+        <p>
+          <a href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=240129213717&search_type=page&media_type=all">Malee</a> ·
+          <a href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=267988186645248&search_type=page&media_type=all">Tipco</a> ·
+          <a href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=103821828796883&search_type=page&media_type=all">Tipco Herbs</a> ·
+          <a href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=129836133753460&search_type=page&media_type=all">Unif</a> ·
+          <a href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=340598212741112&search_type=page&media_type=all">IF</a> ·
+          <a href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=576105712486774&search_type=page&media_type=all">Cocomax</a>
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Instagram</h3>
+        <p class="prose" data-en="On hold, with room for a follower figure only. Logged-out profiles open a phone check. No posts and no follower counts were saved. Do not retry the same logged-out browser path." data-th="พักไว้ เหลือที่สำหรับตัวเลขผู้ติดตามเท่านั้น หน้าโปรไฟล์แบบไม่ล็อกอินเปิดหน้ายืนยันเบอร์ ไม่มีโพสต์และไม่มีจำนวนผู้ติดตามถูกบันทึก อย่าลองเส้นทางเบราว์เซอร์แบบไม่ล็อกอินเดิมอีก"></p>
+        <p><a href="https://www.instagram.com/malee_thailand/">Malee</a> · <a href="https://www.instagram.com/tipco.official/">Tipco</a> · <a href="https://www.instagram.com/iloveunif/">Unif</a> · <a href="https://www.instagram.com/iffruitamin/">IF</a> · <a href="https://www.instagram.com/cocomax_live/">Cocomax</a></p>
+      </article>
+
+      <article class="card">
+        <h3>TikTok</h3>
+        <p class="prose" data-en="On hold, with room for a follower figure only. A puzzle captcha blocks the video grid. No follower count and no videos were written into a file." data-th="พักไว้ เหลือที่สำหรับตัวเลขผู้ติดตามเท่านั้น แคปต์ชาปริศนากั้นตารางวิดีโอ ไม่มีจำนวนผู้ติดตามและไม่มีวิดีโอถูกบันทึกลงไฟล์"></p>
+        <p><a href="https://www.tiktok.com/@malee_onlinestore">Malee</a> · <a href="https://www.tiktok.com/@tipco.online">Tipco</a> · <a href="https://www.tiktok.com/@iloveunif">Unif</a> · <a href="https://www.tiktok.com/@if_thailand_official">IF</a> · <a href="https://www.tiktok.com/@cocomaxofficial">Cocomax</a></p>
+      </article>
+
+      <article class="card">
+        <h3>X</h3>
+        <p class="prose" data-en="Read with the free public tools only. Official accounts were checked for Malee, the inactive Malee Group account, Tipco, and Unif. No official IF or Cocomax account was found among the handles that were tried, so those two have no follower figure. Organic mention searches for Malee, Tipco, and Unif were finished for November for the saved query. The IF and Cocomax searches had not finished the early part of November. A short recent-count tool exists and is not used as a month total." data-th="อ่านด้วยเครื่องมือสาธารณะฟรีเท่านั้น ตรวจบัญชีทางการของมาลี บัญชีมาลีกรุ๊ปที่ไม่ได้ใช้งาน ทิปโก้ และยูนิฟ ไม่พบบัญชีทางการของอีฟและโคโค่แม็กจากชื่อที่ลอง จึงไม่มีตัวเลขผู้ติดตามของสองแบรนด์นั้น การค้นหาการพูดถึงของมาลี ทิปโก้ และยูนิฟจบแล้วสำหรับเดือนพฤศจิกายนตามคำค้นที่บันทึกไว้ การค้นหาของอีฟและโคโค่แม็กยังไม่จบช่วงต้นเดือนพฤศจิกายน มีเครื่องมือนับระยะสั้น แต่ไม่ถูกใช้เป็นยอดทั้งเดือน"></p>
+        <p><a href="https://x.com/malee_thailand">Malee</a> · <a href="https://x.com/MaleeGroup">Malee Group</a> · <a href="https://x.com/Tipcoonline">Tipco</a> · <a href="https://x.com/iLoveUnif">Unif</a></p>
+      </article>
+
+      <article class="card">
+        <h3 data-en="Parked channels" data-th="ช่องที่ยังไม่เปิด"></h3>
+        <p class="prose" data-en="Shopee was left for later after a login wall. The Cocomax link is a distributor shop, not a shop named Cocomax. Lazada, LINE, YouTube, Pantip, and news have not been collected. Their slots stay in the config so a later file does not need a code change." data-th="ช้อปปี้ถูกเว้นไว้ก่อนเพราะต้องล็อกอิน ลิงก์ของโคโค่แม็กเป็นร้านตัวแทนจำหน่าย ไม่ใช่ร้านในชื่อโคโค่แม็ก ลาซาด้า ไลน์ ยูทูบ พันทิป และข่าวยังไม่ได้เก็บ ช่องเหล่านี้คงอยู่ในไฟล์ตั้งค่า เพื่อให้เพิ่มไฟล์ทีหลังโดยไม่ต้องแก้โค้ด"></p>
+      </article>
+
+      <article class="card">
+        <h3 data-en="How to read a figure" data-th="วิธีอ่านตัวเลข"></h3>
+        <p class="prose" data-en="Click or hover a green figure. The card lists every source URL, the collected date, and the method. A gap stays as no data. Rounded reaction text stays as it was on the screen." data-th="คลิกหรือชี้ที่ตัวเลขสีเขียว การ์ดจะแสดงลิงก์แหล่งที่มาทุกอัน วันที่เก็บ และวิธีเก็บ ช่องว่างจะขึ้นว่าไม่มีข้อมูล ข้อความปฏิกิริยาที่ถูกปัดจะคงตามที่เห็นบนหน้าจอ"></p>
+      </article>
+    </section>
+  </main>
+  <script>
+    function apply(lang) {
+      var useThai = lang === "th";
+      document.documentElement.lang = useThai ? "th" : "en";
+      document.querySelectorAll("[data-en]").forEach(function (el) {
+        el.textContent = el.getAttribute(useThai ? "data-th" : "data-en");
+      });
+      document.getElementById("lang-en").setAttribute("aria-pressed", useThai ? "false" : "true");
+      document.getElementById("lang-th").setAttribute("aria-pressed", useThai ? "true" : "false");
+      try { localStorage.setItem("malee-lang", useThai ? "th" : "en"); } catch (error) {}
+      document.body.dataset.ready = "1";
+      document.body.dataset.lang = useThai ? "th" : "en";
+    }
+    var params = new URLSearchParams(location.search);
+    var start = params.get("lang") || localStorage.getItem("malee-lang") || "en";
+    apply(start);
+    document.getElementById("lang-en").addEventListener("click", function () { apply("en"); });
+    document.getElementById("lang-th").addEventListener("click", function () { apply("th"); });
+  </script>
+</body>
+</html>
