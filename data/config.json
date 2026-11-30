@@ -20,11 +20,21 @@
     {"id": "paid", "en": "Paid", "th": "โฆษณา"},
     {"id": "news", "en": "News", "th": "ข่าว"}
   ],
-  "topics": [],
+  "topics": [
+    {"id": "taste", "en": "Taste", "th": "รสชาติ"},
+    {"id": "price", "en": "Price", "th": "ราคา"},
+    {"id": "availability", "en": "Availability", "th": "หาซื้อได้"},
+    {"id": "packaging", "en": "Packaging", "th": "บรรจุภัณฑ์"},
+    {"id": "health", "en": "Health", "th": "สุขภาพ"},
+    {"id": "presenter", "en": "Presenter", "th": "พรีเซนเตอร์"},
+    {"id": "promo/giveaway", "en": "Promo or giveaway", "th": "โปรหรือแจกของ"},
+    {"id": "quality complaint", "en": "Quality complaint", "th": "ร้องเรียนคุณภาพ"},
+    {"id": "other", "en": "Other", "th": "อื่นๆ"}
+  ],
   "products": [],
   "item_files": [
-    {"file": "pantip_items.csv", "channel": "pantip", "type": "public"},
-    {"file": "news_items.csv", "channel": "news", "type": "news"}
+    {"file": "pantip.csv", "channel": "pantip", "type": "public"},
+    {"file": "news.csv", "channel": "news", "type": "news"}
   ],
   "role_labels": {
     "official_brand": {"en": "Official account", "th": "บัญชีทางการ"},
@@ -113,7 +123,7 @@
       "label_en": "Instagram",
       "label_th": "อินสตาแกรม",
       "hold": "followers_only",
-      "note": "On hold. Logged-out profiles redirect to a phone check. No posts and no follower count are in the evidence files. A later follower figure can be added as data without a code change.",
+      "note": "Followers only, on hold. Profile follower and post totals come from the access test in evidence.json. The post feed was not collected.",
       "urls": {
         "malee": "https://www.instagram.com/malee_thailand/",
         "tipco": "https://www.instagram.com/tipco.official/",
@@ -127,7 +137,7 @@
       "label_en": "TikTok",
       "label_th": "ติ๊กต็อก",
       "hold": "followers_only",
-      "note": "On hold. A puzzle captcha blocks the video grid. No follower count and no videos were written into an evidence file.",
+      "note": "Followers only, on hold. The follower count is from the official embed. The official video total was blocked, so there is no post total.",
       "urls": {
         "malee": "https://www.tiktok.com/@malee_onlinestore",
         "tipco": "https://www.tiktok.com/@tipco.online",
@@ -173,17 +183,17 @@
       "urls": {"malee": "", "tipco": "", "unif": "", "if": "", "cocomax": ""}
     },
     "pantip": {
-      "status": "parked",
+      "status": "active",
       "label_en": "Pantip",
       "label_th": "พันทิป",
-      "note": "Parked until data/pantip_items.csv is added.",
+      "note": "Active. The window has incidental mentions only, not brand topics.",
       "urls": {"malee": "", "tipco": "", "unif": "", "if": "", "cocomax": ""}
     },
     "news": {
-      "status": "parked",
+      "status": "active",
       "label_en": "News",
       "label_th": "ข่าว",
-      "note": "Parked until data/news_items.csv is added.",
+      "note": "Active. Thai news in the window. Some Malee links are still search redirects.",
       "urls": {"malee": "", "tipco": "", "unif": "", "if": "", "cocomax": ""}
     }
   }

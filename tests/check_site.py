@@ -37,7 +37,7 @@ SCAN = r"""
     const el = node.parentElement;
     if (!el) continue;
     if (el.closest("script, style, noscript")) continue;
-    if (el.closest(".ev, .when, .literal, #pop, .src-pop, input, textarea, select, option")) continue;
+    if (el.closest(".ev, .when, .literal, .caveat, #pop, .src-pop, input, textarea, select, option")) continue;
     if (el.closest("[hidden]")) continue;
     bad.push(text.trim().slice(0, 160));
   }
@@ -121,9 +121,14 @@ def main() -> None:
         fail("rounded reaction text was lost")
     if "2200" in displays or "1300" in displays:
         fail("a rounded reaction was converted")
-    for name in ("labels.csv", "activities.csv", "prices.csv", "pantip_items.csv", "news_items.csv"):
+    for name in ("prices.csv", "checky_results.csv"):
         if name not in payload["meta"]["missing_files"]:
             fail(f"{name} should be recorded as missing")
+    for name in ("labels.csv", "activities.csv", "pantip.csv", "news.csv"):
+        if name in payload["meta"]["missing_files"]:
+            fail(f"{name} should be loaded")
+    if not payload["sections"]["sentiment"] or not payload["sections"]["activities"]:
+        fail("sentiment and timeline should have data")
     if not payload["meta"]["pilot_mode"]:
         fail("expected pilot_mode on for the shipped config")
     if payload["meta"]["feedback_url"]:
@@ -170,15 +175,19 @@ def main() -> None:
                 if lang == "en":
                     if "Executive summary" not in report["summary"]:
                         fail("English summary heading missing")
-                    if "no data" not in report["timeline"] or "no data" not in report["prices"]:
-                        fail("English no-data state missing\nTIMELINE " + report["timeline"][:300] + "\nPRICES " + report["prices"][:400])
+                    if "no data" not in report["prices"]:
+                        fail("English price no-data state missing\nPRICES " + report["prices"][:400])
+                    if "Launches" not in report["timeline"]:
+                        fail("timeline heading missing")
                     if report["lang"] != "en":
                         fail("html lang was not en")
                 else:
                     if "สรุปสำหรับผู้บริหาร" not in report["summary"]:
                         fail("Thai summary heading missing")
-                    if "ไม่มีข้อมูล" not in report["timeline"] or "ไม่มีข้อมูล" not in report["prices"]:
-                        fail("Thai no-data state missing")
+                    if "ไม่มีข้อมูล" not in report["prices"]:
+                        fail("Thai price no-data state missing")
+                    if "การเปิดตัว" not in report["timeline"]:
+                        fail("Thai timeline heading missing")
                     if report["lang"] != "th":
                         fail("html lang was not th")
                 if "2.2K (as shown)" not in page.inner_text("body"):
@@ -196,7 +205,41 @@ def main() -> None:
                   pop.innerHTML = '';
                 }""")
                 page.screenshot(path=str(ART / name), full_page=False)
-                page.screenshot(path=str(ART / name.replace(".png", "-full.png")), full_page=True)
+                sentiment = page.evaluate(
+                    """() => {
+                      const bad = [];
+                      const nodes = [...document.querySelectorAll('#sentiment .sentiment-n')];
+                      nodes.forEach((el) => {
+                        const n = Number(String(el.textContent).trim());
+                        let sources = [];
+                        try { sources = JSON.parse(decodeURIComponent(el.dataset.evidence || '')); }
+                        catch (error) { bad.push('parse'); return; }
+                        if (!Number.isFinite(n) || sources.length !== n) bad.push(String(el.textContent).trim() + ' vs ' + sources.length);
+                        const around = el.parentElement ? el.parentElement.innerText : '';
+                        if (!around.includes('n')) bad.push('missing n');
+                        sources.forEach((source) => {
+                          if (!source.url || !String(source.url).startsWith('http')) bad.push('link');
+                        });
+                      });
+                      return {count: nodes.length, bad: bad.slice(0, 6)};
+                    }"""
+                )
+                if sentiment["count"] < 4 or sentiment["bad"]:
+                    fail(f"sentiment n check failed on {name}: {sentiment}")
+                for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):
+                    page.evaluate(
+                        """(id) => {
+                          const el = document.getElementById(id);
+                          const filters = document.querySelector('.filters');
+                          const sticky = filters && getComputedStyle(filters).position === 'sticky';
+                          const offset = sticky ? filters.getBoundingClientRect().height : 0;
+                          const y = el.getBoundingClientRect().top + window.scrollY - offset - 8;
+                          window.scrollTo(0, Math.max(0, y));
+                        }""",
+                        section,
+                    )
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=str(ART / f"malee-ci-{stem}-{lang}-{width}x{height}.png"), full_page=False)
                 context.close()
 
             context, page = open_page(browser, "methods.html", "en", 1280, 800)

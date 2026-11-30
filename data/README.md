@@ -1,141 +1,137 @@
 # Evidence files
 
-`python3 scripts/compile.py` reads this folder and writes `docs/data.json`. The script uses the Python standard library only. Run it again after any edit here, then commit `docs/data.json` with the change.
+Window: **2026-10-31 to 2026-11-30 (Asia/Bangkok)**. Collected 2026-11-30 with free methods only. No one posted, liked, commented, or followed. Every number on the site comes from a source URL plus a collected date and a method. Missing values stay blank or `no data`. Nothing is estimated. Commenter names are not stored.
 
-If an optional file is missing, the build still finishes. The matching section of the site says **no data** (Thai: **ไม่มีข้อมูล**). The compiler does not invent a zero and does not fill a gap.
+`python3 scripts/compile.py` reads this folder and writes `docs/data.json`. It uses the Python standard library only. Run it again after any edit here. If an optional file is missing, that section says **no data** (ไม่มีข้อมูล).
 
-A figure is shown only when it has a source URL, a collected date, and a method. Reaction text such as `2.2K (as shown)` is kept exactly as written. It is not converted into an exact number and it is not added into a total.
+Full collection notes: [site-methods.md](site-methods.md). Profile totals for Instagram and TikTok are in [evidence.json](evidence.json).
 
-`no data` in a cell is not the same as `0`. A zero is shown only when a source row records zero.
+## Files
 
-## config.json
+| File | What it is |
+|---|---|
+| `fb_posts.csv` | Official Facebook page posts, including Tipco Herbs. `in_window` marks the briefing window. |
+| `fb_comments.csv` | Preview comments (about 10 per post) on in-window posts that show comments. |
+| `meta_ads.csv`, `meta_ads_counts.csv` | Active Meta ads. The counts file is the official total versus the IDs actually listed. `count_complete` flags a partial list. |
+| `x_posts.csv` | X posts from the equal query set after the relevance filter. |
+| `x_accounts.csv` | Official X handles that were checked. No official IF or Cocomax account was found. |
+| `pantip.csv` | Pantip items in the window. Incidental mentions only. |
+| `news.csv` | Thai news in the window. |
+| `labels.csv` | One opinion label per item. Key is `item_url` + `brand`. |
+| `activities.csv` | One row per brand move. |
+| `summary.json` | Executive-summary wording. Figures are resolved from the files at compile time. |
+| `coverage.csv` | Brand by channel status for the coverage panel. |
+| `evidence.json` | Access-test profile totals. The site uses Instagram follower and post totals, and TikTok follower totals. |
+| `config.json` | Brands, channels, topics, and `pilot_mode`. |
+| `checky_results.csv` | Optional. Not in the folder yet. |
+| `prices.csv` | Optional. Prices are out of scope. |
 
-Drives the site. Adding a brand, a channel, or a product is a change here plus a data file, then a recompile. No application code change is required.
-
-- `brands` — id, name, company, `us`, colour. Malee is `us`.
-- `channels` — id, status (`active`, `on_hold`, `parked`), labels, and a URL per brand. Instagram and TikTok are `on_hold` (a later follower figure can be added as data). Shopee, Lazada, LINE, YouTube, Pantip, and news are `parked`.
-- `types` — `public`, `fan`, `brand`, `paid`, `news`.
-- `topics` — optional display names. The site also shows topic ids that arrive in `labels.csv`.
-- `products` — optional names and categories. Prices still come from `prices.csv`. An empty list leaves the price table on **no data**.
-- `item_files` — extra post files that share the Pantip / news columns. Add a row here and a channel in `channels` to bring in a new source.
-- `pilot_mode` — `true` or `false`. `false` removes the second-check box, the badges, and the feedback button.
-- `feedback.url` — Google Apps Script web-app URL. Empty hides the **Is this right?** button even when pilot mode is on. The button POSTs `item_url`, `brand`, `channel`, `note`, `page`, and `submitted_at`.
-- `defaults` — opening date range, and whether fan posts and presenter posts start included.
-- `page_brand` and `brand_aliases` — map names in the CSVs onto brand ids.
-- `dataset_methods` — method text for files that do not carry their own method column.
-- `role_labels` — bilingual names for X account roles.
-
-## Files in this folder now
+## Column reference
 
 ### fb_posts.csv
 
-Facebook page posts from the public page fetch.
+`brand, page, post_url, post_id, datetime, type, caption_first_200, reactions, comments, shares, tags, source_url, collected_at, method, in_window`
 
-`brand, post_url, post_id, datetime, type, caption_first_200, reactions, comments, shares, tags, source_url, collected_at, method`
-
-`tags` are separated with `|`. A presenter is `presenter:Name`. `reactions` may be a plain integer or a rounded string such as `2.2K (as shown)`. An empty reactions cell is **no data**, not zero.
+`reactions` may be a plain integer or a rounded string such as `2.2K (as shown)`. An empty cell is **no data**, not zero. `tags` are separated with `|`. A presenter tag looks like `presenter:Name`.
 
 ### fb_comments.csv
 
-Preview comments from the post page. There is no commenter name column. Do not add one.
+`brand, post_url, comment_id, comment_url, depth, author_is_page, comment_text, collected_at, method`
 
-`brand, post_url, comment_text, collected_at, method`
+Rows with no comment id use `post_url#preview-{row}` as the label key. No commenter names.
 
 ### meta_ads.csv
-
-One row per ad id on the first page of the Meta Ad Library.
 
 `page, ad_id, ad_library_url, start_date, text_snippet, page_id, source_url, collected_at, is_active, collation_id, collation_count`
 
 ### meta_ads_counts.csv
 
-Official active-ad total beside how many ids were actually listed.
-
 `page, page_id, official_count, listed_ad_ids, has_next_page, count_complete, source_url, collected_at, note`
 
-Keep both numbers. Do not treat the official total as a full list of ids when `count_complete` is false.
+Keep both numbers. Do not treat the official total as a full ID list when `count_complete` is false. Tipco pages are the first page only.
 
 ### x_posts.csv
 
-Public posts collected for listening. `post_type` is `organic` for this file. These are not posts by the brand account.
+`brand, post_type, post_id, post_url, datetime, lang, is_reply, text, likes, reposts, replies, quotes, impressions, matched_components, author_followers, query_set, query_used, raw_file, collected_at, method`
 
-`brand, post_type, post_url, datetime, text, likes, reposts, replies, quotes, query_used, collected_at, method`
+`post_type` is `organic` in this file. These are not posts by the brand account. One post mentions both Malee and Cocomax, so it has one row per brand.
 
 ### x_accounts.csv
 
-Account lookup. `followers`, `following`, `tweet_count`, or `nov_2026_brand_posts` may be the words `no data`. A profile with no URL cannot support a figure, so a zero in that row is not shown.
-
 `brand, handle, user_id, profile_url, name, followers, following, tweet_count, verified, location, website, description, account_role, last_post_at, nov_2026_brand_posts, handles_searched, collected_at, method, notes`
 
-## Optional files
+A profile with no URL cannot support a figure.
 
-The site works without these. Each one turns a section on when the file has rows.
+### pantip.csv
+
+`brand, posted_at, url, topic_title, text, item_kind, query, collected_at, method`
+
+### news.csv
+
+`brand, published_at, source, title, url, url_type, query, topic, collected_at, method, note`
+
+`url_type` is `direct` or `google_news_redirect`.
 
 ### labels.csv
 
-Human labels. This is also the second-check file.
+`item_url, brand, channel, item_date, source_file, type, sentiment, topics, campaign, evidence_quote, label_version, labeled_at, override_note, checky_status`
 
-`item_url, brand, channel, type, sentiment, topics, campaign, evidence_quote, label_version, labeled_at, checky_status, checky_note, method`
+- Key: `item_url` + `brand`.
+- `channel`: `x`, `facebook_comment`, `pantip`, `news`.
+- `type`: `brand` (official handle or a comment by the page), `paid` (reseller or affiliate), `fan` (mainly about a presenter), `news`, `public`.
+- Fan items are counted until the reader turns off **Include presenter posts**.
+- `sentiment`: `positive`, `neutral`, `negative`, `mixed`. Toward the brand or product. A giveaway "didn't win" is neutral. Fan squeals are not negative.
+- `topics`: taste, price, availability, packaging, health, presenter, promo/giveaway, quality complaint, other. Separated with `|`.
+- `label_version`: `rules-v1`, or `rules-v1+manual` when a correction was applied.
+- `checky_status` in this file is `pending` for every row. The badge on the site does not read this column.
 
-- `type` is `public`, `fan`, `brand`, `paid`, or `news`.
-- `sentiment` is free text. Use `positive`, `neutral`, or `negative`.
-- `topics` are separated with `|`.
-- `checky_status` is `pending`, `agree`, or `disagree`.
-- `checky_note` is optional.
-- `labeled_at` and `item_url` are required. Without them the row is skipped.
-- `method` is optional. If it is empty, the compiler records `human label recorded in labels.csv`.
+### checky_results.csv
 
-Badges: `agree` shows **Checked**, `disagree` shows **Needs review**, `pending` shows **Pending**. The agreement rate is the agree count among rows marked agree or disagree. Pending rows stay out of that rate.
+Optional. When the file is present, the compiler joins it on `item_url` + `brand` and the badge and agreement rate read it. When it is absent, every labeled item stays **pending**.
 
-Fan posts and presenter posts are included until a reader turns them off. Presenter posts are the ones whose tag starts with `presenter:`.
+`item_url, brand, verdict, field_disagreed, your_label, note, checked_at`
+
+`verdict` is `agree`, `disagree`, or `cant_open`. Agreement is agree among the rows marked agree or disagree. `cant_open` and `pending` stay out of that rate.
 
 ### activities.csv
 
-Launches, presenters, and other activities for the timeline.
+`brand, date, type, title, channel, evidence_urls, fb_metrics_as_shown, active_meta_ads_matching, labeled_items, collected_at, method`
 
-`brand, date, type, title, channel, evidence_urls, metrics, collected_at, method, note`
-
-`evidence_urls` are separated with `|`. `metrics` is shown as written, and only when at least one evidence URL, a collected date, and a method are present. A metric with no source is dropped.
-
-### pantip_items.csv and news_items.csv
-
-Wired by `item_files` in the config. Same columns for any later file of this shape:
-
-`brand, item_url, datetime, title, text, collected_at, method, source_name`
-
-`source_name` is optional. Set `channel` and `type` in the `item_files` row.
+`evidence_urls` are separated by spaces. `fb_metrics_as_shown` is kept as written (`R` reactions, `C` comments, `S` shares, including rounded text). It is not turned into a new total. An empty metric cell is **no data**.
 
 ### summary.json
 
-The executive-summary text. Edit the words here. Do not put a measured number in the sentences. Put each number in `figures` so the compiler can attach the source.
-
-A move has `id`, `date`, `brands`, `channels`, `title_en`, `title_th`, `so_what_en`, `so_what_th`, `then_what_en`, `then_what_th`, `evidence_urls`, and `figures`.
-
-A figure is one of:
-
-- `count` — `{kind, brand, channel, date_from, date_to}`. Kind is `post`, `comment`, or `ad`. Zero matching rows do not become a zero. The figure must match at least one row or the build stops.
-- `pick` — `{url, metric}` reads `reactions`, `comments`, `shares`, `likes`, `reposts`, `replies`, or `quotes` from that URL.
-- `ad_field` — `{page, field}` reads `official_count` or `listed_ad_ids`.
-- `account_field` — `{handle, field}` reads `followers`, `following`, `tweet_count`, or `nov_2026_brand_posts`.
-
-`window.label_en` and `window.label_th` are the name of the briefing window.
-
-### coverage.csv
-
-Brand by channel status for the coverage panel.
-
-`brand, channel, status, reason_en, reason_th, evidence_url, collected_at, method`
-
-`status` is `complete`, `partial`, `no_data`, `on_hold`, or `parked`. Keep measured numbers out of the reason text. The figures live in the other sections.
+Edit the words here. Do not put a measured number in the sentences. Each figure is a `count`, `pick`, `ad_field`, `account_field`, or `activity_field` so the compiler attaches the source. A count that matches nothing does not become zero. The build stops if a figure cannot be resolved.
 
 ### prices.csv
 
-Not in use yet. The price table renders its columns and says prices are out of scope.
+Not in use. `brand, product, category, price_display, channel, date, source_url, collected_at, method, note`
 
-`brand, product, category, price_display, channel, date, source_url, collected_at, method, note`
+### evidence.json
 
-`price_display` is kept as written. A price with no source URL is dropped.
+Access test on 2026-11-30. The dashboard shows:
 
-## Dates
+- Instagram: follower total and post total per profile. If the page text and the page JSON disagree, both are shown.
+- TikTok: follower total from the official embed. The official video total was blocked, so the post total is **no data**.
 
-Datetimes are Asia/Bangkok. The compiler accepts `YYYY-MM-DD HH:MM:SS +07:00`, `YYYY-MM-DD HH:MM +07:00`, and `YYYY-MM-DDTHH:MM:SS+07:00`. Weeks on the dashboard start on Monday.
+Socialblade figures in that file are third-party and are not shown.
+
+## Coverage: brand × channel
+
+"Complete" means every result the free method returned for the window was collected. It does not mean every post on the platform.
+
+| Brand | FB posts | FB comments | Meta ads | X | Pantip | News |
+|---|---|---|---|---|---|---|
+| Malee | complete for the crawler feed (the feed can still skip posts) | partial: previews of the comment total | partial: listed IDs are not the official field | complete for the equal queries. No official X posts in the window | incidental stock-chat repost only | partial. Some links are still search redirects |
+| Cocomax | complete for the feed | partial: previews only | complete | complete. No official account | no item in the window | partial |
+| IF | partial: the feed skipped posts that a browser pass found | partial: previews only | complete | complete. No official account | no item in the window | partial |
+| Unif | complete for the feed | partial: the one comment was saved | complete (official active count is zero) | complete. The volume is one fan day. No official posts in the window | no item in the window | partial |
+| Tipco (Health Society + Herbs) | complete for the feed | partial: some Herbs posts returned no preview | partial: first page only on both pages | complete after the relevance filter | partial: incidental comments | partial |
+
+Instagram and TikTok are on hold (followers only). Shopee, Lazada, LINE, and YouTube are parked.
+
+## Adding something
+
+- A brand: add it under `brands` in `config.json`, add its URLs, add rows to the CSVs, recompile.
+- A channel with the same columns as Pantip or news: add the channel and an `item_files` row, recompile.
+- A product: add it under `products`, and add `prices.csv` when prices are in scope.

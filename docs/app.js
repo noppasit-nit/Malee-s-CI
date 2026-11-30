@@ -42,6 +42,26 @@
       reposts: "Reposts",
       replies: "Replies",
       quotes: "Quotes",
+      impressions: "Impressions, as returned",
+      hold_title: "Instagram and TikTok",
+      hold_note: "Followers only, on hold. These are profile totals from the access test, not a post feed. Where the page text and the page data disagree, both figures are shown.",
+      hold_pill: "Followers only, on hold",
+      followers_json: "Followers in the page data",
+      profile_posts: "Posts on the profile",
+      caveat_title: "How to read this",
+      caveat_x: "X volume is driven by fan bursts. A larger total is not a larger brand campaign, and the brands are not strictly comparable.",
+      caveat_comments: "Facebook comments are previews only, about 10 per post, not the full thread.",
+      caveat_ads: "Tipco ad listings are the first page only. Missing IDs are not estimated.",
+      caveat_labels: "Every label is still pending an independent check. Sentiment here is the working label, not a signed-off score.",
+      fb_metrics_as_shown: "As shown on the posts",
+      active_meta_ads_matching: "Matching active ads",
+      labeled_items: "Labeled items",
+      cant_open: "Couldn't open",
+      sent_positive: "Positive",
+      sent_neutral: "Neutral",
+      sent_negative: "Negative",
+      sent_mixed: "Mixed",
+      sentiment_hint: "Each n is the number of labeled items in this filter. Open n to see those items.",
       page_posts: "Page posts and public mentions",
       preview_comments: "Preview comments saved",
       saved_ads: "Active ads saved from the library",
@@ -106,7 +126,7 @@
       needs_review: "Needs review",
       pending: "Pending",
       pilot_title: "Second check",
-      pilot_intro: "Badges and the agreement rate come from the labels file. Turning pilot mode off removes this box, the badges, and the feedback button.",
+      pilot_intro: "Badges and the agreement rate come from the check-results file. Until that file is added, every item stays pending. Turning pilot mode off removes this box, the badges, and the feedback button.",
       agree: "Agree",
       disagree: "Disagree",
       pending_count: "Pending",
@@ -162,6 +182,26 @@
       reposts: "รีโพสต์",
       replies: "ตอบกลับ",
       quotes: "โควต",
+      impressions: "อิมเพรสชัน ตามที่ระบบส่งมา",
+      hold_title: "อินสตาแกรมและติ๊กต็อก",
+      hold_note: "เฉพาะผู้ติดตาม และพักไว้ ตัวเลขนี้คือยอดบนโปรไฟล์จากการทดสอบการเข้าถึง ไม่ใช่ฟีดโพสต์ ถ้าข้อความบนหน้ากับข้อมูลในหน้าไม่ตรงกัน จะแสดงทั้งสองตัว",
+      hold_pill: "เฉพาะผู้ติดตาม พักไว้",
+      followers_json: "ผู้ติดตามในข้อมูลของหน้า",
+      profile_posts: "โพสต์บนโปรไฟล์",
+      caveat_title: "วิธีอ่านหน้านี้",
+      caveat_x: "ปริมาณบน X มาจากกระแสแฟนเป็นหลัก ยอดที่มากกว่าไม่ได้แปลว่าแคมเปญของแบรนด์ใหญ่กว่า และแบรนด์ต่างๆ เทียบกันตรงๆ ไม่ได้",
+      caveat_comments: "คอมเมนต์เฟซบุ๊กเป็นแค่ตัวอย่าง ประมาณ 10 ต่อโพสต์ ไม่ใช่ทั้งเธรด",
+      caveat_ads: "รายการโฆษณาของทิปโก้มีแค่หน้าแรก ไม่มีการประมาณรหัสที่ขาด",
+      caveat_labels: "ป้ายกำกับทุกแถวยังรอการตรวจอิสระ ความรู้สึกที่นี่คือป้ายที่ใช้ทำงาน ยังไม่ใช่คะแนนที่เซ็นรับรอง",
+      fb_metrics_as_shown: "ตามที่เห็นบนโพสต์",
+      active_meta_ads_matching: "โฆษณาที่กำลังทำงานที่ตรงกัน",
+      labeled_items: "รายการที่ติดป้าย",
+      cant_open: "เปิดไม่ไหว",
+      sent_positive: "เชิงบวก",
+      sent_neutral: "กลางๆ",
+      sent_negative: "เชิงลบ",
+      sent_mixed: "ปนกัน",
+      sentiment_hint: "n คือจำนวนรายการที่ติดป้ายในช่วงตัวกรองนี้ กดที่ n เพื่อดูรายการเหล่านั้น",
       page_posts: "โพสต์เพจและการพูดถึงสาธารณะ",
       preview_comments: "คอมเมนต์ตัวอย่างที่เก็บไว้",
       saved_ads: "โฆษณาที่กำลังทำงานที่บันทึกจากคลัง",
@@ -226,7 +266,7 @@
       needs_review: "ต้องทบทวน",
       pending: "รอตรวจ",
       pilot_title: "การตรวจซ้ำ",
-      pilot_intro: "ป้ายสถานะและอัตราที่เห็นตรงกันมาจากไฟล์ป้ายกำกับ ปิดโหมดทดลองแล้วกล่องนี้ ป้าย และปุ่มส่งความเห็นจะหายไป",
+      pilot_intro: "ป้ายสถานะและอัตราที่เห็นตรงกันมาจากไฟล์ผลการตรวจ ถ้ายังไม่มีไฟล์นั้น ทุกรายการจะค้างที่รอตรวจ ปิดโหมดทดลองแล้วกล่องนี้ ป้าย และปุ่มส่งความเห็นจะหายไป",
       agree: "เห็นด้วย",
       disagree: "ไม่เห็นด้วย",
       pending_count: "รอตรวจ",
@@ -299,12 +339,22 @@
     if (!label) return nodata();
     return '<time class="when" datetime="' + esc(String(iso).slice(0, 10)) + '">' + esc(label) + "</time>";
   }
-  function metric(entry) {
+  function metric(entry, extraClass) {
     if (!entry || !Array.isArray(entry.sources) || !entry.sources.length || !entry.sources.every(goodSource)) {
       return nodata();
     }
     if (String(entry.display ?? "").trim() === "") return nodata();
-    return '<button type="button" class="ev metric" data-evidence="' + enc(entry.sources) + '">' + esc(entry.display) + "</button>";
+    return '<button type="button" class="ev metric ' + (extraClass || "") + '" data-evidence="' + enc(entry.sources) + '">' + esc(entry.display) + "</button>";
+  }
+  function nMetric(rows) {
+    const counted = countMetric(rows, function (item) { return labelSources(item)[0]; });
+    return '<span class="pair"><span class="k">n</span> ' + metric(counted, "sentiment-n") + "</span>";
+  }
+  function sourcedText(text, sources) {
+    if (!text) return "";
+    if (!hasMeasurement(text)) return esc(text);
+    if (!sources || !sources.every(goodSource)) return nodata();
+    return '<span class="ev" data-evidence="' + enc(sources) + '">' + esc(text) + "</span>";
   }
   function countMetric(rows, sourceFor) {
     if (!rows.length) return null;
@@ -342,7 +392,7 @@
   }
   function channelName(id) {
     const channel = (state.data.channels || []).find(function (row) { return row.id === id; });
-    if (!channel) return id;
+    if (!channel) return String(id || "").replace(/_/g, " ");
     return state.lang === "th" ? channel.label_th : channel.label_en;
   }
   function typeName(id) {
@@ -375,7 +425,7 @@
     if (state.channel !== "all" && item.channel !== state.channel) return false;
     if (!inDates(item.date)) return false;
     if (!state.types.has(item.type)) return false;
-    if (!state.presenter && item.presenter) return false;
+    if (!state.presenter && (item.type === "fan" || item.presenter)) return false;
     return true;
   }
   function snapVisible(row) {
@@ -458,7 +508,7 @@
   function badge(item) {
     if (!state.data.meta.pilot_mode || !item.label) return "";
     const status = item.label.checky_status || "pending";
-    const key = status === "agree" ? "checked" : status === "disagree" ? "needs_review" : "pending";
+    const key = status === "agree" ? "checked" : status === "disagree" ? "needs_review" : status === "cant_open" ? "cant_open" : "pending";
     let note = "";
     if (item.label.checky_note) {
       const sources = labelSources(item);
@@ -484,7 +534,7 @@
   function postCard(item) {
     const bits = [];
     const fields = item.channel === "x"
-      ? [["likes", "likes"], ["reposts", "reposts"], ["replies", "replies"], ["quotes", "quotes"]]
+      ? [["likes", "likes"], ["reposts", "reposts"], ["replies", "replies"], ["quotes", "quotes"], ["impressions", "impressions"]]
       : [["reactions", "reactions"], ["comments", "comments"], ["shares", "shares"]];
     if (item.kind === "post" && item.channel !== "pantip" && item.channel !== "news") {
       fields.forEach(function (pair) {
@@ -505,9 +555,14 @@
     let html = "<h2>" + esc(t("summary_title")) + "</h2><p class=\"hint\">" + esc(t("summary_hint")) + "</p>";
     if (!state.data.sections.summary || !summary) {
       html += "<p>" + nodata() + " " + esc(t("no_summary")) + "</p>";
-      root.innerHTML = html;
+root.innerHTML = html;
       return;
     }
+    html += '<aside class="card"><h3>' + esc(t("caveat_title")) + "</h3><ul>" +
+      '<li class="caveat">' + esc(t("caveat_x")) + "</li>" +
+      '<li class="caveat">' + esc(t("caveat_comments")) + "</li>" +
+      '<li class="caveat">' + esc(t("caveat_ads")) + "</li>" +
+      '<li class="caveat">' + esc(t("caveat_labels")) + "</li></ul></aside>";
     const windowLabel = state.lang === "th" ? summary.window.label_th : summary.window.label_en;
     html += '<p class="hint"><span class="literal">' + esc(windowLabel || "") + "</span> " + when(summary.window.start) + " – " + when(summary.window.end) + "</p>";
     const moves = (summary.moves || []).filter(function (move) {
@@ -629,12 +684,25 @@
       html += "</div></article>";
     });
 
+    const holdChannels = new Set((state.data.hold_snapshots || []).map(function (row) { return row.channel; }));
     (state.data.channels || []).forEach(function (channel) {
       if (state.channel !== "all" && state.channel !== channel.id) return;
       const any = posts.some(function (post) { return post.kind === "post" && post.channel === channel.id; });
-      if (any) return;
+      if (any || holdChannels.has(channel.id)) return;
       html += '<div class="slot"><strong>' + esc(state.lang === "th" ? channel.label_th : channel.label_en) + '</strong><span class="pill ' + esc(channel.status) + '">' + esc(statusLabel(channel.status)) + "</span>" + nodata() + "</div>";
     });
+    const holds = (state.data.hold_snapshots || []).filter(snapVisible);
+    if (holds.length) {
+      html += "<h3>" + esc(t("hold_title")) + "</h3><p class=\"hint\">" + esc(t("hold_note")) + "</p>";
+      holds.forEach(function (row) {
+        html += '<article class="card"><div class="post-top"><strong>' + esc(brandName(row.brand)) + "</strong><span>" + esc(channelName(row.channel)) + '</span><span class="pill on_hold">' + esc(t("hold_pill")) + "</span></div>" +
+          '<div class="mrow"><span class="pair"><span class="k">' + esc(t("followers")) + "</span> " + metric(row.metrics.followers) + "</span>" +
+          (row.metrics.followers_json ? '<span class="pair"><span class="k">' + esc(t("followers_json")) + "</span> " + metric(row.metrics.followers_json) + "</span>" : "") +
+          '<span class="pair"><span class="k">' + esc(t("profile_posts")) + "</span> " + metric(row.metrics.posts) + "</span></div>" +
+          (row.source_url ? '<p><a href="' + esc(row.source_url) + '" target="_blank" rel="noopener">' + esc(t("open_source")) + "</a> " + when(row.collected_at) + "</p>" : "") +
+          "</article>";
+      });
+    }
 
     html += "<h3>" + esc(t("ads_title")) + "</h3><p class=\"hint\">" + esc(t("ads_note")) + "</p>";
     const adRows = (state.data.ad_counts || []).filter(snapVisible);
@@ -695,7 +763,8 @@
     }
     const rows = state.data.activities.filter(function (row) {
       if (row.brand && !state.brands.has(row.brand)) return false;
-      if (state.channel !== "all" && row.channel && row.channel !== state.channel) return false;
+      const channels = row.channels && row.channels.length ? row.channels : [row.channel];
+      if (state.channel !== "all" && channels.indexOf(state.channel) === -1) return false;
       if (!inDates(row.date)) return false;
       return true;
     });
@@ -706,9 +775,16 @@
     }
     rows.forEach(function (row) {
       const sources = row.sources || [];
-      html += '<article class="card"><div class="post-top"><strong>' + esc(brandName(row.brand)) + "</strong><span>" + esc(channelName(row.channel)) + "</span><span>" + esc(row.type || "") + "</span>" + when(row.date) + "</div>" +
+      const metricRow = ["fb_metrics_as_shown", "active_meta_ads_matching", "labeled_items"].map(function (key) {
+        const entry = row.metrics ? row.metrics[key] : null;
+        if (!entry && !(row.metrics && key in row.metrics)) {
+          return '<span class="pair"><span class="k">' + esc(t(key)) + "</span> " + nodata() + "</span>";
+        }
+        return '<span class="pair"><span class="k">' + esc(t(key)) + "</span> " + metric(entry) + "</span>";
+      }).join("");
+      html += '<article class="card"><div class="post-top"><strong>' + esc(brandName(row.brand)) + "</strong><span>" + esc((row.channels || [row.channel]).map(channelName).join(", ")) + "</span><span>" + esc(row.type || "") + "</span>" + when(row.date) + "</div>" +
         quote(row.title, sources) +
-        (row.metric ? '<div class="mrow"><span class="pair"><span class="k">' + esc(t("source")) + "</span> " + metric(row.metric) + "</span></div>" : "") +
+        '<div class="mrow">' + metricRow + "</div>" +
         (row.note && !hasMeasurement(row.note) ? "<p class=\"hint\">" + esc(row.note) + "</p>" : "") +
         "</article>";
     });
@@ -773,6 +849,7 @@
       const agree = decided.filter(function (item) { return item.label.checky_status === "agree"; });
       const disagree = decided.filter(function (item) { return item.label.checky_status === "disagree"; });
       const pending = labeled.filter(function (item) { return item.label && item.label.checky_status === "pending"; });
+      const closed = labeled.filter(function (item) { return item.label && item.label.checky_status === "cant_open"; });
       const sourceOf = function (item) {
         return { url: item.url, collected_at: item.label.labeled_at, method: item.label.method, label: item.label.checky_status };
       };
@@ -784,7 +861,8 @@
         '<div class="mrow"><span class="pair"><span class="k">' + esc(t("agreement")) + "</span> " + (rate && rate.sources.every(goodSource) ? metric(rate) : nodata()) + "</span>" +
         '<span class="pair"><span class="k">' + esc(t("agree")) + "</span> " + metric(countMetric(agree, sourceOf)) + "</span>" +
         '<span class="pair"><span class="k">' + esc(t("disagree")) + "</span> " + metric(countMetric(disagree, sourceOf)) + "</span>" +
-        '<span class="pair"><span class="k">' + esc(t("pending_count")) + "</span> " + metric(countMetric(pending, sourceOf)) + "</span></div></aside>";
+        '<span class="pair"><span class="k">' + esc(t("pending_count")) + "</span> " + metric(countMetric(pending, sourceOf)) + "</span>" +
+        '<span class="pair"><span class="k">' + esc(t("cant_open")) + "</span> " + metric(countMetric(closed, sourceOf)) + "</span></div></aside>";
     }
     if (!state.data.sections.sentiment) {
       html += "<p>" + nodata() + " " + esc(t("no_labels")) + "</p>";
@@ -802,12 +880,15 @@
       if (!bySentiment.has(key)) bySentiment.set(key, []);
       bySentiment.get(key).push(item);
     });
-    html += '<div class="grid"><article class="card"><h3>' + esc(t("sentiment_split")) + "</h3><p class=\"hint\">" + esc(t("n_label")) + " " + metric(countMetric(labeled, function (item) {
-      return labelSources(item)[0];
-    })) + "</p>";
-    bySentiment.forEach(function (rows, name) {
-      const safeName = hasMeasurement(name) ? t("no_data") : name;
-      html += '<div class="mrow"><span class="pair"><span>' + esc(safeName) + "</span> " + metric(countMetric(rows, function (item) { return labelSources(item)[0]; })) + "</span></div>";
+    html += '<p class="hint">' + esc(t("sentiment_hint")) + "</p>";
+    html += '<div class="grid"><article class="card"><h3>' + esc(t("sentiment_split")) + "</h3><p class=\"hint\">" + esc(t("n_label")) + "</p>" + nMetric(labeled);
+    ["positive", "neutral", "negative", "mixed"].concat(Array.from(bySentiment.keys()).filter(function (name) {
+      return ["positive", "neutral", "negative", "mixed"].indexOf(name) === -1;
+    })).forEach(function (name) {
+      const rows = bySentiment.get(name) || [];
+      if (!rows.length) return;
+      const label = sentimentName(name);
+      html += '<div class="mrow"><span>' + (hasMeasurement(label) ? nodata() : esc(label)) + "</span> " + nMetric(rows) + "</div>";
     });
     html += "</article>";
 
@@ -824,7 +905,7 @@
       const configured = (state.data.topics || []).find(function (topic) { return topic.id === pair[0]; });
       const name = configured ? (state.lang === "th" ? configured.th : configured.en) : pair[0];
       const safeName = hasMeasurement(name) ? "" : name;
-      html += '<div class="mrow"><span class="pair"><span>' + esc(safeName || t("no_data")) + "</span> " + metric(countMetric(pair[1], function (item) { return labelSources(item)[0]; })) + "</span></div>";
+      html += '<div class="mrow"><span>' + esc(safeName || t("no_data")) + "</span> " + nMetric(pair[1]) + "</div>";
     });
     html += "</article></div>";
 
@@ -837,7 +918,8 @@
     html += "<h3>" + esc(t("by_campaign")) + "</h3>";
     byCampaign.forEach(function (rows, key) {
       const name = key === "__none__" ? t("no_campaign") : key;
-      html += '<article class="card"><h3>' + (hasMeasurement(name) ? nodata() : esc(name)) + "</h3>";
+      const nameSources = rows.map(function (item) { return labelSources(item)[0]; }).filter(goodSource);
+      html += '<article class="card"><h3>' + sourcedText(name, nameSources) + "</h3>";
       const inner = new Map();
       rows.forEach(function (item) {
         const sentiment = (item.label.sentiment || "").trim() || t("no_data");
@@ -846,12 +928,12 @@
       });
       inner.forEach(function (group, sentiment) {
         const safeName = hasMeasurement(sentiment) ? t("no_data") : sentiment;
-        html += '<div class="mrow"><span class="pair"><span>' + esc(safeName) + "</span> " + metric(countMetric(group, function (item) { return labelSources(item)[0]; })) + "</span></div>";
+        html += '<div class="mrow"><span>' + esc(safeName) + "</span> " + nMetric(group) + "</div>";
       });
       html += "</article>";
     });
 
-    html += "<h3>" + esc(t("feed")) + "</h3>";
+    html += "<details class=\"postbox\"><summary>" + esc(t("feed")) + "</summary>";
     labeled.forEach(function (item) {
       const topics = (item.label.topics || []).filter(function (topic) { return !hasMeasurement(topic); }).join(", ");
       html += '<article class="post">' +
@@ -860,7 +942,12 @@
         (topics ? "<p class=\"hint\">" + esc(t("topics")) + " " + esc(topics) + "</p>" : "") +
         feedbackButton(item) + "</article>";
     });
+    html += "</details>";
     root.innerHTML = html;
+  }
+  function sentimentName(name) {
+    const bag = I18N[state.lang] || I18N.en;
+    return bag["sent_" + name] || I18N.en["sent_" + name] || name;
   }
 
   function compareRow(label, builder) {
