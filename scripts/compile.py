@@ -243,22 +243,24 @@ def build_items(config, tables, warnings) -> list:
                 "method": method,
                 "metrics": metrics,
                 "tags": tags,
-                "page": "",
+                "page": (row.get("page") or "").strip(),
             }
         )
 
     for index, row in enumerate(tables.get("fb_comments") or []):
-        url = (row.get("post_url") or "").strip()
+        post_url = (row.get("post_url") or "").strip()
+        url = (row.get("comment_url") or "").strip() or (f"{post_url}#preview-{index}" if post_url else "")
         collected = (row.get("collected_at") or "").strip()
         method = (row.get("method") or "").strip()
-        parent = next((item for item in items if item["url"] == url), None)
+        parent = next((item for item in items if item["url"] == post_url), None)
+        page_author = (row.get("author_is_page") or "").strip().lower() in {"true", "yes", "1"}
         items.append(
             {
                 "id": f"comment:{index}:{url}",
                 "kind": "comment",
                 "brand": brand_id(row.get("brand"), config),
                 "channel": "facebook",
-                "type": "public",
+                "type": "brand" if page_author else "public",
                 "presenter": "",
                 "date": parent["date"] if parent else date_key(collected),
                 "datetime": parent["datetime"] if parent else collected,
@@ -304,16 +306,17 @@ def build_items(config, tables, warnings) -> list:
         collected = (row.get("collected_at") or "").strip()
         method = (row.get("method") or "").strip()
         metrics = {}
-        for key in ("likes", "reposts", "replies", "quotes"):
+        for key in ("likes", "reposts", "replies", "quotes", "impressions", "author_followers"):
             metric = cell_metric(row.get(key) or "", url, collected, method, key)
             if metric:
                 metrics[key] = metric
         post_type = (row.get("post_type") or "").strip().lower()
+        brand = brand_id(row.get("brand"), config)
         items.append(
             {
-                "id": "x:" + url,
+                "id": "x:" + brand + ":" + (row.get("post_id") or url),
                 "kind": "post",
-                "brand": brand_id(row.get("brand"), config),
+                "brand": brand,
                 "channel": "x",
                 "type": "brand" if post_type == "brand" else "public",
                 "presenter": "",
@@ -334,11 +337,12 @@ def build_items(config, tables, warnings) -> list:
         channel = (spec.get("channel") or "").strip().lower()
         default_type = (spec.get("type") or "public").strip().lower()
         for index, row in enumerate(tables.get(spec.get("file") or "") or []):
-            url = (row.get("item_url") or "").strip()
+            url = (row.get("item_url") or row.get("url") or "").strip()
             collected = (row.get("collected_at") or "").strip()
             method = (row.get("method") or "").strip()
-            title = (row.get("title") or "").strip()
-            text = (row.get("text") or "").strip()
+            when = (row.get("datetime") or row.get("posted_at") or row.get("published_at") or collected).strip()
+            title = (row.get("title") or row.get("topic_title") or "").strip()
+            text = (row.get("text") or row.get("note") or "").strip()
             items.append(
                 {
                     "id": f"{channel}:{index}:{url}",
@@ -347,16 +351,16 @@ def build_items(config, tables, warnings) -> list:
                     "channel": channel,
                     "type": default_type,
                     "presenter": "",
-                    "date": date_key(row.get("datetime") or collected),
-                    "datetime": (row.get("datetime") or collected).strip(),
-                    "week": week_start(row.get("datetime") or collected),
-                    "title": title or text,
+                    "date": date_key(when),
+                    "datetime": when,
+                    "week": week_start(when),
+                    "title": (text if channel == "pantip" and text else (title or text)),
                     "url": url,
                     "collected_at": collected,
                     "method": method,
                     "metrics": {},
                     "tags": [],
-                    "page": (row.get("source_name") or "").strip(),
+                    "page": (row.get("source") or row.get("source_name") or (title if channel == "pantip" else "") or "").strip(),
                 }
             )
     return items
@@ -377,10 +381,15 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
         if not url.startswith("http") or not labeled_at:
             warnings.append(f"label row {index + 1} skipped: needs item_url and labeled_at")
             continue
-        status = (row.get("checky_status") or "").strip().lower() or "pending"
-        if status not in {"pending", "agree", "disagree"}:
-            warnings.append(f"label row {index + 1} has unknown checky_status")
-            status = "pending"
+        raw_status = (row.get("checky_status") or "").strip().lower()
+        status = raw_status if raw_status in {"agree", "disagree", "pending", "cant_open"} else "pending"
+        presenter_only = (row.get("presenter_only") or "").strip().lower() in {"true", "1", "yes"}
+        label_brand = brand_id(row.get("brand"), config)
+        raw_channel = (row.get("channel") or "").strip().lower()
+        channel = {"facebook_comment": "facebook"}.get(raw_channel, raw_channel)
+        version = (row.get("label_version") or "").strip()
+        if version and version not in method:
+            method = method + " (" + version + ")"
         label = {
             "sentiment": (row.get("sentiment") or "").strip(),
             "topics": split_list(row.get("topics") or ""),
@@ -390,15 +399,16 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
             "labeled_at": labeled_at,
             "checky_status": status,
             "checky_note": (row.get("checky_note") or "").strip(),
+            "presenter_only": presenter_only,
             "method": method,
         }
-        matches = by_url.get(url) or []
+        matches = [item for item in (by_url.get(url) or []) if item["brand"] == label_brand]
         if not matches:
             item = {
-                "id": f"label:{index}:{url}",
+                "id": f"label:{index}:{label_brand}:{url}",
                 "kind": "post",
-                "brand": brand_id(row.get("brand"), config),
-                "channel": (row.get("channel") or "").strip().lower(),
+                "brand": label_brand,
+                "channel": channel,
                 "type": "public",
                 "presenter": "",
                 "date": date_key(labeled_at),
@@ -411,6 +421,7 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
                 "metrics": {},
                 "tags": [],
                 "page": "",
+                "presenter_only": presenter_only,
                 "label": label,
             }
             raw_type = (row.get("type") or "").strip().lower()
@@ -425,8 +436,13 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
             item["label"] = label
             if raw_type in known_types:
                 item["type"] = raw_type
+            item["presenter_only"] = presenter_only
+            if item["type"] == "fan":
+                item["presenter"] = item.get("presenter") or "fan"
             if label["evidence_quote"] and not item.get("title"):
                 item["title"] = label["evidence_quote"]
+            if row.get("item_date") and not item.get("date"):
+                item["date"] = date_key(row.get("item_date"))
             used = True
     return used
 
@@ -494,29 +510,47 @@ def build_ad_counts(rows: list | None, config: dict) -> list:
     return counts
 
 
+def split_urls(value: str) -> list:
+    return [part for part in re.split(r"[\s|,]+", value or "") if part.startswith("http")]
+
+
 def build_activities(rows: list | None, warnings: list) -> list | None:
     if rows is None:
         return None
     activities = []
+    fields = (
+        ("fb_metrics_as_shown", "as shown on the posts"),
+        ("active_meta_ads_matching", "matching active ads"),
+        ("labeled_items", "labeled items"),
+        ("metrics", "as recorded"),
+    )
     for index, row in enumerate(rows):
-        urls = [part.strip() for part in split_list(row.get("evidence_urls") or "") if part.strip().startswith("http")]
         collected = (row.get("collected_at") or "").strip()
         method = (row.get("method") or "").strip()
         sources = [
             {"url": url, "collected_at": collected, "method": method, "label": "activity evidence"}
-            for url in urls
+            for url in split_urls(row.get("evidence_urls") or "")
         ]
-        title = (row.get("title") or "").strip()
-        metrics_text = (row.get("metrics") or "").strip()
-        metric = None
-        if metrics_text and metrics_text.lower() not in EMPTY_WORDS:
-            metric = make_metric(metrics_text, sources)
+        cleaned = clean_sources(sources) or []
+        metrics = {}
+        for key, label in fields:
+            text = (row.get(key) or "").strip()
+            if not text or text.lower() in EMPTY_WORDS:
+                continue
+            metric = make_metric(text, cleaned)
             if metric is None:
-                warnings.append(f"activity row {index + 1}: metrics dropped (no source)")
-                metrics_text = ""
-        if has_measurement(title) and not clean_sources(sources):
-            warnings.append(f"activity row {index + 1}: title hidden (number without a source)")
+                warnings.append(f"activity row {index + 1}: {key} dropped (no source)")
+                continue
+            metric["sources"] = [
+                {**source, "label": label} for source in metric["sources"]
+            ]
+            metrics[key] = metric
+        title = (row.get("title") or "").strip()
+        hidden_title = ""
+        if has_measurement(title) and not cleaned:
+            hidden_title = title
             title = ""
+        channel = (row.get("channel") or "").strip().lower()
         activities.append(
             {
                 "brand": (row.get("brand") or "").strip().lower(),
@@ -524,13 +558,152 @@ def build_activities(rows: list | None, warnings: list) -> list | None:
                 "datetime": (row.get("date") or "").strip(),
                 "type": (row.get("type") or "").strip(),
                 "title": title,
-                "channel": (row.get("channel") or "").strip().lower(),
+                "channel": channel,
+                "channels": [part for part in re.split(r"[|,]", channel) if part],
                 "note": (row.get("note") or "").strip(),
-                "metric": metric,
-                "sources": clean_sources(sources) or [],
+                "metrics": metrics,
+                "sources": cleaned,
+                "hidden_title": hidden_title,
+                "raw_fields": {
+                    key: (row.get(key) or "").strip()
+                    for key, _label in fields
+                    if (row.get(key) or "").strip() and (row.get(key) or "").strip().lower() not in EMPTY_WORDS
+                },
             }
         )
     return activities
+
+
+def attach_activity_sources(activities: list | None, items: list) -> None:
+    """If a move has no URL of its own, use same-day items for that brand."""
+    for activity in activities or []:
+        if activity["sources"] or not activity["date"]:
+            continue
+        matches = [
+            item for item in items
+            if item["brand"] == activity["brand"] and item["date"] == activity["date"] and str(item.get("url") or "").startswith("http")
+            and item.get("collected_at") and item.get("method")
+        ]
+        if not matches:
+            continue
+        activity["sources"] = [
+            {
+                "url": item["url"],
+                "collected_at": item["collected_at"],
+                "method": item["method"],
+                "label": (item.get("title") or "")[:90],
+            }
+            for item in matches
+        ]
+
+
+def finish_activities(activities: list | None) -> None:
+    labels = {
+        "fb_metrics_as_shown": "as shown on the posts",
+        "active_meta_ads_matching": "matching active ads",
+        "labeled_items": "labeled items",
+        "metrics": "as recorded",
+    }
+    for activity in activities or []:
+        raw = activity.pop("raw_fields", {})
+        hidden_title = activity.pop("hidden_title", "")
+        if activity["sources"]:
+            for key, text in raw.items():
+                if key in activity["metrics"]:
+                    continue
+                metric = make_metric(text, activity["sources"])
+                if metric:
+                    activity["metrics"][key] = metric
+            if hidden_title and not activity["title"]:
+                activity["title"] = hidden_title
+
+
+def apply_checky(items: list, rows: list | None, config: dict) -> None:
+    """Attach Checky's independent verdict. Badges stay on labels.csv checky_status."""
+    found = {}
+    if not rows:
+        return
+    for row in rows:
+        url = (row.get("item_url") or "").strip()
+        brand = brand_id(row.get("brand"), config)
+        if url:
+            found[(url, brand)] = row
+    for item in items:
+        label = item.get("label")
+        if not label:
+            continue
+        row = found.get((item.get("url"), item.get("brand")))
+        if not row:
+            continue
+        label["checky_verdict"] = (row.get("verdict") or "").strip().lower()
+        label["checky_checked_at"] = (row.get("checked_at") or "").strip()
+        label["field_disagreed"] = (row.get("field_disagreed") or "").strip()
+        label["your_label"] = (row.get("your_label") or "").strip()
+
+
+def build_hold_snapshots(evidence, config: dict) -> list:
+    if not evidence:
+        return []
+    collected = str(evidence.get("collected_date") or "2026-11-30")
+    ig_method = (
+        "Access test. Public Instagram profile fetch. "
+        "Followers and the post total are the saved profile fields. "
+        "Where the page text and the page data disagree, both are kept. Post text was not collected."
+    )
+    tt_method = (
+        "Access test. Official TikTok embed. "
+        "The follower figure is followerCount. The official video total was blocked, so no post total is shown."
+    )
+    snapshots = []
+    instagram = (evidence.get("instagram") or {}).get("followers_and_post_totals") or {}
+    for raw_brand, entry in instagram.items():
+        url = (entry.get("source") or "").strip()
+        if not url.startswith("http"):
+            continue
+        metrics = {}
+        shown = entry.get("followers_og", entry.get("followers"))
+        other = entry.get("follower_count_json")
+        if shown is not None:
+            metric = cell_metric(str(shown), url, collected, ig_method, "followers as shown")
+            if metric:
+                metrics["followers"] = metric
+        if other is not None and str(other) != str(shown):
+            metric = cell_metric(str(other), url, collected, ig_method, "followers in the page data")
+            if metric:
+                metrics["followers_json"] = metric
+        if entry.get("posts") is not None:
+            metric = cell_metric(str(entry["posts"]), url, collected, ig_method, "posts on the profile")
+            if metric:
+                metrics["posts"] = metric
+        snapshots.append(
+            {
+                "brand": brand_id(raw_brand, config),
+                "channel": "instagram",
+                "hold": "followers_only",
+                "collected_at": collected,
+                "method": ig_method,
+                "source_url": url,
+                "metrics": metrics,
+            }
+        )
+    tiktok = (evidence.get("tiktok") or {}).get("official_embed_proof") or {}
+    for raw_brand, entry in tiktok.items():
+        url = (entry.get("url") or "").strip()
+        if not url.startswith("http") or entry.get("followerCount") is None:
+            continue
+        metric = cell_metric(str(entry["followerCount"]), url, collected, tt_method, "followers")
+        snapshots.append(
+            {
+                "brand": brand_id(raw_brand, config),
+                "channel": "tiktok",
+                "hold": "followers_only",
+                "collected_at": collected,
+                "method": tt_method,
+                "source_url": url,
+                "metrics": {"followers": metric} if metric else {},
+            }
+        )
+    return snapshots
 
 
 def build_prices(rows: list | None, config: dict, warnings: list) -> list | None:
@@ -585,15 +758,22 @@ def build_coverage(rows: list | None, config: dict) -> list | None:
     return coverage
 
 
-def count_metric(rows: list) -> dict | None:
+def count_metric(rows: list, use_label: bool = False) -> dict | None:
     if not rows:
         return None
     sources = []
     for row in rows:
-        url = (row.get("url") or "").strip()
-        collected = (row.get("collected_at") or "").strip()
-        method = (row.get("method") or "").strip()
-        label = (row.get("title") or "")[:90]
+        label_row = row.get("label") or {}
+        if use_label and label_row:
+            url = (row.get("url") or "").strip()
+            collected = (label_row.get("labeled_at") or "").strip()
+            method = (label_row.get("method") or "").strip()
+            label = (label_row.get("evidence_quote") or row.get("title") or "")[:90]
+        else:
+            url = (row.get("url") or "").strip()
+            collected = (row.get("collected_at") or "").strip()
+            method = (row.get("method") or "").strip()
+            label = (row.get("title") or "")[:90]
         if not url.startswith("http") or not collected or not method:
             return None
         sources.append(
@@ -602,7 +782,37 @@ def count_metric(rows: list) -> dict | None:
     return make_metric(str(len(rows)), sources)
 
 
-def resolve_figures(summary, items, accounts, ad_counts, warnings):
+def matching_items(items: list, query: dict) -> list:
+    kind = query.get("kind", "post")
+    matched = []
+    for item in items:
+        if kind == "labeled":
+            if not item.get("label"):
+                continue
+        elif item.get("kind") != kind:
+            continue
+        if query.get("brand") and item.get("brand") != query["brand"]:
+            continue
+        if query.get("channel") and item.get("channel") != query["channel"]:
+            continue
+        if query.get("type") and item.get("type") != query["type"]:
+            continue
+        label = item.get("label") or {}
+        if query.get("sentiment") and label.get("sentiment") != query["sentiment"]:
+            continue
+        if query.get("campaign") and label.get("campaign") != query["campaign"]:
+            continue
+        if query.get("topic") and query["topic"] not in (label.get("topics") or []):
+            continue
+        if query.get("date_from") and (not item.get("date") or item["date"] < query["date_from"]):
+            continue
+        if query.get("date_to") and (not item.get("date") or item["date"] > query["date_to"]):
+            continue
+        matched.append(item)
+    return matched
+
+
+def resolve_figures(summary, items, accounts, ad_counts, activities, warnings):
     if not summary:
         return None
     moves = []
@@ -612,16 +822,19 @@ def resolve_figures(summary, items, accounts, ad_counts, warnings):
             metric = None
             if "count" in spec:
                 query = spec["count"]
-                matched = [
-                    item
-                    for item in items
-                    if item["kind"] == query.get("kind", "post")
-                    and (not query.get("brand") or item["brand"] == query["brand"])
-                    and (not query.get("channel") or item["channel"] == query["channel"])
-                    and (not query.get("date_from") or (item["date"] and item["date"] >= query["date_from"]))
-                    and (not query.get("date_to") or (item["date"] and item["date"] <= query["date_to"]))
-                ]
-                metric = count_metric(matched)
+                matched = matching_items(items, query)
+                metric = count_metric(matched, use_label=query.get("kind") == "labeled")
+            elif "activity_field" in spec:
+                query = spec["activity_field"]
+                row = next(
+                    (
+                        entry for entry in (activities or [])
+                        if query.get("title_contains", "") in (entry.get("title") or "")
+                        and (not query.get("brand") or entry.get("brand") == query["brand"])
+                    ),
+                    None,
+                )
+                metric = (row or {}).get("metrics", {}).get(query.get("field"))
             elif "pick" in spec:
                 query = spec["pick"]
                 item = next((entry for entry in items if entry["url"] == query.get("url")), None)
@@ -705,20 +918,25 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
         if filename:
             tables[filename] = read_csv(data_dir, filename, missing)
     labels = read_csv(data_dir, "labels.csv", missing)
+    checky = read_csv(data_dir, "checky_results.csv", missing)
     activities = build_activities(read_csv(data_dir, "activities.csv", missing), warnings)
     prices = build_prices(read_csv(data_dir, "prices.csv", missing), config, warnings)
     coverage = build_coverage(read_csv(data_dir, "coverage.csv", missing), config)
     summary_raw = read_json(data_dir, "summary.json", missing)
+    evidence = read_json(data_dir, "evidence.json", missing)
 
     items = build_items(config, tables, warnings)
     labels_on = apply_labels(items, labels, config, warnings)
+    apply_checky(items, checky, config)
     accounts = build_accounts(tables.get("x_accounts"), config)
     ad_counts = build_ad_counts(tables.get("meta_ads_counts"), config)
-    summary = resolve_figures(summary_raw, items, accounts, ad_counts, warnings)
+    hold_snapshots = build_hold_snapshots(evidence, config)
 
-    # Normalise activity brand ids now that config is known.
     for activity in activities or []:
         activity["brand"] = brand_id(activity["brand"], config)
+    attach_activity_sources(activities, items)
+    finish_activities(activities)
+    summary = resolve_figures(summary_raw, items, accounts, ad_counts, activities, warnings)
 
     items.sort(key=lambda item: (item.get("date") or "", item.get("url") or ""), reverse=True)
 
@@ -752,6 +970,7 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
         "items": items,
         "accounts": accounts,
         "ad_counts": ad_counts,
+        "hold_snapshots": hold_snapshots,
         "summary": summary,
         "activities": activities,
         "prices": prices,
@@ -763,6 +982,7 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
             "sentiment": labels_on,
             "coverage": bool(coverage),
             "posts": any(item["kind"] == "post" for item in items),
+            "hold": bool(hold_snapshots),
         },
     }
     audit(payload)

@@ -13,6 +13,34 @@
       nav_compare: "Comparison",
       nav_coverage: "Coverage",
       nav_methods: "Methods",
+      tab_overview: "Overview",
+      tab_sentiment: "Sentiment",
+      tab_campaigns: "Campaigns and frequency",
+      tab_timeline: "Timeline",
+      tab_prices: "Prices",
+      tab_coverage: "Coverage and methods",
+      actions_title: "Actions for Malee",
+      actions_do: "What to do",
+      actions_why: "Why",
+      score_all: "All posts",
+      score_nofan: "Product sentiment (no presenter effect)",
+      praise_on: "Include presenter-only praise",
+      presenter_tag: "Presenter",
+      rule_note: "of the disagreements are only the presenter-praise rule. Checky had marked that praise neutral. The working label keeps it positive.",
+      checky_file: "Checky results",
+      indicative: "Indicative only",
+      vs_period: "Vs an earlier period",
+      driving: "What's driving it",
+      why_score: "Why this score?",
+      lifted: "Pushed up",
+      pulled: "Pulled down",
+      complaints: "Complaints",
+      trend: "Score by week",
+      trend_empty: "Not enough weeks to show a trend.",
+      healthy: "Healthy",
+      watch: "Watch",
+      risk: "At risk",
+      open_brand: "Open this brand",
       filters: "Filters",
       all: "All",
       from: "From",
@@ -42,6 +70,26 @@
       reposts: "Reposts",
       replies: "Replies",
       quotes: "Quotes",
+      impressions: "Impressions, as returned",
+      hold_title: "Instagram and TikTok",
+      hold_note: "Followers only, on hold. These are profile totals from the access test, not a post feed. Where the page text and the page data disagree, both figures are shown.",
+      hold_pill: "Followers only, on hold",
+      followers_json: "Followers in the page data",
+      profile_posts: "Posts on the profile",
+      caveat_title: "How to read this",
+      caveat_x: "X volume is driven by fan bursts. A larger total is not a larger brand campaign, and the brands are not strictly comparable.",
+      caveat_comments: "Facebook comments are previews only, about 10 per post, not the full thread.",
+      caveat_ads: "Tipco ad listings are the first page only. Missing IDs are not estimated.",
+      caveat_labels: "Every label is still pending an independent check. Sentiment here is the working label, not a signed-off score.",
+      fb_metrics_as_shown: "As shown on the posts",
+      active_meta_ads_matching: "Matching active ads",
+      labeled_items: "Labeled items",
+      cant_open: "Couldn't open",
+      sent_positive: "Positive",
+      sent_neutral: "Neutral",
+      sent_negative: "Negative",
+      sent_mixed: "Mixed",
+      sentiment_hint: "Each n is the number of labeled items in this filter. Open n to see those items.",
       page_posts: "Page posts and public mentions",
       preview_comments: "Preview comments saved",
       saved_ads: "Active ads saved from the library",
@@ -106,7 +154,7 @@
       needs_review: "Needs review",
       pending: "Pending",
       pilot_title: "Second check",
-      pilot_intro: "Badges and the agreement rate come from the labels file. Turning pilot mode off removes this box, the badges, and the feedback button.",
+      pilot_intro: "Checked means the working label agrees with Checky. Needs review means it still differs. The note on a badge is the reason. Turning pilot mode off removes this box, the badges, and the feedback button.",
       agree: "Agree",
       disagree: "Disagree",
       pending_count: "Pending",
@@ -133,6 +181,34 @@
       nav_compare: "เปรียบเทียบ",
       nav_coverage: "ความครอบคลุม",
       nav_methods: "วิธีเก็บ",
+      tab_overview: "ภาพรวม",
+      tab_sentiment: "ความรู้สึก",
+      tab_campaigns: "แคมเปญและความถี่",
+      tab_timeline: "ไทม์ไลน์",
+      tab_prices: "ราคา",
+      tab_coverage: "ความครอบคลุมและวิธีเก็บ",
+      actions_title: "สิ่งที่มาลีควรทำ",
+      actions_do: "ทำอะไร",
+      actions_why: "เพราะอะไร",
+      score_all: "ทุกโพสต์",
+      score_nofan: "ความรู้สึกต่อสินค้า (ไม่นับผลพรีเซนเตอร์)",
+      praise_on: "รวมคำชมเฉพาะพรีเซนเตอร์",
+      presenter_tag: "พรีเซนเตอร์",
+      rule_note: "ของความเห็นที่ไม่ตรงกัน เป็นกฎคำชมพรีเซนเตอร์เท่านั้น Checky มาร์กว่ากลางๆ ป้ายที่ใช้อยู่คงไว้เป็นเชิงบวก",
+      checky_file: "ผลการตรวจของ Checky",
+      indicative: "ใช้ดูแนวทางเท่านั้น",
+      vs_period: "เทียบกับช่วงก่อนหน้า",
+      driving: "อะไรเป็นตัวขับ",
+      why_score: "ทำไมได้คะแนนนี้",
+      lifted: "ดันขึ้น",
+      pulled: "ดึงลง",
+      complaints: "เรื่องร้องเรียน",
+      trend: "คะแนนรายสัปดาห์",
+      trend_empty: "ยังมีสัปดาห์ไม่พอสำหรับแนวโน้ม",
+      healthy: "ดี",
+      watch: "เฝ้าระวัง",
+      risk: "เสี่ยง",
+      open_brand: "เปิดแบรนด์นี้",
       filters: "ตัวกรอง",
       all: "ทั้งหมด",
       from: "จาก",
@@ -162,6 +238,26 @@
       reposts: "รีโพสต์",
       replies: "ตอบกลับ",
       quotes: "โควต",
+      impressions: "อิมเพรสชัน ตามที่ระบบส่งมา",
+      hold_title: "อินสตาแกรมและติ๊กต็อก",
+      hold_note: "เฉพาะผู้ติดตาม และพักไว้ ตัวเลขนี้คือยอดบนโปรไฟล์จากการทดสอบการเข้าถึง ไม่ใช่ฟีดโพสต์ ถ้าข้อความบนหน้ากับข้อมูลในหน้าไม่ตรงกัน จะแสดงทั้งสองตัว",
+      hold_pill: "เฉพาะผู้ติดตาม พักไว้",
+      followers_json: "ผู้ติดตามในข้อมูลของหน้า",
+      profile_posts: "โพสต์บนโปรไฟล์",
+      caveat_title: "วิธีอ่านหน้านี้",
+      caveat_x: "ปริมาณบน X มาจากกระแสแฟนเป็นหลัก ยอดที่มากกว่าไม่ได้แปลว่าแคมเปญของแบรนด์ใหญ่กว่า และแบรนด์ต่างๆ เทียบกันตรงๆ ไม่ได้",
+      caveat_comments: "คอมเมนต์เฟซบุ๊กเป็นแค่ตัวอย่าง ประมาณ 10 ต่อโพสต์ ไม่ใช่ทั้งเธรด",
+      caveat_ads: "รายการโฆษณาของทิปโก้มีแค่หน้าแรก ไม่มีการประมาณรหัสที่ขาด",
+      caveat_labels: "ป้ายกำกับทุกแถวยังรอการตรวจอิสระ ความรู้สึกที่นี่คือป้ายที่ใช้ทำงาน ยังไม่ใช่คะแนนที่เซ็นรับรอง",
+      fb_metrics_as_shown: "ตามที่เห็นบนโพสต์",
+      active_meta_ads_matching: "โฆษณาที่กำลังทำงานที่ตรงกัน",
+      labeled_items: "รายการที่ติดป้าย",
+      cant_open: "เปิดไม่ไหว",
+      sent_positive: "เชิงบวก",
+      sent_neutral: "กลางๆ",
+      sent_negative: "เชิงลบ",
+      sent_mixed: "ปนกัน",
+      sentiment_hint: "n คือจำนวนรายการที่ติดป้ายในช่วงตัวกรองนี้ กดที่ n เพื่อดูรายการเหล่านั้น",
       page_posts: "โพสต์เพจและการพูดถึงสาธารณะ",
       preview_comments: "คอมเมนต์ตัวอย่างที่เก็บไว้",
       saved_ads: "โฆษณาที่กำลังทำงานที่บันทึกจากคลัง",
@@ -226,7 +322,7 @@
       needs_review: "ต้องทบทวน",
       pending: "รอตรวจ",
       pilot_title: "การตรวจซ้ำ",
-      pilot_intro: "ป้ายสถานะและอัตราที่เห็นตรงกันมาจากไฟล์ป้ายกำกับ ปิดโหมดทดลองแล้วกล่องนี้ ป้าย และปุ่มส่งความเห็นจะหายไป",
+      pilot_intro: "ตรวจแล้ว หมายถึงป้ายที่ใช้อยู่ตรงกับ Checky ต้องทบทวน หมายถึงยังไม่ตรง ข้อความบนป้ายคือเหตุผล ปิดโหมดทดลองแล้วกล่องนี้ ป้าย และปุ่มส่งความเห็นจะหายไป",
       agree: "เห็นด้วย",
       disagree: "ไม่เห็นด้วย",
       pending_count: "รอตรวจ",
@@ -256,12 +352,16 @@
     to: "",
     types: new Set(),
     presenter: true,
+    praise: true,
     priceProduct: "all",
     priceCategory: "all",
     priceMin: "",
     priceMax: "",
     data: null,
-    charts: []
+    charts: [],
+    tab: "overview",
+    focus: null,
+    lastPosts: []
   };
 
   const MEASUREMENT = /(?<![A-Za-z0-9])\d+(?![A-Za-z0-9-])/;
@@ -299,12 +399,22 @@
     if (!label) return nodata();
     return '<time class="when" datetime="' + esc(String(iso).slice(0, 10)) + '">' + esc(label) + "</time>";
   }
-  function metric(entry) {
+  function metric(entry, extraClass) {
     if (!entry || !Array.isArray(entry.sources) || !entry.sources.length || !entry.sources.every(goodSource)) {
       return nodata();
     }
     if (String(entry.display ?? "").trim() === "") return nodata();
-    return '<button type="button" class="ev metric" data-evidence="' + enc(entry.sources) + '">' + esc(entry.display) + "</button>";
+    return '<button type="button" class="ev metric ' + (extraClass || "") + '" data-evidence="' + enc(entry.sources) + '">' + esc(entry.display) + "</button>";
+  }
+  function nMetric(rows) {
+    const counted = countMetric(rows, function (item) { return labelSources(item)[0]; });
+    return '<span class="pair"><span class="k">n</span> ' + metric(counted, "sentiment-n") + "</span>";
+  }
+  function sourcedText(text, sources) {
+    if (!text) return "";
+    if (!hasMeasurement(text)) return esc(text);
+    if (!sources || !sources.every(goodSource)) return nodata();
+    return '<span class="ev" data-evidence="' + enc(sources) + '">' + esc(text) + "</span>";
   }
   function countMetric(rows, sourceFor) {
     if (!rows.length) return null;
@@ -342,7 +452,7 @@
   }
   function channelName(id) {
     const channel = (state.data.channels || []).find(function (row) { return row.id === id; });
-    if (!channel) return id;
+    if (!channel) return String(id || "").replace(/_/g, " ");
     return state.lang === "th" ? channel.label_th : channel.label_en;
   }
   function typeName(id) {
@@ -375,7 +485,8 @@
     if (state.channel !== "all" && item.channel !== state.channel) return false;
     if (!inDates(item.date)) return false;
     if (!state.types.has(item.type)) return false;
-    if (!state.presenter && item.presenter) return false;
+    if (!state.presenter && (item.type === "fan" || item.presenter)) return false;
+    if (!state.praise && (item.presenter_only || (item.label && item.label.presenter_only))) return false;
     return true;
   }
   function snapVisible(row) {
@@ -417,6 +528,7 @@
       '<label class="fblock"><span class="k">' + esc(t("to")) + '</span><input id="to" type="date" value="' + esc(state.to) + '"></label>' +
       '<div class="fblock"><span class="k">' + esc(t("type")) + '</span><div class="checks">' + types + "</div></div>" +
       '<label class="chk"><input id="presenter" type="checkbox"' + (state.presenter ? " checked" : "") + "> <span>" + esc(t("presenter_on")) + "</span></label>" +
+      '<label class="chk"><input id="praise" type="checkbox"' + (state.praise ? " checked" : "") + "> <span>" + esc(t("praise_on")) + "</span></label>" +
       '<button type="button" class="ghost" id="all-dates">' + esc(t("all_dates")) + "</button>" +
       '<button type="button" class="ghost" id="reset">' + esc(t("reset")) + "</button>";
   }
@@ -432,6 +544,7 @@
     state.from = document.getElementById("from").value;
     state.to = document.getElementById("to").value;
     state.presenter = document.getElementById("presenter").checked;
+    state.praise = document.getElementById("praise").checked;
   }
 
   function applyDefaults() {
@@ -439,6 +552,7 @@
     state.from = defaults.date_from || "";
     state.to = defaults.date_to || "";
     state.presenter = defaults.include_presenter !== false;
+    state.praise = defaults.include_praise !== false;
     state.brands = new Set(state.data.brands.map(function (brand) { return brand.id; }));
     state.types = new Set(state.data.types.map(function (entry) { return entry.id; }));
     if (defaults.include_fan === false) state.types.delete("fan");
@@ -458,17 +572,14 @@
   function badge(item) {
     if (!state.data.meta.pilot_mode || !item.label) return "";
     const status = item.label.checky_status || "pending";
-    const key = status === "agree" ? "checked" : status === "disagree" ? "needs_review" : "pending";
-    let note = "";
-    if (item.label.checky_note) {
-      const sources = labelSources(item);
-      if (hasMeasurement(item.label.checky_note) && sources.length) {
-        note = ' <span class="ev" data-evidence="' + enc(sources) + '">' + esc(item.label.checky_note) + "</span>";
-      } else if (!hasMeasurement(item.label.checky_note)) {
-        note = ' <span class="muted">' + esc(item.label.checky_note) + "</span>";
-      }
-    }
-    return '<span class="pilot badge badge-' + esc(status) + '" data-pilot="1">' + esc(t(key)) + note + "</span>";
+    const key = status === "agree" ? "checked" : status === "disagree" ? "needs_review" : status === "cant_open" ? "cant_open" : "pending";
+    const hover = item.label.checky_note ? ' title="' + esc(item.label.checky_note) + '"' : "";
+    return '<span class="pilot badge badge-' + esc(status) + '" data-pilot="1"' + hover + ">" + esc(t(key)) + "</span>";
+  }
+  function praiseBadge(item) {
+    const flagged = item.presenter_only || (item.label && item.label.presenter_only);
+    if (!flagged) return "";
+    return '<span class="pill presenter-tag">' + esc(t("presenter_tag")) + "</span>";
   }
 
   function feedbackButton(item) {
@@ -484,7 +595,7 @@
   function postCard(item) {
     const bits = [];
     const fields = item.channel === "x"
-      ? [["likes", "likes"], ["reposts", "reposts"], ["replies", "replies"], ["quotes", "quotes"]]
+      ? [["likes", "likes"], ["reposts", "reposts"], ["replies", "replies"], ["quotes", "quotes"], ["impressions", "impressions"]]
       : [["reactions", "reactions"], ["comments", "comments"], ["shares", "shares"]];
     if (item.kind === "post" && item.channel !== "pantip" && item.channel !== "news") {
       fields.forEach(function (pair) {
@@ -493,11 +604,338 @@
       });
     }
     return '<article class="post">' +
-      '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span>" + when(item.datetime || item.date) + badge(item) + "</div>" +
+      '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span>" + when(item.datetime || item.date) + praiseBadge(item) + badge(item) + "</div>" +
       quote(item.title, itemSources(item)) +
       (bits.length ? '<div class="mrow">' + bits.join("") + "</div>" : "") +
       feedbackButton(item) +
       "</article>";
+  }
+
+  const SCORE_AS_OF = "2026-11-30";
+  const SCORE_WEIGHT = { new: 1, recent: 0.75, year: 0.4, old: 0.1, unk: 0.1 };
+  const LOW_N = 10;
+
+  function ageDays(iso) {
+    if (!iso || String(iso).length < 10) return null;
+    const parts = String(iso).slice(0, 10).split("-");
+    if (parts.length !== 3) return null;
+    const asOf = Date.UTC(2026, 10, 30);
+    const day = Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (!Number.isFinite(day)) return null;
+    return Math.round((asOf - day) / 86400000);
+  }
+  function scoreBucket(age) {
+    if (age == null || age < 0) return "unk";
+    if (age <= 7) return "new";
+    if (age <= 30) return "recent";
+    if (age <= 365) return "year";
+    return "old";
+  }
+  function sentimentValue(item) {
+    const label = item.label || {};
+    const sentiment = label.sentiment;
+    const severe = sentiment === "negative" && (label.topics || []).indexOf("quality complaint") !== -1;
+    if (sentiment === "positive") return { v: 1, m: 1 };
+    if (sentiment === "negative") return severe ? { v: -2, m: 2 } : { v: -1, m: 1 };
+    if (sentiment === "neutral" || sentiment === "mixed") return { v: 0, m: 1 };
+    return null;
+  }
+  function healthOf(rows) {
+    let num = 0;
+    let den = 0;
+    const used = [];
+    rows.forEach(function (row) {
+      const value = sentimentValue(row);
+      if (!value) return;
+      const weight = SCORE_WEIGHT[scoreBucket(ageDays(row.date))];
+      num += weight * value.v;
+      den += weight * value.m;
+      used.push(row);
+    });
+    const score = den ? Math.round(50 + 50 * num / den) : null;
+    return { n: used.length, score: score, num: num, den: den, rows: used };
+  }
+  function productPool() {
+    return state.data.items.filter(function (item) {
+      if (!item.label) return false;
+      if (!state.brands.has(item.brand)) return false;
+      if (state.channel !== "all" && item.channel !== state.channel) return false;
+      if (!inDates(item.date)) return false;
+      if (item.type === "fan" || item.presenter || item.presenter_only || (item.label && item.label.presenter_only)) return false;
+      if (!state.types.has(item.type)) return false;
+      return true;
+    });
+  }
+  function labeledPool(dropFans) {
+    return state.data.items.filter(function (item) {
+      if (!item.label) return false;
+      if (!state.brands.has(item.brand)) return false;
+      if (state.channel !== "all" && item.channel !== state.channel) return false;
+      if (!inDates(item.date)) return false;
+      if (!state.types.has(item.type)) return false;
+      if (!state.praise && (item.presenter_only || (item.label && item.label.presenter_only))) return false;
+      if ((dropFans || !state.presenter) && (item.type === "fan" || item.presenter)) return false;
+      return true;
+    });
+  }
+  function scoreSources(rows) {
+    return rows.map(function (item) { return labelSources(item)[0]; }).filter(goodSource);
+  }
+  function scoreButton(health, brand, kind) {
+    if (health.score == null || !health.n) return nodata();
+    const sources = scoreSources(health.rows);
+    if (sources.length !== health.n) return nodata();
+    const indicative = health.n < LOW_N ? " indicative" : "";
+    return '<button type="button" class="ev metric score-num' + indicative + '" data-brand="' + esc(brand) + '" data-score="' + kind + '" data-evidence="' + enc(sources) + '">' + esc(String(health.score)) + "</button>";
+  }
+  function nButton(health, brand, kind) {
+    if (!health.n) return nodata();
+    const sources = scoreSources(health.rows);
+    if (sources.length !== health.n) return nodata();
+    return '<button type="button" class="ev metric sentiment-n" data-brand="' + esc(brand) + '" data-n="' + kind + '" data-evidence="' + enc(sources) + '">' + esc(String(health.n)) + "</button>";
+  }
+  function bandOf(score) {
+    if (score == null) return ["na", t("no_data")];
+    if (score >= 60) return ["ok", t("healthy")];
+    if (score >= 40) return ["watch", t("watch")];
+    return ["risk", t("risk")];
+  }
+  function gauge(score, indicative) {
+    const turn = score == null ? 0 : (score - 50) * 1.8;
+    const colour = indicative || score == null ? "#8a96a3" : "#1f2a24";
+    return '<svg viewBox="0 0 200 118" role="img"><title>' + esc(t("why_score")) + '</title>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#eceeea" stroke-width="16"/>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#d64545" stroke-width="16" pathLength="100" stroke-dasharray="40 100"/>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#f59e0b" stroke-width="16" pathLength="100" stroke-dasharray="0 40 20 100"/>' +
+      '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#14a05a" stroke-width="16" pathLength="100" stroke-dasharray="0 60 40 100"/>' +
+      '<g transform="rotate(' + turn + ' 100 100)"><line x1="100" y1="100" x2="100" y2="36" stroke="' + colour + '" stroke-width="4" stroke-linecap="round"/></g>' +
+      '<circle cx="100" cy="100" r="6" fill="' + colour + '"/>' +
+      '<text class="formula" x="22" y="114" text-anchor="middle" font-size="11" fill="#6b7280">0</text>' +
+      '<text class="formula" x="178" y="114" text-anchor="middle" font-size="11" fill="#6b7280">100</text></svg>';
+  }
+  function splitBar(rows) {
+    const counts = { positive: 0, neutral: 0, mixed: 0, negative: 0 };
+    rows.forEach(function (row) {
+      const name = (row.label || {}).sentiment;
+      if (counts[name] != null) counts[name] += 1;
+    });
+    const total = counts.positive + counts.neutral + counts.mixed + counts.negative || 1;
+    return '<div class="sentbar" aria-hidden="true">' +
+      '<i class="pos" style="width:' + (100 * counts.positive / total) + '%"></i>' +
+      '<i class="neu" style="width:' + (100 * counts.neutral / total) + '%"></i>' +
+      '<i class="mix" style="width:' + (100 * counts.mixed / total) + '%"></i>' +
+      '<i class="neg" style="width:' + (100 * counts.negative / total) + '%"></i></div>';
+  }
+  function topicPoints(rows, den) {
+    const table = {};
+    rows.forEach(function (row) {
+      const value = sentimentValue(row);
+      if (!value || !value.v || !den) return;
+      const weight = SCORE_WEIGHT[scoreBucket(ageDays(row.date))];
+      const tags = (row.label.topics && row.label.topics.length) ? row.label.topics : ["other"];
+      const share = 50 * weight * value.v / den / tags.length;
+      tags.forEach(function (tag) {
+        const side = share > 0 ? "up" : "dn";
+        const key = side + "|" + tag;
+        const entry = table[key] || { tag: tag, side: side, pts: 0, rows: [] };
+        entry.pts += share;
+        entry.rows.push(row);
+        table[key] = entry;
+      });
+    });
+    return Object.keys(table).map(function (key) { return table[key]; });
+  }
+  function driverLine(rows) {
+    const health = healthOf(rows);
+    if (!health.n) return t("no_data");
+    const points = topicPoints(rows, health.den);
+    const up = points.filter(function (row) { return row.side === "up"; }).sort(function (a, b) { return b.pts - a.pts; })[0];
+    const down = points.filter(function (row) { return row.side === "dn"; }).sort(function (a, b) { return a.pts - b.pts; })[0];
+    const name = function (topic) {
+      const configured = (state.data.topics || []).find(function (row) { return row.id === topic; });
+      return configured ? (state.lang === "th" ? configured.th : configured.en) : topic;
+    };
+    if (up && down) return t("lifted") + " " + name(up.tag) + ". " + t("pulled") + " " + name(down.tag) + ".";
+    if (up) return t("lifted") + " " + name(up.tag) + ".";
+    if (down) return t("pulled") + " " + name(down.tag) + ".";
+    return t("no_data");
+  }
+  function agreementBar() {
+    if (!state.data.meta.pilot_mode) return "";
+    const rows = state.data.items.filter(function (item) { return item.label && (item.label.checky_status === "agree" || item.label.checky_status === "disagree"); });
+    const agree = rows.filter(function (item) { return item.label.checky_status === "agree"; });
+    if (!rows.length) return '<p class="pilot" data-pilot="1">' + nodata() + "</p>";
+    const sources = rows.map(function (item) {
+      return {
+        url: item.url,
+        collected_at: item.label.labeled_at,
+        method: item.label.method + "; checky_status on the label. Independent verdicts are in checky_results.csv.",
+        label: item.label.checky_status
+      };
+    });
+    sources.unshift({
+      url: "https://github.com/noppasit-nit/Malee-s-CI/blob/cursor/full-30-day-dataset-306b/data/checky_results.csv",
+      collected_at: "2026-11-30T14:37:28+07:00",
+      method: "Checky independent review, checky_results.csv",
+      label: "checky_results.csv"
+    });
+    const pct = Math.round(100 * agree.length / rows.length);
+    const shown = agree.length + "/" + rows.length + " (" + pct + "%)";
+    const ruleRows = rows.filter(function (item) {
+      return item.label.checky_status === "disagree" && String(item.label.checky_note || "") === "user rule: presenter praise positive";
+    });
+    const ruleSources = ruleRows.map(function (item) {
+      return { url: item.url, collected_at: item.label.labeled_at, method: item.label.method, label: item.label.checky_note };
+    });
+    return '<p class="pilot agree-line" data-pilot="1"><span class="k">' + esc(t("agree")) + "</span> " +
+      metric({ display: shown, sources: sources }) +
+      ' <a href="https://github.com/noppasit-nit/Malee-s-CI/blob/cursor/full-30-day-dataset-306b/data/checky_results.csv">' + esc(t("checky_file")) + "</a> " +
+      metric({ display: String(ruleRows.length), sources: ruleSources }) + " " + esc(t("rule_note")) + "</p>";
+  }
+  function applyTab() {
+    ["overview", "sentiment", "campaigns", "timeline", "prices", "coverage"].forEach(function (id) {
+      const panel = document.getElementById("panel-" + id);
+      if (panel) panel.hidden = state.tab !== id;
+    });
+    document.querySelectorAll("#tabs [data-tab]").forEach(function (button) {
+      button.setAttribute("aria-selected", button.dataset.tab === state.tab ? "true" : "false");
+    });
+    if (state.tab === "campaigns") drawCharts(state.lastPosts || []);
+  }
+  function renderActions(root) {
+    const summary = state.data.summary;
+    let html = "<h2>" + esc(t("actions_title")) + "</h2>";
+    if (!summary || !summary.moves) {
+      html += "<p>" + nodata() + "</p>";
+      root.innerHTML = html;
+      return;
+    }
+    const moves = summary.moves.filter(function (move) {
+      return (move.brands || []).indexOf("malee") !== -1 && inDates(move.date);
+    });
+    if (!moves.length) {
+      html += "<p>" + nodata() + " " + esc(t("filter_empty")) + "</p>";
+      root.innerHTML = html;
+      return;
+    }
+    html += '<div class="actions">';
+    moves.forEach(function (move) {
+      const evidence = (move.evidence || []).filter(goodSource);
+      const link = evidence.length
+        ? '<a class="ev evidence" data-evidence="' + enc(evidence) + '" href="' + esc(evidence[0].url) + '" target="_blank" rel="noopener">' + esc(t("evidence")) + "</a>"
+        : nodata();
+      html += '<article class="action"><h3>' + esc(state.lang === "th" ? move.title_th : move.title_en) + "</h3>" +
+        "<p><strong>" + esc(t("actions_do")) + "</strong> " + esc(state.lang === "th" ? move.then_what_th : move.then_what_en) + "</p>" +
+        "<p><strong>" + esc(t("actions_why")) + "</strong> " + esc(state.lang === "th" ? move.so_what_th : move.so_what_en) + "</p>" +
+        "<p>" + link + "</p></article>";
+    });
+    html += "</div>";
+    root.innerHTML = html;
+  }
+  function renderBoard() {
+    const root = document.getElementById("scoreboard");
+    const pool = labeledPool(false);
+    const barePool = productPool();
+    let html = '<div class="board">';
+    selectedBrands().forEach(function (brand) {
+      const rows = pool.filter(function (item) { return item.brand === brand.id; });
+      const fansOff = barePool.filter(function (item) { return item.brand === brand.id; });
+      const all = healthOf(rows);
+      const bare = healthOf(fansOff);
+      const band = bandOf(all.n < LOW_N ? null : all.score);
+      const indicative = all.n > 0 && all.n < LOW_N;
+      html += '<article class="bcard' + (brand.us ? " us" : "") + (indicative ? " indicative" : "") + '" data-brand-card="' + esc(brand.id) + '">' +
+        '<div class="bhead"><strong>' + esc(brand.name) + "</strong>" + (brand.us ? '<span class="pill active">' + esc(t("us")) + "</span>" : "") + "</div>" +
+        gauge(all.score, indicative || all.score == null) +
+        '<div class="scoreline">' + scoreButton(all, brand.id, "all") +
+        (indicative ? '<span class="low">' + esc(t("indicative")) + "</span>" : '<span class="hs ' + band[0] + '">' + esc(band[1]) + "</span>") + "</div>" +
+        '<p class="pair"><span class="k">' + esc(t("score_all")) + "</span> " + scoreButton(all, brand.id, "all") + ' <span class="k">n</span> ' + nButton(all, brand.id, "all") + "</p>" +
+        '<p class="pair"><span class="k">' + esc(t("score_nofan")) + "</span> " + scoreButton(bare, brand.id, "nofan") + ' <span class="k">n</span> ' + nButton(bare, brand.id, "nofan") +
+        (bare.n > 0 && bare.n < LOW_N ? ' <span class="low">' + esc(t("indicative")) + "</span>" : "") + "</p>" +
+        splitBar(all.rows) +
+        '<p class="driver"><span class="k">' + esc(t("driving")) + "</span> " + esc(driverLine(all.rows)) + "</p>" +
+        '<p class="pair"><span class="k">' + esc(t("vs_period")) + "</span> " + nodata() + "</p>" +
+        "</article>";
+    });
+    html += "</div>";
+    html += '<ul class="caveats"><li class="caveat">' + esc(t("caveat_x")) + '</li><li class="caveat">' + esc(t("caveat_comments")) + '</li><li class="caveat">' + esc(t("caveat_ads")) + '</li><li class="caveat">' + esc(t("caveat_labels")) + "</li></ul>";
+    html += agreementBar();
+    root.innerHTML = html;
+  }
+  function renderDetail() {
+    const root = document.getElementById("detail");
+    if (!state.focus) { root.innerHTML = ""; return; }
+    const brand = state.data.brands.find(function (row) { return row.id === state.focus; });
+    if (!brand) { root.innerHTML = ""; return; }
+    const pool = labeledPool(false).filter(function (item) { return item.brand === brand.id; });
+    const health = healthOf(pool);
+    let html = '<article class="card detail"><h2>' + esc(brand.name) + " · " + esc(t("why_score")) + "</h2>";
+    if (!health.n) {
+      html += "<p>" + nodata() + "</p></article>";
+      root.innerHTML = html;
+      return;
+    }
+    const points = topicPoints(pool, health.den);
+    const up = points.filter(function (row) { return row.side === "up"; }).sort(function (a, b) { return b.pts - a.pts; }).slice(0, 4);
+    const down = points.filter(function (row) { return row.side === "dn"; }).sort(function (a, b) { return a.pts - b.pts; }).slice(0, 4);
+    function pointRow(entry) {
+      const configured = (state.data.topics || []).find(function (row) { return row.id === entry.tag; });
+      const name = configured ? (state.lang === "th" ? configured.th : configured.en) : entry.tag;
+      const sources = scoreSources(entry.rows);
+      const shown = (entry.pts >= 0 ? "+" : "−") + Math.abs(entry.pts).toFixed(1);
+      const chip = sources.length ? '<button type="button" class="ev metric" data-evidence="' + enc(sources) + '">' + esc(shown) + "</button>" : nodata();
+      return "<li>" + esc(name) + " " + chip + " <span class=\"k\">n</span> " + nButton(healthOf(entry.rows), brand.id, "topic") + "</li>";
+    }
+    html += '<div class="wcols"><div><h3 class="up">' + esc(t("lifted")) + "</h3><ul>" + (up.map(pointRow).join("") || "<li>" + nodata() + "</li>") + "</ul></div>" +
+      '<div><h3 class="dn">' + esc(t("pulled")) + "</h3><ul>" + (down.map(pointRow).join("") || "<li>" + nodata() + "</li>") + "</ul></div></div>";
+    const complaints = pool.filter(function (item) { return item.label.sentiment === "negative"; });
+    html += "<h3>" + esc(t("complaints")) + "</h3>";
+    if (!complaints.length) html += "<p>" + nodata() + "</p>";
+    else {
+      html += "<p>" + nButton(healthOf(complaints), brand.id, "complaints") + "</p><ul class=\"complaints\">";
+      complaints.slice(0, 6).forEach(function (item) {
+        html += "<li>" + quote(item.label.evidence_quote || item.title, labelSources(item)) + "</li>";
+      });
+      html += "</ul>";
+      if (complaints.length > 6) {
+        html += "<details><summary>" + esc(t("feed")) + "</summary><ul>";
+        complaints.slice(6).forEach(function (item) {
+          html += "<li>" + quote(item.label.evidence_quote || item.title, labelSources(item)) + "</li>";
+        });
+        html += "</ul></details>";
+      }
+    }
+    html += "<h3>" + esc(t("by_campaign")) + "</h3>";
+    const campaigns = new Map();
+    pool.forEach(function (item) {
+      const key = (item.label.campaign || "").trim() || "__none__";
+      if (!campaigns.has(key)) campaigns.set(key, []);
+      campaigns.get(key).push(item);
+    });
+    campaigns.forEach(function (rows, key) {
+      const name = key === "__none__" ? t("no_campaign") : key;
+      const group = healthOf(rows);
+      html += '<p class="pair">' + sourcedText(name, scoreSources(rows)) + " " + scoreButton(group, brand.id, "camp") + " <span class=\"k\">n</span> " + nButton(group, brand.id, "campn") + "</p>";
+    });
+    html += "<h3>" + esc(t("trend")) + "</h3>";
+    const byWeek = new Map();
+    pool.forEach(function (item) {
+      if (!item.week) return;
+      if (!byWeek.has(item.week)) byWeek.set(item.week, []);
+      byWeek.get(item.week).push(item);
+    });
+    const usable = Array.from(byWeek.keys()).sort().filter(function (week) { return healthOf(byWeek.get(week)).n >= 3; });
+    if (usable.length < 2) html += "<p>" + nodata() + " " + esc(t("trend_empty")) + "</p>";
+    else {
+      html += '<div class="cells">';
+      usable.forEach(function (week) {
+        const group = healthOf(byWeek.get(week));
+        html += '<div class="cell">' + when(week) + " " + scoreButton(group, brand.id, "week") + " <span class=\"k\">n</span> " + nButton(group, brand.id, "weekn") + "</div>";
+      });
+      html += "</div>";
+    }
+    html += "</article>";
+    root.innerHTML = html;
   }
 
   function renderSummary(root) {
@@ -505,9 +943,14 @@
     let html = "<h2>" + esc(t("summary_title")) + "</h2><p class=\"hint\">" + esc(t("summary_hint")) + "</p>";
     if (!state.data.sections.summary || !summary) {
       html += "<p>" + nodata() + " " + esc(t("no_summary")) + "</p>";
-      root.innerHTML = html;
+root.innerHTML = html;
       return;
     }
+    html += '<aside class="card"><h3>' + esc(t("caveat_title")) + "</h3><ul>" +
+      '<li class="caveat">' + esc(t("caveat_x")) + "</li>" +
+      '<li class="caveat">' + esc(t("caveat_comments")) + "</li>" +
+      '<li class="caveat">' + esc(t("caveat_ads")) + "</li>" +
+      '<li class="caveat">' + esc(t("caveat_labels")) + "</li></ul></aside>";
     const windowLabel = state.lang === "th" ? summary.window.label_th : summary.window.label_en;
     html += '<p class="hint"><span class="literal">' + esc(windowLabel || "") + "</span> " + when(summary.window.start) + " – " + when(summary.window.end) + "</p>";
     const moves = (summary.moves || []).filter(function (move) {
@@ -629,12 +1072,25 @@
       html += "</div></article>";
     });
 
+    const holdChannels = new Set((state.data.hold_snapshots || []).map(function (row) { return row.channel; }));
     (state.data.channels || []).forEach(function (channel) {
       if (state.channel !== "all" && state.channel !== channel.id) return;
       const any = posts.some(function (post) { return post.kind === "post" && post.channel === channel.id; });
-      if (any) return;
+      if (any || holdChannels.has(channel.id)) return;
       html += '<div class="slot"><strong>' + esc(state.lang === "th" ? channel.label_th : channel.label_en) + '</strong><span class="pill ' + esc(channel.status) + '">' + esc(statusLabel(channel.status)) + "</span>" + nodata() + "</div>";
     });
+    const holds = (state.data.hold_snapshots || []).filter(snapVisible);
+    if (holds.length) {
+      html += "<h3>" + esc(t("hold_title")) + "</h3><p class=\"hint\">" + esc(t("hold_note")) + "</p>";
+      holds.forEach(function (row) {
+        html += '<article class="card"><div class="post-top"><strong>' + esc(brandName(row.brand)) + "</strong><span>" + esc(channelName(row.channel)) + '</span><span class="pill on_hold">' + esc(t("hold_pill")) + "</span></div>" +
+          '<div class="mrow"><span class="pair"><span class="k">' + esc(t("followers")) + "</span> " + metric(row.metrics.followers) + "</span>" +
+          (row.metrics.followers_json ? '<span class="pair"><span class="k">' + esc(t("followers_json")) + "</span> " + metric(row.metrics.followers_json) + "</span>" : "") +
+          '<span class="pair"><span class="k">' + esc(t("profile_posts")) + "</span> " + metric(row.metrics.posts) + "</span></div>" +
+          (row.source_url ? '<p><a href="' + esc(row.source_url) + '" target="_blank" rel="noopener">' + esc(t("open_source")) + "</a> " + when(row.collected_at) + "</p>" : "") +
+          "</article>";
+      });
+    }
 
     html += "<h3>" + esc(t("ads_title")) + "</h3><p class=\"hint\">" + esc(t("ads_note")) + "</p>";
     const adRows = (state.data.ad_counts || []).filter(snapVisible);
@@ -695,7 +1151,8 @@
     }
     const rows = state.data.activities.filter(function (row) {
       if (row.brand && !state.brands.has(row.brand)) return false;
-      if (state.channel !== "all" && row.channel && row.channel !== state.channel) return false;
+      const channels = row.channels && row.channels.length ? row.channels : [row.channel];
+      if (state.channel !== "all" && channels.indexOf(state.channel) === -1) return false;
       if (!inDates(row.date)) return false;
       return true;
     });
@@ -706,9 +1163,16 @@
     }
     rows.forEach(function (row) {
       const sources = row.sources || [];
-      html += '<article class="card"><div class="post-top"><strong>' + esc(brandName(row.brand)) + "</strong><span>" + esc(channelName(row.channel)) + "</span><span>" + esc(row.type || "") + "</span>" + when(row.date) + "</div>" +
+      const metricRow = ["fb_metrics_as_shown", "active_meta_ads_matching", "labeled_items"].map(function (key) {
+        const entry = row.metrics ? row.metrics[key] : null;
+        if (!entry && !(row.metrics && key in row.metrics)) {
+          return '<span class="pair"><span class="k">' + esc(t(key)) + "</span> " + nodata() + "</span>";
+        }
+        return '<span class="pair"><span class="k">' + esc(t(key)) + "</span> " + metric(entry) + "</span>";
+      }).join("");
+      html += '<article class="card"><div class="post-top"><strong>' + esc(brandName(row.brand)) + "</strong><span>" + esc((row.channels || [row.channel]).map(channelName).join(", ")) + "</span><span>" + esc(row.type || "") + "</span>" + when(row.date) + "</div>" +
         quote(row.title, sources) +
-        (row.metric ? '<div class="mrow"><span class="pair"><span class="k">' + esc(t("source")) + "</span> " + metric(row.metric) + "</span></div>" : "") +
+        '<div class="mrow">' + metricRow + "</div>" +
         (row.note && !hasMeasurement(row.note) ? "<p class=\"hint\">" + esc(row.note) + "</p>" : "") +
         "</article>";
     });
@@ -773,6 +1237,7 @@
       const agree = decided.filter(function (item) { return item.label.checky_status === "agree"; });
       const disagree = decided.filter(function (item) { return item.label.checky_status === "disagree"; });
       const pending = labeled.filter(function (item) { return item.label && item.label.checky_status === "pending"; });
+      const closed = labeled.filter(function (item) { return item.label && item.label.checky_status === "cant_open"; });
       const sourceOf = function (item) {
         return { url: item.url, collected_at: item.label.labeled_at, method: item.label.method, label: item.label.checky_status };
       };
@@ -784,7 +1249,8 @@
         '<div class="mrow"><span class="pair"><span class="k">' + esc(t("agreement")) + "</span> " + (rate && rate.sources.every(goodSource) ? metric(rate) : nodata()) + "</span>" +
         '<span class="pair"><span class="k">' + esc(t("agree")) + "</span> " + metric(countMetric(agree, sourceOf)) + "</span>" +
         '<span class="pair"><span class="k">' + esc(t("disagree")) + "</span> " + metric(countMetric(disagree, sourceOf)) + "</span>" +
-        '<span class="pair"><span class="k">' + esc(t("pending_count")) + "</span> " + metric(countMetric(pending, sourceOf)) + "</span></div></aside>";
+        '<span class="pair"><span class="k">' + esc(t("pending_count")) + "</span> " + metric(countMetric(pending, sourceOf)) + "</span>" +
+        '<span class="pair"><span class="k">' + esc(t("cant_open")) + "</span> " + metric(countMetric(closed, sourceOf)) + "</span></div></aside>";
     }
     if (!state.data.sections.sentiment) {
       html += "<p>" + nodata() + " " + esc(t("no_labels")) + "</p>";
@@ -802,12 +1268,15 @@
       if (!bySentiment.has(key)) bySentiment.set(key, []);
       bySentiment.get(key).push(item);
     });
-    html += '<div class="grid"><article class="card"><h3>' + esc(t("sentiment_split")) + "</h3><p class=\"hint\">" + esc(t("n_label")) + " " + metric(countMetric(labeled, function (item) {
-      return labelSources(item)[0];
-    })) + "</p>";
-    bySentiment.forEach(function (rows, name) {
-      const safeName = hasMeasurement(name) ? t("no_data") : name;
-      html += '<div class="mrow"><span class="pair"><span>' + esc(safeName) + "</span> " + metric(countMetric(rows, function (item) { return labelSources(item)[0]; })) + "</span></div>";
+    html += '<p class="hint">' + esc(t("sentiment_hint")) + "</p>";
+    html += '<div class="grid"><article class="card"><h3>' + esc(t("sentiment_split")) + "</h3><p class=\"hint\">" + esc(t("n_label")) + "</p>" + nMetric(labeled);
+    ["positive", "neutral", "negative", "mixed"].concat(Array.from(bySentiment.keys()).filter(function (name) {
+      return ["positive", "neutral", "negative", "mixed"].indexOf(name) === -1;
+    })).forEach(function (name) {
+      const rows = bySentiment.get(name) || [];
+      if (!rows.length) return;
+      const label = sentimentName(name);
+      html += '<div class="mrow"><span>' + (hasMeasurement(label) ? nodata() : esc(label)) + "</span> " + nMetric(rows) + "</div>";
     });
     html += "</article>";
 
@@ -824,7 +1293,7 @@
       const configured = (state.data.topics || []).find(function (topic) { return topic.id === pair[0]; });
       const name = configured ? (state.lang === "th" ? configured.th : configured.en) : pair[0];
       const safeName = hasMeasurement(name) ? "" : name;
-      html += '<div class="mrow"><span class="pair"><span>' + esc(safeName || t("no_data")) + "</span> " + metric(countMetric(pair[1], function (item) { return labelSources(item)[0]; })) + "</span></div>";
+      html += '<div class="mrow"><span>' + esc(safeName || t("no_data")) + "</span> " + nMetric(pair[1]) + "</div>";
     });
     html += "</article></div>";
 
@@ -837,7 +1306,8 @@
     html += "<h3>" + esc(t("by_campaign")) + "</h3>";
     byCampaign.forEach(function (rows, key) {
       const name = key === "__none__" ? t("no_campaign") : key;
-      html += '<article class="card"><h3>' + (hasMeasurement(name) ? nodata() : esc(name)) + "</h3>";
+      const nameSources = rows.map(function (item) { return labelSources(item)[0]; }).filter(goodSource);
+      html += '<article class="card"><h3>' + sourcedText(name, nameSources) + "</h3>";
       const inner = new Map();
       rows.forEach(function (item) {
         const sentiment = (item.label.sentiment || "").trim() || t("no_data");
@@ -846,21 +1316,26 @@
       });
       inner.forEach(function (group, sentiment) {
         const safeName = hasMeasurement(sentiment) ? t("no_data") : sentiment;
-        html += '<div class="mrow"><span class="pair"><span>' + esc(safeName) + "</span> " + metric(countMetric(group, function (item) { return labelSources(item)[0]; })) + "</span></div>";
+        html += '<div class="mrow"><span>' + esc(safeName) + "</span> " + nMetric(group) + "</div>";
       });
       html += "</article>";
     });
 
-    html += "<h3>" + esc(t("feed")) + "</h3>";
+    html += "<details class=\"postbox\"><summary>" + esc(t("feed")) + "</summary>";
     labeled.forEach(function (item) {
       const topics = (item.label.topics || []).filter(function (topic) { return !hasMeasurement(topic); }).join(", ");
       html += '<article class="post">' +
-        '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span><span>" + esc(item.label.sentiment || "") + "</span>" + when(item.date) + badge(item) + "</div>" +
+        '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span><span>" + esc(item.label.sentiment || "") + "</span>" + when(item.date) + praiseBadge(item) + badge(item) + "</div>" +
         quote(item.label.evidence_quote || item.title, labelSources(item).length ? labelSources(item) : itemSources(item)) +
         (topics ? "<p class=\"hint\">" + esc(t("topics")) + " " + esc(topics) + "</p>" : "") +
         feedbackButton(item) + "</article>";
     });
+    html += "</details>";
     root.innerHTML = html;
+  }
+  function sentimentName(name) {
+    const bag = I18N[state.lang] || I18N.en;
+    return bag["sent_" + name] || I18N.en["sent_" + name] || name;
   }
 
   function compareRow(label, builder) {
@@ -994,13 +1469,17 @@
     const ads = visible.filter(function (item) { return item.kind === "ad"; });
     const labeled = visible.filter(function (item) { return item.label; });
 
-    renderSummary(document.getElementById("summary"));
+    renderActions(document.getElementById("summary"));
+    renderBoard();
+    renderDetail();
     renderFrequency(postOnly, comments, ads);
     renderActivities(document.getElementById("timeline"));
     renderPrices(document.getElementById("prices"));
     renderSentiment(labeled);
     renderComparison(postOnly, comments, ads);
     renderCoverage(document.getElementById("coverage"));
+    state.lastPosts = postOnly;
+    applyTab();
     document.body.dataset.ready = "1";
     document.body.dataset.pilotFlag = state.data.meta.pilot_mode ? "on" : "off";
   }
@@ -1086,6 +1565,12 @@
       });
       return;
     }
+    const brandCard = event.target.closest ? event.target.closest("[data-brand-card]") : null;
+    if (brandCard && !(event.target.closest(".ev") || event.target.closest("a"))) {
+      state.focus = state.focus === brandCard.dataset.brandCard ? "" : brandCard.dataset.brandCard;
+      renderDetail();
+      return;
+    }
     if (event.target.closest && event.target.closest("#pop")) return;
     if (pinned && !(event.target.closest && event.target.closest("button.ev"))) closePop();
   });
@@ -1115,6 +1600,12 @@
     if (event.target.id === "price-min") state.priceMin = event.target.value;
     if (event.target.id === "price-max") state.priceMax = event.target.value;
     if (event.target.id && event.target.id.indexOf("price-") === 0) renderSections();
+  });
+  document.getElementById("tabs").addEventListener("click", function (event) {
+    const button = event.target.closest("[data-tab]");
+    if (!button) return;
+    state.tab = button.dataset.tab;
+    applyTab();
   });
   document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
   document.getElementById("lang-th").addEventListener("click", function () { setLang("th"); });

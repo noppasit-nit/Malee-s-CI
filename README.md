@@ -31,8 +31,10 @@ That writes `docs/data.json`. Commit the data files and `docs/data.json` togethe
 `data/config.json` lists the brands (Malee is us, then Cocomax, IF, Unif, Tipco), each channel URL, and the channel status:
 
 - **active** — Facebook and X, the channels with evidence files
-- **on hold** — Instagram and TikTok, kept for a follower figure only. No follower figure is in the files yet, so the page says no data
-- **parked** — Shopee, Lazada, LINE, YouTube, Pantip, and news
+- **on hold** — Instagram and TikTok. Follower totals (and Instagram post totals) come from the access test. The post feed was not collected. TikTok has no official video total, so its post count says no data
+- **parked** — Shopee, Lazada, LINE, and YouTube
+
+Pantip and news are active. Pantip in this window is three incidental mentions, not brand topics. `data/checky_results.csv` is optional: when it arrives, badges and the agreement rate read it. Until then every label stays pending.
 
 `pilot_mode` turns the second-check UI on or off. Set it to `false` and recompile to remove the badges, the agreement rate, and the feedback button. `feedback.url` is the Google Apps Script web-app URL. Leave it empty and the **Is this right?** button stays hidden.
 

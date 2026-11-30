@@ -1,0 +1,397 @@
+{
+  "collected_date": "2026-11-30",
+  "timezone": "Asia/Bangkok (UTC+7)",
+  "scope": "Public web only, zero cost, no sign-ups, no interaction. User-provided official Facebook, Instagram, and TikTok links only. Shopee/Lazada/LINE/YouTube parked.",
+  "constraints_honored": [
+    "No paid APIs or sign-ups",
+    "No posting, liking, commenting, DMing, or other account interaction",
+    "No estimated or invented numbers; disagreements between official fields are recorded as-is",
+    "Third-party figures (Socialblade) labeled as such and not used as primary proof when an official source exists"
+  ],
+  "page_ids": {
+    "Malee": {
+      "plugin": "240129213717",
+      "ads": "240129213717"
+    },
+    "Tipco": {
+      "plugin": "267988186645248",
+      "ads": "267988186645248"
+    },
+    "Unif": {
+      "plugin": "100064860151554",
+      "ads": "129836133753460"
+    },
+    "IF": {
+      "plugin": "100066645443323",
+      "ads": "340598212741112"
+    },
+    "Cocomax": {
+      "plugin": "100064750446630",
+      "ads": "576105712486774"
+    }
+  },
+  "methods_that_failed_or_were_limited": {
+    "facebook_direct": "www.facebook.com and m.facebook.com redirected to /login/ (HTTP 400). mbasic.facebook.com redirected to login.php.",
+    "facebook_ad_library_chrome_ua": "HTTP 403 bot-challenge HTML. Googlebot/facebookexternalhit succeeded.",
+    "instagram_normal_ua": "Often redirected to /accounts/login/.",
+    "instagram_web_profile_info": "HTTP 404 HTML 'Page Not Found'.",
+    "instagram___a=1": "HTTP 201 empty body.",
+    "instagram_oembed": "Redirected to login.",
+    "socialblade_instagram": "Cloudflare 403 / 'Just a moment...'.",
+    "tiktok_direct_profile": "Slardar WAF interstitial: 'Please wait...' / _wafchallengeid. Not profile data.",
+    "tiktok_googlebot": "HTTP 403.",
+    "tiktok_ad_library": "JS shell with no ad records; official archive does not include Thailand."
+  },
+  "facebook": {
+    "followers_source": "facebookexternalhit Open Graph og:description on the official page URL (also corroborated by Page Plugin and Googlebot).",
+    "followers": {
+      "Malee": "232,443 followers",
+      "Tipco": "239,591 followers",
+      "Unif": "224,465 followers",
+      "IF": "169,975 followers",
+      "Cocomax": "45,114 followers"
+    },
+    "recent_posts_proof": {
+      "Malee": {
+        "post_id": "1552934950203187",
+        "created": "2026-11-26 09:00 Asia/Bangkok",
+        "reactions": 58,
+        "comments": 1,
+        "shares": 0,
+        "url": "https://www.facebook.com/MaleeSociety/posts/1552934950203187",
+        "window_size": 20
+      },
+      "Tipco": {
+        "post_id": "1563372352490778",
+        "created": "2026-11-30 09:00 Asia/Bangkok",
+        "reactions": 7,
+        "comments": 0,
+        "shares": 0,
+        "url": "https://www.facebook.com/Tipco.HealthSociety/posts/1563372352490778",
+        "window_size": 23
+      },
+      "Unif": {
+        "post_id": "1653883550116968",
+        "created": "2026-11-22 08:00 Asia/Bangkok",
+        "reactions": 5,
+        "comments": 1,
+        "shares": 4,
+        "url": "https://www.facebook.com/ILoveUnif/posts/1653883550116968",
+        "window_size": 20
+      },
+      "IF": {
+        "post_id": "1545056411059192",
+        "created": "2026-11-29 10:30 Asia/Bangkok",
+        "reactions": 383,
+        "comments": 357,
+        "shares": 355,
+        "url": "https://www.facebook.com/ifofficialTH/posts/1545056411059192",
+        "window_size": 20
+      },
+      "Cocomax": {
+        "post_id": "1636586655176334",
+        "created": "2026-11-27 09:00 Asia/Bangkok",
+        "reactions": 354,
+        "comments": 43,
+        "shares": 29,
+        "url": "https://www.facebook.com/CocomaxThailand/posts/1636586655176334",
+        "window_size": 21
+      }
+    },
+    "ads": {
+      "Malee": {
+        "active_count": 7,
+        "count_complete": true,
+        "has_next_page": false,
+        "sample_ad_archive_id": "4723695777861720",
+        "sample_start": "2026-11-26 Asia/Bangkok",
+        "source": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=240129213717&search_type=page&media_type=all"
+      },
+      "Tipco": {
+        "active_count_floor": 48,
+        "count_complete": false,
+        "has_next_page": true,
+        "unique_ad_archive_ids_on_first_page": 30,
+        "sample_ad_archive_id": "1159680619778554",
+        "sample_start": "2026-11-03 Asia/Bangkok",
+        "source": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=267988186645248&search_type=page&media_type=all"
+      },
+      "Unif": {
+        "active_count": 0,
+        "count_complete": true,
+        "has_next_page": false,
+        "source": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=129836133753460&search_type=page&media_type=all",
+        "note": "Confirmed official zero, not a fetch failure."
+      },
+      "IF": {
+        "active_count": 3,
+        "count_complete": true,
+        "has_next_page": false,
+        "sample_starts": [
+          "2026-11-23 Asia/Bangkok",
+          "2026-11-26 Asia/Bangkok"
+        ],
+        "source": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=340598212741112&search_type=page&media_type=all"
+      },
+      "Cocomax": {
+        "active_count": 15,
+        "count_complete": true,
+        "has_next_page": false,
+        "sample_start_latest": "2026-11-29 Asia/Bangkok",
+        "source": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TH&view_all_page_id=576105712486774&search_type=page&media_type=all"
+      }
+    },
+    "lifetime_post_count": "blocked",
+    "comments_readable": "partial — preview body.text snippets in Googlebot HTML; not full threads"
+  },
+  "instagram": {
+    "followers_and_post_totals": {
+      "Malee": {
+        "followers": 8653,
+        "following_og": 5,
+        "posts": 126,
+        "source": "https://www.instagram.com/malee_thailand/"
+      },
+      "Tipco": {
+        "followers_og": 1824,
+        "follower_count_json": 1830,
+        "following": 11,
+        "posts": 462,
+        "source": "https://www.instagram.com/tipco.official/",
+        "note": "OG display 1,824 vs JSON 1830 on the same Googlebot page."
+      },
+      "Unif": {
+        "followers": 1724,
+        "following": 1,
+        "posts": 377,
+        "source": "https://www.instagram.com/iloveunif/"
+      },
+      "IF": {
+        "followers_og": "22K",
+        "follower_count_json": 21893,
+        "following_og": 17,
+        "following_json": 14,
+        "posts": 718,
+        "source": "https://www.instagram.com/iffruitamin/",
+        "note": "First Googlebot request was login-walled; retry succeeded. Intermittent."
+      },
+      "Cocomax": {
+        "followers": 5627,
+        "following_og": 3847,
+        "following_json": 3643,
+        "posts": 1376,
+        "source": "https://www.instagram.com/cocomax_live/"
+      }
+    },
+    "sample_posts": {
+      "Malee": [
+        {
+          "url": "https://www.instagram.com/malee_thailand/p/DckPUUWDi3o/",
+          "og": "13 likes, 0 comments - malee_thailand on August 27, 2026",
+          "like_count": 13,
+          "comment_count": 0,
+          "taken_at": "2026-08-28 09:00 Asia/Bangkok"
+        },
+        {
+          "url": "https://www.instagram.com/malee_thailand/p/DcazJcIF-fK/",
+          "og": "12 likes, 0 comments - malee_thailand on August 24, 2026",
+          "like_count": 12,
+          "comment_count": 0,
+          "taken_at": "2026-08-24 17:00 Asia/Bangkok"
+        }
+      ],
+      "Tipco": [
+        {
+          "url": "https://www.instagram.com/tipco.official/p/DgRPUKbHX_f/",
+          "og": "14 likes, 0 comments - tipco.official on November 27, 2026",
+          "like_count": 14,
+          "comment_count": 0,
+          "taken_at": "2026-11-28 10:00 Asia/Bangkok"
+        },
+        {
+          "url": "https://www.instagram.com/tipco.official/reel/DgHXmO9ykhl/",
+          "og": "16 likes, 0 comments - tipco.official on November 23, 2026",
+          "like_count": 16,
+          "comment_count": 0,
+          "taken_at": "2026-11-24 14:00 Asia/Bangkok"
+        }
+      ],
+      "Unif": [
+        {
+          "url": "https://www.instagram.com/iloveunif/p/DeTSFphjiox/",
+          "og": "7 likes, 0 comments - iloveunif on October 9, 2026",
+          "like_count": 7,
+          "comment_count": 0,
+          "taken_at": "2026-10-10 12:00 Asia/Bangkok"
+        },
+        {
+          "url": "https://www.instagram.com/iloveunif/reel/DeQVtRnAG8K/",
+          "og": "5 likes, 0 comments - iloveunif on October 8, 2026",
+          "like_count": 5,
+          "comment_count": 0,
+          "taken_at": "2026-10-09 08:34 Asia/Bangkok"
+        }
+      ],
+      "IF": [
+        {
+          "url": "https://www.instagram.com/iffruitamin/reel/Df8ipxChTWI/",
+          "og": "540 likes, 16 comments - iffruitamin on November 9, 2026",
+          "like_count_json": 1599,
+          "comment_count": 16,
+          "taken_at": "2026-11-20 09:05 Asia/Bangkok",
+          "note": "OG likes/date and JSON like_count/taken_at disagree; both recorded."
+        }
+      ],
+      "Cocomax": [
+        {
+          "url": "https://www.instagram.com/cocomax_live/p/DgKXk-fJ3s5/",
+          "og": "1 likes, 0 comments - cocomax_live on November 25, 2026",
+          "like_count": 1,
+          "comment_count": 0,
+          "taken_at": "2026-11-25 17:57 Asia/Bangkok"
+        },
+        {
+          "url": "https://www.instagram.com/cocomax_live/p/DgHxYErvDrr/",
+          "og": "2 likes, 0 comments - cocomax_live on November 24, 2026",
+          "like_count": 2,
+          "comment_count": 0,
+          "taken_at": "2026-11-24 17:45 Asia/Bangkok"
+        }
+      ]
+    },
+    "comments_readable": "blocked — comment counts may appear on post pages; comment body text was not in the Googlebot HTML",
+    "ads": "Covered by Meta Ad Library Instagram placements on the official Facebook page (same counts as Facebook ads)."
+  },
+  "tiktok": {
+    "official_embed_proof": {
+      "Malee": {
+        "url": "https://www.tiktok.com/embed/@malee_onlinestore",
+        "followerCount": 5260,
+        "heartCount": 110700,
+        "videoList_playCounts_unique_n": 10,
+        "sample_playCounts": [
+          2347,
+          215000,
+          23300,
+          24700,
+          10200,
+          350000,
+          168800,
+          1436
+        ]
+      },
+      "Tipco": {
+        "url": "https://www.tiktok.com/embed/@tipco.online",
+        "followerCount": 13100,
+        "heartCount": 57600,
+        "videoList_playCounts_unique_n": 11,
+        "sample_playCounts": [
+          855,
+          134,
+          412,
+          245,
+          167,
+          231,
+          161,
+          227,
+          184700
+        ]
+      },
+      "Unif": {
+        "url": "https://www.tiktok.com/embed/@iloveunif",
+        "followerCount": 34300,
+        "heartCount": 171700,
+        "videoList_playCounts_unique_n": 11,
+        "sample_playCounts": [
+          897100,
+          3300000,
+          4737,
+          268600,
+          119200,
+          609900,
+          464300,
+          134500
+        ]
+      },
+      "IF": {
+        "url": "https://www.tiktok.com/embed/@if_thailand_official",
+        "followerCount": 6884,
+        "heartCount": 45600,
+        "videoList_playCounts_unique_n": 11,
+        "sample_playCounts": [
+          348900,
+          6078,
+          108500,
+          58400,
+          37600,
+          66700,
+          331700,
+          5208
+        ]
+      },
+      "Cocomax": {
+        "url": "https://www.tiktok.com/embed/@cocomaxofficial",
+        "followerCount": 68,
+        "heartCount": 351,
+        "videoList_playCounts_unique_n": 5,
+        "sample_playCounts": [
+          231,
+          216,
+          1665,
+          279,
+          1180
+        ]
+      }
+    },
+    "oembed_confirms_profiles": true,
+    "video_dates": "blocked — no official createTime in embed",
+    "official_video_count": "blocked",
+    "per_video_likes_comments": "blocked",
+    "comments_readable": "blocked",
+    "ads": "blocked — official Commercial Content Library does not cover Thailand",
+    "third_party_socialblade_tiktok": {
+      "label": "third-party, not primary proof",
+      "urls": {
+        "Malee": "https://socialblade.com/tiktok/user/malee_onlinestore",
+        "Tipco": "https://socialblade.com/tiktok/user/tipco.online",
+        "Unif": "https://socialblade.com/tiktok/user/iloveunif",
+        "IF": "https://socialblade.com/tiktok/user/if_thailand_official",
+        "Cocomax": "https://socialblade.com/tiktok/user/cocomaxofficial"
+      },
+      "followers_likes": {
+        "Malee": {
+          "followers": 5256,
+          "likes": 110700
+        },
+        "Tipco": {
+          "followers": 13100,
+          "likes": 57600
+        },
+        "Unif": {
+          "followers": 34300,
+          "likes": 171700
+        },
+        "IF": {
+          "followers": 6885,
+          "likes": 45600
+        },
+        "Cocomax": {
+          "followers": 68,
+          "likes": 351
+        }
+      },
+      "note": "Socialblade video totals were 0 for Malee, IF, and Cocomax despite videos in the official embed, so those video totals were discarded as unreliable."
+    }
+  },
+  "shopee": {
+    "status": "parked",
+    "result": "blocked: login required (verified in browser 2026-11-30)",
+    "note": "User asked to leave Shopee for now after a browser pass showed all 5 store pages redirect to a login-required page. No further Shopee testing. URLs kept in config so the channel can be added later without a rebuild."
+  },
+  "parked_channels": [
+    "Shopee",
+    "Lazada",
+    "LINE",
+    "YouTube"
+  ]
+}
