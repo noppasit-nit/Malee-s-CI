@@ -381,8 +381,9 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
         if not url.startswith("http") or not labeled_at:
             warnings.append(f"label row {index + 1} skipped: needs item_url and labeled_at")
             continue
-        # Badges come from checky_results.csv. Until that file is joined, every label is pending.
-        status = "pending"
+        raw_status = (row.get("checky_status") or "").strip().lower()
+        status = raw_status if raw_status in {"agree", "disagree", "pending", "cant_open"} else "pending"
+        presenter_only = (row.get("presenter_only") or "").strip().lower() in {"true", "1", "yes"}
         label_brand = brand_id(row.get("brand"), config)
         raw_channel = (row.get("channel") or "").strip().lower()
         channel = {"facebook_comment": "facebook"}.get(raw_channel, raw_channel)
@@ -398,6 +399,7 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
             "labeled_at": labeled_at,
             "checky_status": status,
             "checky_note": (row.get("checky_note") or "").strip(),
+            "presenter_only": presenter_only,
             "method": method,
         }
         matches = [item for item in (by_url.get(url) or []) if item["brand"] == label_brand]
@@ -419,6 +421,7 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
                 "metrics": {},
                 "tags": [],
                 "page": "",
+                "presenter_only": presenter_only,
                 "label": label,
             }
             raw_type = (row.get("type") or "").strip().lower()
@@ -433,6 +436,7 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
             item["label"] = label
             if raw_type in known_types:
                 item["type"] = raw_type
+            item["presenter_only"] = presenter_only
             if item["type"] == "fan":
                 item["presenter"] = item.get("presenter") or "fan"
             if label["evidence_quote"] and not item.get("title"):
@@ -615,27 +619,23 @@ def finish_activities(activities: list | None) -> None:
 
 
 def apply_checky(items: list, rows: list | None, config: dict) -> None:
-    """Badges and the agreement rate read checky_results.csv. Missing file means pending."""
+    """Attach Checky's independent verdict. Badges stay on labels.csv checky_status."""
     found = {}
-    if rows:
-        for row in rows:
-            url = (row.get("item_url") or "").strip()
-            brand = brand_id(row.get("brand"), config)
-            if url:
-                found[(url, brand)] = row
-    allowed = {"agree": "agree", "disagree": "disagree", "cant_open": "cant_open"}
+    if not rows:
+        return
+    for row in rows:
+        url = (row.get("item_url") or "").strip()
+        brand = brand_id(row.get("brand"), config)
+        if url:
+            found[(url, brand)] = row
     for item in items:
         label = item.get("label")
         if not label:
             continue
         row = found.get((item.get("url"), item.get("brand")))
         if not row:
-            label["checky_status"] = "pending"
-            label["checky_note"] = ""
             continue
-        verdict = (row.get("verdict") or "").strip().lower()
-        label["checky_status"] = allowed.get(verdict, "pending")
-        label["checky_note"] = (row.get("note") or "").strip()
+        label["checky_verdict"] = (row.get("verdict") or "").strip().lower()
         label["checky_checked_at"] = (row.get("checked_at") or "").strip()
         label["field_disagreed"] = (row.get("field_disagreed") or "").strip()
         label["your_label"] = (row.get("your_label") or "").strip()

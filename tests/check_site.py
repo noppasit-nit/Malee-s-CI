@@ -122,9 +122,11 @@ def main() -> None:
         fail("rounded reaction text was lost")
     if "2200" in displays or "1300" in displays:
         fail("a rounded reaction was converted")
-    for name in ("prices.csv", "checky_results.csv"):
+    for name in ("prices.csv",):
         if name not in payload["meta"]["missing_files"]:
             fail(f"{name} should be recorded as missing")
+    if "checky_results.csv" in payload["meta"]["missing_files"]:
+        fail("checky_results.csv should be loaded")
     for name in ("labels.csv", "activities.csv", "pantip.csv", "news.csv"):
         if name in payload["meta"]["missing_files"]:
             fail(f"{name} should be loaded")
@@ -264,6 +266,18 @@ def main() -> None:
                             if not sources or not str(sources[0].get("url", "")).startswith("http"):
                                 fail(f"score for {brand} {kind} does not link to items")
                     page.locator("#presenter").check()
+                    page.wait_for_timeout(200)
+                    praise_before = read_score("all")
+                    product_before = read_score("nofan")
+                    page.locator("#praise").uncheck()
+                    page.wait_for_timeout(250)
+                    praise_after = read_score("all")
+                    product_after = read_score("nofan")
+                    if praise_before == praise_after:
+                        fail(f"all-posts score did not change when presenter-only praise was excluded: {praise_before}")
+                    if product_before != product_after:
+                        fail(f"product-sentiment score changed unexpectedly: {product_before} -> {product_after}")
+                    page.locator("#praise").check()
                     page.wait_for_timeout(200)
                 for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):
                     page.evaluate(

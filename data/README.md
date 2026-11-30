@@ -74,24 +74,26 @@ A profile with no URL cannot support a figure.
 
 ### labels.csv
 
-`item_url, brand, channel, item_date, source_file, type, sentiment, topics, campaign, evidence_quote, label_version, labeled_at, override_note, checky_status`
+`item_url, brand, channel, item_date, source_file, type, sentiment, topics, campaign, presenter_only, evidence_quote, label_version, labeled_at, override_note, checky_status, checky_note`
+
+Current file is `label_version=v2`, labeled 2026-11-30.
 
 - Key: `item_url` + `brand`.
 - `channel`: `x`, `facebook_comment`, `pantip`, `news`.
 - `type`: `brand` (official handle or a comment by the page), `paid` (reseller or affiliate), `fan` (mainly about a presenter), `news`, `public`.
-- Fan items are counted until the reader turns off **Include presenter posts**.
-- `sentiment`: `positive`, `neutral`, `negative`, `mixed`. Toward the brand or product. A giveaway "didn't win" is neutral. Fan squeals are not negative.
+- Fan items stay in until the reader turns off **Include presenter posts**.
+- `presenter_only`: `true` or `false`. Praise that is only about the presenter, with nothing about the drink, counts as **positive**, and is tagged `true` so it can be excluded. The **Include presenter-only praise** toggle does that. Wanting to buy, or praising the product or the pairing, is positive with `presenter_only=false`. Update notices stay neutral.
+- `sentiment`: `positive`, `neutral`, `negative`, `mixed`. A giveaway "didn't win" is neutral. Fan squeals are not negative.
 - `topics`: taste, price, availability, packaging, health, presenter, promo/giveaway, quality complaint, other. Separated with `|`.
-- `label_version`: `rules-v1`, or `rules-v1+manual` when a correction was applied.
-- `checky_status` in this file is `pending` for every row. The badge on the site does not read this column.
+- `checky_status`: `agree` or `disagree`, from comparing the v2 label with Checky's verdict. `checky_note` explains a remaining disagreement. The badge on the site reads this column. Most disagreements are the presenter-praise rule: Checky had marked that praise neutral, and the working label keeps it positive.
 
 ### checky_results.csv
 
-Optional. When the file is present, the compiler joins it on `item_url` + `brand` and the badge and agreement rate read it. When it is absent, every labeled item stays **pending**.
+Checky's independent review. Joined on `item_url` + `brand`. This file is the record of Checky's own verdict. It does not replace `checky_status` on the label. The agreement rate on the site is the label's `checky_status`, and the page links this file as the independent check.
 
 `item_url, brand, verdict, field_disagreed, your_label, note, checked_at`
 
-`verdict` is `agree`, `disagree`, or `cant_open`. Agreement is agree among the rows marked agree or disagree. `cant_open` and `pending` stay out of that rate.
+`verdict` is `agree`, `disagree`, or `cant_open`.
 
 ### activities.csv
 

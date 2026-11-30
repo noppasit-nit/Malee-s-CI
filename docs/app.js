@@ -23,7 +23,11 @@
       actions_do: "What to do",
       actions_why: "Why",
       score_all: "All posts",
-      score_nofan: "Without presenter posts",
+      score_nofan: "Product sentiment (no presenter effect)",
+      praise_on: "Include presenter-only praise",
+      presenter_tag: "Presenter",
+      rule_note: "of the disagreements are only the presenter-praise rule. Checky had marked that praise neutral. The working label keeps it positive.",
+      checky_file: "Checky results",
       indicative: "Indicative only",
       vs_period: "Vs an earlier period",
       driving: "What's driving it",
@@ -150,7 +154,7 @@
       needs_review: "Needs review",
       pending: "Pending",
       pilot_title: "Second check",
-      pilot_intro: "Badges and the agreement rate come from the check-results file. Until that file is added, every item stays pending. Turning pilot mode off removes this box, the badges, and the feedback button.",
+      pilot_intro: "Checked means the working label agrees with Checky. Needs review means it still differs. The note on a badge is the reason. Turning pilot mode off removes this box, the badges, and the feedback button.",
       agree: "Agree",
       disagree: "Disagree",
       pending_count: "Pending",
@@ -187,7 +191,11 @@
       actions_do: "ทำอะไร",
       actions_why: "เพราะอะไร",
       score_all: "ทุกโพสต์",
-      score_nofan: "ไม่รวมโพสต์พรีเซนเตอร์",
+      score_nofan: "ความรู้สึกต่อสินค้า (ไม่นับผลพรีเซนเตอร์)",
+      praise_on: "รวมคำชมเฉพาะพรีเซนเตอร์",
+      presenter_tag: "พรีเซนเตอร์",
+      rule_note: "ของความเห็นที่ไม่ตรงกัน เป็นกฎคำชมพรีเซนเตอร์เท่านั้น Checky มาร์กว่ากลางๆ ป้ายที่ใช้อยู่คงไว้เป็นเชิงบวก",
+      checky_file: "ผลการตรวจของ Checky",
       indicative: "ใช้ดูแนวทางเท่านั้น",
       vs_period: "เทียบกับช่วงก่อนหน้า",
       driving: "อะไรเป็นตัวขับ",
@@ -314,7 +322,7 @@
       needs_review: "ต้องทบทวน",
       pending: "รอตรวจ",
       pilot_title: "การตรวจซ้ำ",
-      pilot_intro: "ป้ายสถานะและอัตราที่เห็นตรงกันมาจากไฟล์ผลการตรวจ ถ้ายังไม่มีไฟล์นั้น ทุกรายการจะค้างที่รอตรวจ ปิดโหมดทดลองแล้วกล่องนี้ ป้าย และปุ่มส่งความเห็นจะหายไป",
+      pilot_intro: "ตรวจแล้ว หมายถึงป้ายที่ใช้อยู่ตรงกับ Checky ต้องทบทวน หมายถึงยังไม่ตรง ข้อความบนป้ายคือเหตุผล ปิดโหมดทดลองแล้วกล่องนี้ ป้าย และปุ่มส่งความเห็นจะหายไป",
       agree: "เห็นด้วย",
       disagree: "ไม่เห็นด้วย",
       pending_count: "รอตรวจ",
@@ -344,6 +352,7 @@
     to: "",
     types: new Set(),
     presenter: true,
+    praise: true,
     priceProduct: "all",
     priceCategory: "all",
     priceMin: "",
@@ -477,6 +486,7 @@
     if (!inDates(item.date)) return false;
     if (!state.types.has(item.type)) return false;
     if (!state.presenter && (item.type === "fan" || item.presenter)) return false;
+    if (!state.praise && (item.presenter_only || (item.label && item.label.presenter_only))) return false;
     return true;
   }
   function snapVisible(row) {
@@ -518,6 +528,7 @@
       '<label class="fblock"><span class="k">' + esc(t("to")) + '</span><input id="to" type="date" value="' + esc(state.to) + '"></label>' +
       '<div class="fblock"><span class="k">' + esc(t("type")) + '</span><div class="checks">' + types + "</div></div>" +
       '<label class="chk"><input id="presenter" type="checkbox"' + (state.presenter ? " checked" : "") + "> <span>" + esc(t("presenter_on")) + "</span></label>" +
+      '<label class="chk"><input id="praise" type="checkbox"' + (state.praise ? " checked" : "") + "> <span>" + esc(t("praise_on")) + "</span></label>" +
       '<button type="button" class="ghost" id="all-dates">' + esc(t("all_dates")) + "</button>" +
       '<button type="button" class="ghost" id="reset">' + esc(t("reset")) + "</button>";
   }
@@ -533,6 +544,7 @@
     state.from = document.getElementById("from").value;
     state.to = document.getElementById("to").value;
     state.presenter = document.getElementById("presenter").checked;
+    state.praise = document.getElementById("praise").checked;
   }
 
   function applyDefaults() {
@@ -540,6 +552,7 @@
     state.from = defaults.date_from || "";
     state.to = defaults.date_to || "";
     state.presenter = defaults.include_presenter !== false;
+    state.praise = defaults.include_praise !== false;
     state.brands = new Set(state.data.brands.map(function (brand) { return brand.id; }));
     state.types = new Set(state.data.types.map(function (entry) { return entry.id; }));
     if (defaults.include_fan === false) state.types.delete("fan");
@@ -560,16 +573,13 @@
     if (!state.data.meta.pilot_mode || !item.label) return "";
     const status = item.label.checky_status || "pending";
     const key = status === "agree" ? "checked" : status === "disagree" ? "needs_review" : status === "cant_open" ? "cant_open" : "pending";
-    let note = "";
-    if (item.label.checky_note) {
-      const sources = labelSources(item);
-      if (hasMeasurement(item.label.checky_note) && sources.length) {
-        note = ' <span class="ev" data-evidence="' + enc(sources) + '">' + esc(item.label.checky_note) + "</span>";
-      } else if (!hasMeasurement(item.label.checky_note)) {
-        note = ' <span class="muted">' + esc(item.label.checky_note) + "</span>";
-      }
-    }
-    return '<span class="pilot badge badge-' + esc(status) + '" data-pilot="1">' + esc(t(key)) + note + "</span>";
+    const hover = item.label.checky_note ? ' title="' + esc(item.label.checky_note) + '"' : "";
+    return '<span class="pilot badge badge-' + esc(status) + '" data-pilot="1"' + hover + ">" + esc(t(key)) + "</span>";
+  }
+  function praiseBadge(item) {
+    const flagged = item.presenter_only || (item.label && item.label.presenter_only);
+    if (!flagged) return "";
+    return '<span class="pill presenter-tag">' + esc(t("presenter_tag")) + "</span>";
   }
 
   function feedbackButton(item) {
@@ -594,7 +604,7 @@
       });
     }
     return '<article class="post">' +
-      '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span>" + when(item.datetime || item.date) + badge(item) + "</div>" +
+      '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span>" + when(item.datetime || item.date) + praiseBadge(item) + badge(item) + "</div>" +
       quote(item.title, itemSources(item)) +
       (bits.length ? '<div class="mrow">' + bits.join("") + "</div>" : "") +
       feedbackButton(item) +
@@ -645,6 +655,17 @@
     const score = den ? Math.round(50 + 50 * num / den) : null;
     return { n: used.length, score: score, num: num, den: den, rows: used };
   }
+  function productPool() {
+    return state.data.items.filter(function (item) {
+      if (!item.label) return false;
+      if (!state.brands.has(item.brand)) return false;
+      if (state.channel !== "all" && item.channel !== state.channel) return false;
+      if (!inDates(item.date)) return false;
+      if (item.type === "fan" || item.presenter || item.presenter_only || (item.label && item.label.presenter_only)) return false;
+      if (!state.types.has(item.type)) return false;
+      return true;
+    });
+  }
   function labeledPool(dropFans) {
     return state.data.items.filter(function (item) {
       if (!item.label) return false;
@@ -652,6 +673,7 @@
       if (state.channel !== "all" && item.channel !== state.channel) return false;
       if (!inDates(item.date)) return false;
       if (!state.types.has(item.type)) return false;
+      if (!state.praise && (item.presenter_only || (item.label && item.label.presenter_only))) return false;
       if ((dropFans || !state.presenter) && (item.type === "fan" || item.presenter)) return false;
       return true;
     });
@@ -738,6 +760,38 @@
     if (down) return t("pulled") + " " + name(down.tag) + ".";
     return t("no_data");
   }
+  function agreementBar() {
+    if (!state.data.meta.pilot_mode) return "";
+    const rows = state.data.items.filter(function (item) { return item.label && (item.label.checky_status === "agree" || item.label.checky_status === "disagree"); });
+    const agree = rows.filter(function (item) { return item.label.checky_status === "agree"; });
+    if (!rows.length) return '<p class="pilot" data-pilot="1">' + nodata() + "</p>";
+    const sources = rows.map(function (item) {
+      return {
+        url: item.url,
+        collected_at: item.label.labeled_at,
+        method: item.label.method + "; checky_status on the label. Independent verdicts are in checky_results.csv.",
+        label: item.label.checky_status
+      };
+    });
+    sources.unshift({
+      url: "https://github.com/noppasit-nit/Malee-s-CI/blob/cursor/full-30-day-dataset-306b/data/checky_results.csv",
+      collected_at: "2026-11-30T14:37:28+07:00",
+      method: "Checky independent review, checky_results.csv",
+      label: "checky_results.csv"
+    });
+    const pct = Math.round(100 * agree.length / rows.length);
+    const shown = agree.length + "/" + rows.length + " (" + pct + "%)";
+    const ruleRows = rows.filter(function (item) {
+      return item.label.checky_status === "disagree" && String(item.label.checky_note || "") === "user rule: presenter praise positive";
+    });
+    const ruleSources = ruleRows.map(function (item) {
+      return { url: item.url, collected_at: item.label.labeled_at, method: item.label.method, label: item.label.checky_note };
+    });
+    return '<p class="pilot agree-line" data-pilot="1"><span class="k">' + esc(t("agree")) + "</span> " +
+      metric({ display: shown, sources: sources }) +
+      ' <a href="https://github.com/noppasit-nit/Malee-s-CI/blob/cursor/full-30-day-dataset-306b/data/checky_results.csv">' + esc(t("checky_file")) + "</a> " +
+      metric({ display: String(ruleRows.length), sources: ruleSources }) + " " + esc(t("rule_note")) + "</p>";
+  }
   function applyTab() {
     ["overview", "sentiment", "campaigns", "timeline", "prices", "coverage"].forEach(function (id) {
       const panel = document.getElementById("panel-" + id);
@@ -781,7 +835,7 @@
   function renderBoard() {
     const root = document.getElementById("scoreboard");
     const pool = labeledPool(false);
-    const barePool = labeledPool(true);
+    const barePool = productPool();
     let html = '<div class="board">';
     selectedBrands().forEach(function (brand) {
       const rows = pool.filter(function (item) { return item.brand === brand.id; });
@@ -805,6 +859,7 @@
     });
     html += "</div>";
     html += '<ul class="caveats"><li class="caveat">' + esc(t("caveat_x")) + '</li><li class="caveat">' + esc(t("caveat_comments")) + '</li><li class="caveat">' + esc(t("caveat_ads")) + '</li><li class="caveat">' + esc(t("caveat_labels")) + "</li></ul>";
+    html += agreementBar();
     root.innerHTML = html;
   }
   function renderDetail() {
@@ -1270,7 +1325,7 @@ root.innerHTML = html;
     labeled.forEach(function (item) {
       const topics = (item.label.topics || []).filter(function (topic) { return !hasMeasurement(topic); }).join(", ");
       html += '<article class="post">' +
-        '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span><span>" + esc(item.label.sentiment || "") + "</span>" + when(item.date) + badge(item) + "</div>" +
+        '<div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong><span>" + esc(channelName(item.channel)) + "</span><span>" + esc(typeName(item.type)) + "</span><span>" + esc(item.label.sentiment || "") + "</span>" + when(item.date) + praiseBadge(item) + badge(item) + "</div>" +
         quote(item.label.evidence_quote || item.title, labelSources(item).length ? labelSources(item) : itemSources(item)) +
         (topics ? "<p class=\"hint\">" + esc(t("topics")) + " " + esc(topics) + "</p>" : "") +
         feedbackButton(item) + "</article>";
