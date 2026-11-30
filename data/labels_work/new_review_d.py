@@ -1,0 +1,22 @@
+G='neutral';P='positive'
+R={
+175:({},"Waiting."),176:({},"Waiting."),177:({},"Waiting!"),178:({},"Waiting."),179:({},"Ready!"),180:({},"Pinned, waiting."),
+181:(dict(sentiment=G),"Waiting!"),182:(dict(sentiment=G),"Gods, please give me some luck."),183:({},"Waiting."),
+184:({},"(Page reply) Don't forget to show it off!"),185:({},"I have every design now."),186:({},"[tag]"),
+187:(dict(topics='other'),"Good product."),188:({},"(Page reply) Don't forget to show off the cuteness!"),
+189:(dict(sentiment=P,topics='promo/giveaway'),"Ordered; ready for cold weather, or any weather."),
+190:({},"(Page reply) Cosy under it!"),191:(dict(topics='packaging|promo/giveaway'),"The fabric is very soft."),
+192:({},"(Page reply) Just wait, it will be cosy for sure."),193:(dict(sentiment=G),"Waiting for my man (presenter merch)."),
+194:(dict(topics='price'),"Price?"),195:({},"(typo)"),196:({},"Continue."),
+197:(dict(sentiment=P,topics='promo/giveaway'),"Suddenly I want another blanket."),
+198:(dict(topics='promo/giveaway'),"The blanket is so handsome; I want it."),199:(dict(topics='promo/giveaway'),"Big, thick, soft, very warm: Ge Ge's blanket."),
+200:(dict(sentiment=P,topics='promo/giveaway'),"A must-have with winter coming; going for it."),201:({},"It's cold right now, perfect timing."),202:({},"[tag]"),
+203:(dict(topics='promo/giveaway'),"Winter's coming, got your blanket yet? So handsome."),204:(dict(topics='promo/giveaway'),"Going for it!"),205:({},"[tag]"),
+206:(dict(topics='availability|promo/giveaway'),"So do I buy the coupon and wait for delivery, or redeem the coupon for drinks at 7-Eleven?"),
+207:(dict(topics='packaging|promo/giveaway'),"Will there be more cold-keeping cups? Please let us choose the design; last time I got a duplicate."),
+208:(dict(topics='promo/giveaway'),"Waiting for delivery!"),209:({},"I have all 3 designs."),
+210:(dict(sentiment='negative',topics='other|promo/giveaway'),"Will I get the coconut water? When I ordered the keychain I didn't get any coconut water."),
+211:(dict(sentiment=P,topics='promo/giveaway'),"Got the cup; I really want the blanket."),
+212:({},"Yes sir."),213:({},"(unclear)"),214:({},"(Page) Sign up as a member and start collecting points together."),215:({},"Cute."),
+216:(dict(sentiment=G,topics='other'),"(Off-topic) Saying I love you in Thai; I care about all Thai people."),
+}

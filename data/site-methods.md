@@ -109,3 +109,33 @@ Collected with the free `x` MCP only (no paid API, no login, no posts, likes, re
 ### Thai news
 - Google News RSS: `https://news.google.com/rss/search?q={q} after:2026-10-30 before:2026-12-01&hl=th&gl=TH&ceid=TH:th` (`data/news_raw/gnews.py`). pubDate is converted to Asia/Bangkok. Results are noisy. Links are news.google redirect URLs that do not resolve to the publisher with curl (302 to another news.google URL), so they are kept as-is with the source name.
 - WebSearch snippet dates can be crawl dates. Always confirm `article:published_time` / `datePublished` / the on-page timestamp with curl (this excluded 3 bangkokbiznews articles from 2024-2025).
+
+## TikTok via yt-dlp — 2026-11-30 15:20 UTC+7
+- **Works (no login, no captcha):** `yt-dlp --flat-playlist -J --playlist-end N "https://www.tiktok.com/@HANDLE"` (yt-dlp in venv /tmp/ytv). Tested @iloveunif: 5 entries with id, upload timestamp, caption, view/like/comment counts, video URL. ~40s.
+- Per-video page fetch warned HTTP 403 for some ids, but flat-list fields were still present.
+- Not yet checked: pinned posts may sort first; confirm ordering before calling an account inactive.
+- Source: user-provided "Social feed pull" skill note (2026-11-30).
+
+## TikTok via yt-dlp, all 5 brands — 2026-11-30 ~15:30 UTC+7
+- **Works:** `/tmp/ytv/bin/yt-dlp --flat-playlist -J --playlist-end 40 "https://www.tiktok.com/@HANDLE"` with `curl_cffi` installed in the venv (`/tmp/ytv/bin/pip install curl_cffi`) so yt-dlp can impersonate Chrome. Without curl_cffi, 3 of 6 handles failed with "Unable to extract secondary user ID" (per-video pages 403). With it, all 6 succeeded (some per-video 403 warnings remain, harmless for the flat list). Sleep 4 s between handles. ~40–80 s per handle.
+- Raw JSON: `/workspace/ci/data/raw/tiktok/{handle}.2026-11-30.json` (+ `.err` logs).
+- Fields per entry: id, url, timestamp (unix → exact datetime), title, description (caption + hashtags), duration, view_count, like_count, comment_count, repost_count, save_count, thumbnails (signed tiktokcdn URLs, expire ~4 days → download at collection time; plain curl works), uploader, channel_id, track. No "pinned" flag; lists came back strictly newest-first (no pinned post out of order on any handle).
+- Format: thumbnail path containing `photomode` = photo carousel; otherwise video.
+- Results (window since 2026-10-31 ICT): cocomaxofficial 5/5, tipco.online 11/40, if_thailand_official 1/40, iloveunif 0/40 (last 2026-09-11), malee_onlinestore 0/33 (last 2026-07-15), asiaticshop (Cocomax distributor) 0/35 (last 2026-07-23).
+- /tmp is not persistent: reinstall venv + yt-dlp + curl_cffi if missing.
+
+## Facebook page plugin vs Googlebot — 2026-11-30 ~15:25 UTC+7 (CocomaxThailand)
+- Page plugin (`/plugins/page.php?href=...&tabs=timeline`, headless Chrome, no login): 5 posts, relative times only (2h, 3d, 5d, 6d, 6d), no permalinks (only page links), counts shown. This is the reference site's (piyaster11/malee-social-ideas) method. Plain curl of the plugin: shell only, 0 posts.
+- Googlebot www fetch: 20 posts (15 since 31 Oct), exact creation_time, numeric permalinks, reactions/comments/shares. **Keep Googlebot.**
+- Images: Googlebot HTML has `photo_image` / `preferred_thumbnail` / `thumbnailImage` URIs on `lookaside.fbsbx.com/lookaside/crawler/media/?media_id=...` (~2 per post, in order after each post_id marker; 19 of 20 posts had one). They download **only with the Googlebot UA** (full-size JPEG, e.g. 1640×2048, 713 KB); plain/Chrome UA gets a 388-byte HTML stub. 400 px WebP q75 ≈ 26–33 KB.
+
+## Data phase, 2026-11-30 15:30–16:50 UTC+7 (previous window 1–30 Oct 2026)
+- **FB reels tab works.** A Googlebot-UA fetch of `https://www.facebook.com/{page}/reels/` returns 10 reels with post_id, creation_time and `play_count_reduced` (views_display). The feed gives about 20 posts. Use both.
+- **FB image fallback works.** When a feed segment has no image, fetch the permalink with the Googlebot UA and use `og:image`. Skip media_ids starting with 1000 (page profile picture). 18 images were recovered this way. Two text posts and one TipcoWellnessHerb photo still have no image.
+- **FB previous-window coverage is limited by how deep the feed goes.** Earliest feed date per page: MaleeSociety 09-17, TipcoWellnessHerb 09-16, ILoveUnif 08-19, ifofficialTH 09-20 (complete); **Tipco.HealthSociety 10-27, CocomaxThailand 10-20 (partial; earlier only reels)**. See data/coverage_previous.csv. Partial counts are lower bounds and must never be shown as zero.
+- **FB pfbid permalinks:** the post HTML holds `"post_id"` and `"creation_time"`. This dated comments on 3 IF posts that the feed skipped.
+- FB comment previews for the previous window (same method): 97 comments. 2 posts returned 0 previews.
+- **TikTok thumbnails:** curl without a timeout hung once. Use `curl --max-time 25` and try every thumbnail URL. Signed URLs expire around 4 Dec. "photomode" in the URL means photo_carousel. @cocomaxofficial's full list is only 5 posts (16–20 Nov).
+- **X previous window:** same equal_v2 queries, `search_posts_all` start 2026-09-30T17:00:00Z, end 2026-10-30T17:00:00Z, paging with next_token. Raw pull 189 posts, kept 120. Excluded: 59 Tipco Engineering India stock posts, pets named ทิปโก้, CoCo Ichibanya, bare #cocomax, Schweppes/adult spam, off-topic Unif.
+- **X media (current window):** `get_posts_by_ids` (100 ids per call, 9 calls) with expansions=attachments.media_keys and media.fields url/preview_image_url. 572 of 801 posts have media. Images come from pbs.twimg.com `?name=small` with no login. Only the top 100 by engagement are kept (likes+reposts+replies+quotes ≥ 86) to cap media size. The MCP tool writes a short summary file; the full JSON is in the "Full text:" sibling file.
+- **Free machine translation failed:** translate.googleapis gtx returned a "Sorry" page; lingva gave Cloudflare/502; the argostranslate pip install hung (killed after 840 s); MyMemory works but caps anonymous use at 5,000 chars/day. All translation_en values were written by hand (data/labels_work/tr_existing_*.txt, new_review_*.py).

@@ -167,6 +167,45 @@ def cell_metric(display, url, collected_at, method, label="") -> dict | None:
     )
 
 
+def as_int(value) -> int | None:
+    text = ("" if value is None else str(value)).strip()
+    if re.fullmatch(r"-?\d+", text):
+        return int(text)
+    return None
+
+
+def image_rel(value: str) -> str:
+    text = (value or "").strip().replace("\\", "/")
+    if not text or text.lower() in EMPTY_WORDS:
+        return ""
+    if text.startswith("./"):
+        text = text[2:]
+    return text
+
+
+def normalize_format(value: str) -> str:
+    text = (value or "").strip().lower().replace(" ", "_")
+    mapping = {
+        "photo": "photo",
+        "video": "video",
+        "album": "album",
+        "text": "text",
+        "carousel": "carousel",
+        "photo_carousel": "carousel",
+        "reel": "video",
+        "reels": "video",
+        "animated_gif": "video",
+        "gif": "video",
+        "none": "",
+        "unknown": "",
+    }
+    if text in mapping:
+        return mapping[text]
+    if text in {"photo", "video", "album", "text", "carousel"}:
+        return text
+    return ""
+
+
 def split_tags(value: str) -> list:
     return [part.strip() for part in (value or "").split("|") if part.strip()]
 
@@ -226,6 +265,11 @@ def build_items(config, tables, warnings) -> list:
             metric = cell_metric(row.get(key) or "", url, collected, method, label)
             if metric:
                 metrics[key] = metric
+        shown_views = (row.get("views_display") or "").strip()
+        if shown_views and shown_views.lower() not in EMPTY_WORDS:
+            view_metric = cell_metric(shown_views, url, collected, method, "views as shown, not converted")
+            if view_metric:
+                metrics["views_display"] = view_metric
         items.append(
             {
                 "id": "fb:" + (row.get("post_id") or url),
@@ -233,6 +277,7 @@ def build_items(config, tables, warnings) -> list:
                 "brand": brand_id(row.get("brand"), config),
                 "channel": "facebook",
                 "type": "brand",
+                "official": True,
                 "presenter": presenter_of(tags),
                 "date": date_key(row.get("datetime")),
                 "datetime": (row.get("datetime") or "").strip(),
@@ -244,6 +289,9 @@ def build_items(config, tables, warnings) -> list:
                 "metrics": metrics,
                 "tags": tags,
                 "page": (row.get("page") or "").strip(),
+                "window": (row.get("window") or "").strip(),
+                "format": normalize_format(row.get("format") or row.get("type") or ""),
+                "image": image_rel(row.get("image_file") or ""),
             }
         )
 
@@ -272,6 +320,7 @@ def build_items(config, tables, warnings) -> list:
                 "metrics": {},
                 "tags": [],
                 "page": "",
+                "window": (parent or {}).get("window") or "",
             }
         )
 
@@ -330,6 +379,62 @@ def build_items(config, tables, warnings) -> list:
                 "metrics": metrics,
                 "tags": [post_type] if post_type else [],
                 "page": "",
+                "window": (row.get("window") or "").strip(),
+                "format": normalize_format(row.get("media_type") or ""),
+                "image": image_rel(row.get("image_file") or ""),
+                "official": post_type == "brand",
+                "mention_rank": None,
+            }
+        )
+        likes = as_int(row.get("likes"))
+        reposts = as_int(row.get("reposts"))
+        replies = as_int(row.get("replies"))
+        quotes = as_int(row.get("quotes"))
+        if None not in (likes, reposts, replies, quotes):
+            items[-1]["mention_rank"] = likes + reposts + replies + quotes
+
+    for row in tables.get("tiktok_posts") or []:
+        url = (row.get("post_url") or "").strip()
+        collected = (row.get("collected_at") or "").strip()
+        method = (row.get("method") or "").strip()
+        if not url:
+            warnings.append("tiktok post skipped: no post_url")
+            continue
+        metrics = {}
+        for key, label in (
+            ("views", "views"),
+            ("likes", "likes"),
+            ("comments", "comments"),
+            ("shares_reposts", "shares"),
+            ("saves", "saves"),
+        ):
+            metric = cell_metric(row.get(key) or "", url, collected, method, label)
+            if metric:
+                stored = "shares" if key == "shares_reposts" else key
+                metrics[stored] = metric
+        when = (row.get("post_datetime_bkk") or "").strip()
+        items.append(
+            {
+                "id": "tt:" + (row.get("post_id") or url),
+                "kind": "post",
+                "brand": brand_id(row.get("brand"), config),
+                "channel": "tiktok",
+                "type": "brand",
+                "official": True,
+                "presenter": "",
+                "date": date_key(when),
+                "datetime": when,
+                "week": week_start(when),
+                "title": (row.get("caption") or "").strip(),
+                "url": url,
+                "collected_at": collected,
+                "method": method,
+                "metrics": metrics,
+                "tags": [],
+                "page": (row.get("handle") or "").strip(),
+                "window": (row.get("window") or "").strip(),
+                "format": normalize_format(row.get("format") or ""),
+                "image": image_rel(row.get("image_file") or ""),
             }
         )
 
@@ -390,20 +495,26 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
         version = (row.get("label_version") or "").strip()
         if version and version not in method:
             method = method + " (" + version + ")"
+        label_window = (row.get("window") or "").strip()
+        label_date = date_key(row.get("item_date") or "")
         label = {
             "sentiment": (row.get("sentiment") or "").strip(),
             "topics": split_list(row.get("topics") or ""),
             "campaign": (row.get("campaign") or "").strip(),
             "evidence_quote": (row.get("evidence_quote") or "").strip(),
+            "translation_en": (row.get("translation_en") or "").strip(),
             "label_version": (row.get("label_version") or "").strip(),
             "labeled_at": labeled_at,
             "checky_status": status,
             "checky_note": (row.get("checky_note") or "").strip(),
             "presenter_only": presenter_only,
+            "window": label_window,
+            "window_basis": (row.get("window_basis") or "").strip(),
             "method": method,
         }
         matches = [item for item in (by_url.get(url) or []) if item["brand"] == label_brand]
         if not matches:
+            when = (row.get("item_date") or "").strip() or labeled_at
             item = {
                 "id": f"label:{index}:{label_brand}:{url}",
                 "kind": "post",
@@ -411,9 +522,9 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
                 "channel": channel,
                 "type": "public",
                 "presenter": "",
-                "date": date_key(labeled_at),
-                "datetime": labeled_at,
-                "week": week_start(labeled_at),
+                "date": date_key(when),
+                "datetime": when,
+                "week": week_start(when),
                 "title": label["evidence_quote"],
                 "url": url,
                 "collected_at": labeled_at,
@@ -421,6 +532,7 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
                 "metrics": {},
                 "tags": [],
                 "page": "",
+                "window": label_window,
                 "presenter_only": presenter_only,
                 "label": label,
             }
@@ -441,10 +553,85 @@ def apply_labels(items: list, labels: list | None, config: dict, warnings: list)
                 item["presenter"] = item.get("presenter") or "fan"
             if label["evidence_quote"] and not item.get("title"):
                 item["title"] = label["evidence_quote"]
-            if row.get("item_date") and not item.get("date"):
-                item["date"] = date_key(row.get("item_date"))
+            if label_date and not item.get("date"):
+                item["date"] = label_date
+                item["week"] = week_start(label_date)
+            if label_window and not item.get("window"):
+                item["window"] = label_window
             used = True
     return used
+
+
+def mark_mention_keep(items: list) -> None:
+    """X mentions stay out of the default feed. With public posts on, keep
+    rows that have a local image or sit in the top 100 of their window by
+    likes + reposts + replies + quotes. Missing parts are not treated as zero.
+    """
+    grouped: dict[str, list] = {}
+    for item in items:
+        if item.get("channel") != "x" or item.get("kind") != "post":
+            item["mention_keep"] = bool(item.get("official"))
+            continue
+        item["mention_keep"] = bool(item.get("image")) or bool(item.get("official"))
+        grouped.setdefault(item.get("window") or "", []).append(item)
+    for rows in grouped.values():
+        ranked = [row for row in rows if isinstance(row.get("mention_rank"), int)]
+        ranked.sort(key=lambda row: (-row["mention_rank"], row.get("url") or ""))
+        for row in ranked[:100]:
+            row["mention_keep"] = True
+
+
+def build_social_accounts(rows: list | None, config: dict) -> list:
+    accounts = []
+    for row in rows or []:
+        brand = brand_id(row.get("brand"), config)
+        platform = (row.get("platform") or "").strip().lower()
+        account_url = (row.get("account_url") or "").strip()
+        followers_url = (row.get("followers_source_url") or "").strip() or account_url
+        followers_collected = (row.get("followers_collected") or "").strip()
+        followers_method = (row.get("followers_method") or "").strip()
+        counts_url = (row.get("counts_source_url") or "").strip() or account_url
+        counts_collected = (row.get("counts_collected") or "").strip()
+        counts_method = (row.get("counts_method") or "").strip()
+        metrics = {}
+        followers = (row.get("followers") or "").strip()
+        if followers.lower() not in EMPTY_WORDS:
+            metric = cell_metric(followers, followers_url, followers_collected, followers_method, "followers")
+            if metric:
+                metrics["followers"] = metric
+        for key in ("posts_current", "posts_previous"):
+            text = (row.get(key) or "").strip()
+            if text.lower() in EMPTY_WORDS:
+                continue
+            metric = cell_metric(text, counts_url, counts_collected, counts_method, key)
+            if metric:
+                metrics[key] = metric
+        last = (row.get("last_post_date") or "").strip()
+        if last.lower() in EMPTY_WORDS:
+            last = ""
+        coverage = (row.get("previous_coverage") or "").strip()
+        accounts.append(
+            {
+                "brand": brand,
+                "channel": platform,
+                "handle": (row.get("handle") or "").strip(),
+                "account_url": account_url,
+                "followers_url": followers_url,
+                "counts_url": counts_url,
+                "collected_at": counts_collected or followers_collected,
+                "method": counts_method or followers_method,
+                "followers_collected": followers_collected,
+                "followers_method": followers_method,
+                "counts_collected": counts_collected,
+                "counts_method": counts_method,
+                "last_post_date": last,
+                "previous_coverage": coverage,
+                "partial_previous": "partial" in coverage.lower(),
+                "note": (row.get("note") or "").strip(),
+                "metrics": metrics,
+            }
+        )
+    return accounts
 
 
 def build_accounts(rows: list | None, config: dict) -> list:
@@ -621,24 +808,32 @@ def finish_activities(activities: list | None) -> None:
 def apply_checky(items: list, rows: list | None, config: dict) -> None:
     """Attach Checky's independent verdict. Badges stay on labels.csv checky_status."""
     found = {}
-    if not rows:
-        return
-    for row in rows:
-        url = (row.get("item_url") or "").strip()
-        brand = brand_id(row.get("brand"), config)
-        if url:
-            found[(url, brand)] = row
+    if rows:
+        for row in rows:
+            url = (row.get("item_url") or "").strip()
+            brand = brand_id(row.get("brand"), config)
+            if url:
+                found[(url, brand)] = row
     for item in items:
         label = item.get("label")
         if not label:
             continue
         row = found.get((item.get("url"), item.get("brand")))
-        if not row:
-            continue
-        label["checky_verdict"] = (row.get("verdict") or "").strip().lower()
-        label["checky_checked_at"] = (row.get("checked_at") or "").strip()
-        label["field_disagreed"] = (row.get("field_disagreed") or "").strip()
-        label["your_label"] = (row.get("your_label") or "").strip()
+        note = (label.get("checky_note") or "").lower()
+        if row:
+            label["checky_verdict"] = (row.get("verdict") or "").strip().lower()
+            label["checky_checked_at"] = (row.get("checked_at") or "").strip()
+            label["field_disagreed"] = (row.get("field_disagreed") or "").strip()
+            label["your_label"] = (row.get("your_label") or "").strip()
+            label["checky_batch"] = (row.get("batch") or "").strip()
+            label["ci_resolution"] = (row.get("ci_resolution") or "").strip()
+            label["checky_file_note"] = (row.get("note") or "").strip()
+        elif "batch-2" in note or "batch 2" in note:
+            label["checky_batch"] = "2"
+            label["ci_resolution"] = "added per Checky batch-2 note"
+        else:
+            label["checky_batch"] = ""
+            label["ci_resolution"] = ""
 
 
 def build_hold_snapshots(evidence, config: dict) -> list:
@@ -901,6 +1096,79 @@ def resolve_figures(summary, items, accounts, ad_counts, activities, warnings):
     return {"window": window, "moves": moves}
 
 
+TRACKED_SOURCES = [
+    "fb_posts.csv",
+    "fb_comments.csv",
+    "meta_ads.csv",
+    "meta_ads_counts.csv",
+    "x_posts.csv",
+    "x_accounts.csv",
+    "labels.csv",
+    "activities.csv",
+    "pantip.csv",
+    "news.csv",
+    "tiktok_posts.csv",
+    "accounts.csv",
+    "coverage.csv",
+    "coverage_previous.csv",
+    "checky_results.csv",
+    "checky_results_all.csv",
+    "alerts.json",
+    "recommendations.json",
+]
+
+
+def source_row_count(folder: Path, name: str) -> int:
+    path = folder / name
+    if not path.exists():
+        return 0
+    if name.endswith(".csv"):
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            return sum(1 for _ in csv.DictReader(handle))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, list):
+        return len(data)
+    if isinstance(data, dict):
+        for key in ("alerts", "recommendations", "moves"):
+            value = data.get(key)
+            if isinstance(value, list):
+                return len(value)
+        return 1 if data else 0
+    return 0
+
+
+def refuse_empty_refresh(out_path: Path, counts: dict, present: dict) -> None:
+    """Keep the previous published file when a refresh file comes back empty.
+
+    A source file that exists, had rows last time, and now has 0 rows stops
+    the build. A file that is absent stays the existing no-data path, so a
+    section can still be removed on purpose. The previous data file is left
+    as it was.
+    """
+    if not out_path.exists():
+        return
+    try:
+        previous = json.loads(out_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    prior = (previous.get("meta") or {}).get("source_rows") or {}
+    if not isinstance(prior, dict) or not prior:
+        return
+    problems = []
+    for name, count in counts.items():
+        if not present.get(name):
+            continue
+        old = prior.get(name)
+        if isinstance(old, int) and old > 0 and count == 0:
+            problems.append(f"  {name}: previous build had {old} rows, this refresh has 0")
+    if problems:
+        raise SystemExit(
+            "REFUSING TO PUBLISH. A source that had rows in the previous build is now empty.\n"
+            "Nothing was estimated and the previous data file was not overwritten.\n"
+            + "\n".join(problems)
+        )
+
+
 def compile_data(data_dir: Path, out_path: Path) -> dict:
     config = json.loads((data_dir / "config.json").read_text(encoding="utf-8"))
     missing: list[str] = []
@@ -912,23 +1180,52 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
         "meta_ads_counts": read_csv(data_dir, "meta_ads_counts.csv", missing),
         "x_posts": read_csv(data_dir, "x_posts.csv", missing),
         "x_accounts": read_csv(data_dir, "x_accounts.csv", missing),
+        "tiktok_posts": read_csv(data_dir, "tiktok_posts.csv", missing),
+        "accounts": read_csv(data_dir, "accounts.csv", missing),
+        "coverage_previous": read_csv(data_dir, "coverage_previous.csv", missing),
         }
     for spec in config.get("item_files") or []:
         filename = spec.get("file") or ""
         if filename:
             tables[filename] = read_csv(data_dir, filename, missing)
     labels = read_csv(data_dir, "labels.csv", missing)
-    checky = read_csv(data_dir, "checky_results.csv", missing)
+    checky_legacy = read_csv(data_dir, "checky_results.csv", missing)
+    checky_all = read_csv(data_dir, "checky_results_all.csv", missing)
+    checky = checky_all if checky_all is not None else checky_legacy
     activities = build_activities(read_csv(data_dir, "activities.csv", missing), warnings)
     prices = build_prices(read_csv(data_dir, "prices.csv", missing), config, warnings)
     coverage = build_coverage(read_csv(data_dir, "coverage.csv", missing), config)
     summary_raw = read_json(data_dir, "summary.json", missing)
     evidence = read_json(data_dir, "evidence.json", missing)
+    alerts = read_json(data_dir, "alerts.json", missing)
+    recommendations = read_json(data_dir, "recommendations.json", missing)
 
     items = build_items(config, tables, warnings)
     labels_on = apply_labels(items, labels, config, warnings)
     apply_checky(items, checky, config)
+    mark_mention_keep(items)
+    docs_media = ROOT / "docs"
+    for item in items:
+        image = item.get("image") or ""
+        if image and not (docs_media / image).is_file():
+            warnings.append(f"image missing under docs/: {image}")
+            item["image"] = ""
     accounts = build_accounts(tables.get("x_accounts"), config)
+    social_accounts = build_social_accounts(tables.get("accounts"), config)
+    coverage_previous = []
+    for row in tables.get("coverage_previous") or []:
+        coverage_previous.append(
+            {
+                "brand": brand_id(row.get("brand"), config) if (row.get("brand") or "").strip().lower() != "all" else "all",
+                "channel": (row.get("platform") or "").strip().lower(),
+                "handle": (row.get("handle") or "").strip(),
+                "window": (row.get("window") or "").strip(),
+                "status": (row.get("status") or "").strip().lower(),
+                "note": (row.get("note") or "").strip(),
+                "source_url": (row.get("source_url") or "").strip(),
+                "collected_at": (row.get("collected") or row.get("collected_at") or "").strip(),
+            }
+        )
     ad_counts = build_ad_counts(tables.get("meta_ads_counts"), config)
     hold_snapshots = build_hold_snapshots(evidence, config)
 
@@ -939,6 +1236,18 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
     summary = resolve_figures(summary_raw, items, accounts, ad_counts, activities, warnings)
 
     items.sort(key=lambda item: (item.get("date") or "", item.get("url") or ""), reverse=True)
+    source_rows = {}
+    source_present = {}
+    for name in TRACKED_SOURCES:
+        source_present[name] = (data_dir / name).exists()
+        source_rows[name] = source_row_count(data_dir, name)
+    refuse_empty_refresh(out_path, source_rows, source_present)
+    checky_checked = ""
+    for item in items:
+        label = item.get("label") or {}
+        stamp = label.get("checky_checked_at") or ""
+        if stamp > checky_checked:
+            checky_checked = stamp
 
     payload = {
         "meta": {
@@ -948,8 +1257,16 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
             "pilot_mode": as_bool(config.get("pilot_mode")),
             "feedback_url": ((config.get("feedback") or {}).get("url") or "").strip(),
             "defaults": config.get("defaults") or {},
+            "windows": {
+                "current": {"start": "2026-10-31", "end": "2026-11-30", "label_en": "31 Oct–30 Nov 2026", "label_th": "31 ต.ค.–30 พ.ย. 2026"},
+                "previous": {"start": "2026-10-01", "end": "2026-10-30", "label_en": "1–30 Oct 2026", "label_th": "1–30 ต.ค. 2026"},
+            },
+            "checky_file": "checky_results_all.csv" if checky_all is not None else "checky_results.csv",
+            "checky_url": "https://github.com/noppasit-nit/Malee-s-CI/blob/main/data/checky_results_all.csv",
+            "checky_checked_at": checky_checked or "2026-11-30T16:43:27+07:00",
             "missing_files": missing,
             "warnings": warnings,
+            "source_rows": source_rows,
         },
         "brands": config.get("brands") or [],
         "channels": [
@@ -969,12 +1286,16 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
         "role_labels": config.get("role_labels") or {},
         "items": items,
         "accounts": accounts,
+        "social_accounts": social_accounts,
         "ad_counts": ad_counts,
         "hold_snapshots": hold_snapshots,
         "summary": summary,
         "activities": activities,
         "prices": prices,
         "coverage": coverage,
+        "coverage_previous": coverage_previous,
+        "alerts": alerts,
+        "recommendations": recommendations,
         "sections": {
             "summary": bool(summary and summary.get("moves")),
             "activities": bool(activities),
@@ -989,7 +1310,7 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out_path}")
-    print(f"items {len(items)} accounts {len(accounts)} ad_counts {len(ad_counts)}")
+    print(f"items {len(items)} accounts {len(accounts)} social {len(social_accounts)} ad_counts {len(ad_counts)}")
     print(f"missing {', '.join(missing) if missing else '(none)'}")
     for warning in warnings:
         print(f"warning: {warning}")

@@ -1,139 +1,60 @@
-# Evidence files
+# CI evidence dataset: Malee, Cocomax, IF, Unif, Tipco
 
-Window: **2026-10-31 to 2026-11-30 (Asia/Bangkok)**. Collected 2026-11-30 with free methods only. No one posted, liked, commented, or followed. Every number on the site comes from a source URL plus a collected date and a method. Missing values stay blank or `no data`. Nothing is estimated. Commenter names are not stored.
-
-`python3 scripts/compile.py` reads this folder and writes `docs/data.json`. It uses the Python standard library only. Run it again after any edit here. If an optional file is missing, that section says **no data** (ไม่มีข้อมูล).
-
-Full collection notes: [site-methods.md](site-methods.md). Profile totals for Instagram and TikTok are in [evidence.json](evidence.json).
+Window: **2026-10-31 to 2026-11-30 (Asia/Bangkok)**. Built 2026-11-30 with free methods only and no interaction with any account. Every number comes from a source URL plus `collected_at` and `method` in the same row. Missing values are "no data" or blank; nothing is estimated. No commenter names are stored (tagged names are replaced by `[user]`). Methods and walls are in `site-methods.md`.
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `fb_posts.csv` | Official Facebook page posts, including Tipco Herbs. `in_window` marks the briefing window. |
-| `fb_comments.csv` | Preview comments (about 10 per post) on in-window posts that show comments. |
-| `meta_ads.csv`, `meta_ads_counts.csv` | Active Meta ads. The counts file is the official total versus the IDs actually listed. `count_complete` flags a partial list. |
-| `x_posts.csv` | X posts from the equal query set after the relevance filter. |
-| `x_accounts.csv` | Official X handles that were checked. No official IF or Cocomax account was found. |
-| `pantip.csv` | Pantip items in the window. Incidental mentions only. |
-| `news.csv` | Thai news in the window. |
-| `labels.csv` | One opinion label per item. Key is `item_url` + `brand`. |
-| `activities.csv` | One row per brand move. |
-| `summary.json` | Executive-summary wording. Figures are resolved from the files at compile time. |
-| `coverage.csv` | Brand by channel status for the coverage panel. |
-| `evidence.json` | Access-test profile totals. The site uses Instagram follower and post totals, and TikTok follower totals. |
-| `config.json` | Brands, channels, topics, and `pilot_mode`. |
-| `checky_results.csv` | Optional. Not in the folder yet. |
-| `prices.csv` | Optional. Prices are out of scope. |
+| File | Rows | What it is | Columns |
+|---|---|---|---|
+| `fb_posts.csv` | 125 (60 in window) | Official FB page posts: MaleeSociety, CocomaxThailand, ifofficialTH, ILoveUnif, Tipco.HealthSociety, TipcoWellnessHerb.Official (Tipco Herbs) | brand, page, post_url, post_id, datetime, type, caption_first_200, reactions, comments, shares, tags (auto keyword), source_url, collected_at, method, in_window |
+| `fb_comments.csv` | 157 | Preview comments (about 10 per post) on in-window posts with comments > 0 | brand, post_url, comment_id, comment_url, depth, author_is_page, comment_text, collected_at, method |
+| `meta_ads.csv` / `meta_ads_counts.csv` | 81 / 6 | Active Meta Ad Library ads per page; the counts file has the official count vs the IDs listed | see headers; `count_complete` flags partial lists |
+| `x_posts.csv` | 802 | X posts matching the equal query set (`query_set=equal_v2`) after the relevance filter. Every legacy row was also found by v2 | brand, post_type (brand/organic), post_id, post_url, datetime, lang, is_reply, text, likes, reposts, replies, quotes, impressions, matched_components, author_followers, query_set, query_used, raw_file, collected_at, method |
+| `x_posts_excluded.csv` | 39 (Cocomax 8, Tipco 29, Unif 2) | Off-topic matches removed, with `exclude_reason` | as x_posts + exclude_reason |
+| `x_accounts.csv` | 6 | Official X handles checked (Malee, MaleeGroup, Tipcoonline, iLoveUnif; none found for IF or Cocomax) | see header |
+| `pantip.csv` | 3 | Pantip items in the window (incidental mentions only) | brand, posted_at, url, topic_title, text, item_kind, query, collected_at, method |
+| `news.csv` | 13 | Thai news in the window | brand, published_at, source, title, url, url_type (direct / google_news_redirect), query, topic, collected_at, method, note |
+| `labels.csv` | 975 | One row per opinion item (FB comment, X post, Pantip item, news item). Current version is `v2` (Checky review + user rule, labeled 2026-11-30 15:03 Asia/Bangkok) | item_url, brand, channel, item_date, source_file, type, sentiment, topics, campaign, presenter_only, evidence_quote, label_version, labeled_at, override_note, checky_status, checky_note |
+| `labels_v1.csv` | 975 | Backup of `labels.csv` before the v2 Checky/user-rule pass (`label_version` was `rules-v1` / `rules-v1+manual`) | same as v1, without `presenter_only` or `checky_note`; `checky_status` was `pending` |
+| `label_overrides.csv` | 28 (19 items) | Manual corrections applied on top of the rules (already baked into v1, then carried into v2) | url, field, value, note |
+| `activities.csv` | 33 | One row per brand move (launch, promo, giveaway, presenter, event, award, financial) | brand, date, type, title, channel, evidence_urls, fb_metrics_as_shown (R/C/S per post), active_meta_ads_matching, labeled_items, collected_at, method |
+| `site-methods.md` | | What works and what is walled, per site | |
+| `fb_raw/`, `x_raw/`, `news_raw/` | | Raw HTML/JSON snapshots behind every row | |
 
-## Column reference
-
-### fb_posts.csv
-
-`brand, page, post_url, post_id, datetime, type, caption_first_200, reactions, comments, shares, tags, source_url, collected_at, method, in_window`
-
-`reactions` may be a plain integer or a rounded string such as `2.2K (as shown)`. An empty cell is **no data**, not zero. `tags` are separated with `|`. A presenter tag looks like `presenter:Name`.
-
-### fb_comments.csv
-
-`brand, post_url, comment_id, comment_url, depth, author_is_page, comment_text, collected_at, method`
-
-Rows with no comment id use `post_url#preview-{row}` as the label key. No commenter names.
-
-### meta_ads.csv
-
-`page, ad_id, ad_library_url, start_date, text_snippet, page_id, source_url, collected_at, is_active, collation_id, collation_count`
-
-### meta_ads_counts.csv
-
-`page, page_id, official_count, listed_ad_ids, has_next_page, count_complete, source_url, collected_at, note`
-
-Keep both numbers. Do not treat the official total as a full ID list when `count_complete` is false. Tipco pages are the first page only.
-
-### x_posts.csv
-
-`brand, post_type, post_id, post_url, datetime, lang, is_reply, text, likes, reposts, replies, quotes, impressions, matched_components, author_followers, query_set, query_used, raw_file, collected_at, method`
-
-`post_type` is `organic` in this file. These are not posts by the brand account. One post mentions both Malee and Cocomax, so it has one row per brand.
-
-### x_accounts.csv
-
-`brand, handle, user_id, profile_url, name, followers, following, tweet_count, verified, location, website, description, account_role, last_post_at, nov_2026_brand_posts, handles_searched, collected_at, method, notes`
-
-A profile with no URL cannot support a figure.
-
-### pantip.csv
-
-`brand, posted_at, url, topic_title, text, item_kind, query, collected_at, method`
-
-### news.csv
-
-`brand, published_at, source, title, url, url_type, query, topic, collected_at, method, note`
-
-`url_type` is `direct` or `google_news_redirect`.
-
-### labels.csv
-
-`item_url, brand, channel, item_date, source_file, type, sentiment, topics, campaign, presenter_only, evidence_quote, label_version, labeled_at, override_note, checky_status, checky_note`
-
-Current file is `label_version=v2`, labeled 2026-11-30.
-
-- Key: `item_url` + `brand`.
-- `channel`: `x`, `facebook_comment`, `pantip`, `news`.
-- `type`: `brand` (official handle or a comment by the page), `paid` (reseller or affiliate), `fan` (mainly about a presenter), `news`, `public`.
-- Fan items stay in until the reader turns off **Include presenter posts**.
-- `presenter_only`: `true` or `false`. Praise that is only about the presenter, with nothing about the drink, counts as **positive**, and is tagged `true` so it can be excluded. The **Include presenter-only praise** toggle does that. Wanting to buy, or praising the product or the pairing, is positive with `presenter_only=false`. Update notices stay neutral.
-- `sentiment`: `positive`, `neutral`, `negative`, `mixed`. A giveaway "didn't win" is neutral. Fan squeals are not negative.
-- `topics`: taste, price, availability, packaging, health, presenter, promo/giveaway, quality complaint, other. Separated with `|`.
-- `checky_status`: `agree` or `disagree`, from comparing the v2 label with Checky's verdict. `checky_note` explains a remaining disagreement. The badge on the site reads this column. Most disagreements are the presenter-praise rule: Checky had marked that praise neutral, and the working label keeps it positive.
-
-### checky_results.csv
-
-Checky's independent review. Joined on `item_url` + `brand`. This file is the record of Checky's own verdict. It does not replace `checky_status` on the label. The agreement rate on the site is the label's `checky_status`, and the page links this file as the independent check.
-
-`item_url, brand, verdict, field_disagreed, your_label, note, checked_at`
-
-`verdict` is `agree`, `disagree`, or `cant_open`.
-
-### activities.csv
-
-`brand, date, type, title, channel, evidence_urls, fb_metrics_as_shown, active_meta_ads_matching, labeled_items, collected_at, method`
-
-`evidence_urls` are separated by spaces. `fb_metrics_as_shown` is kept as written (`R` reactions, `C` comments, `S` shares, including rounded text). It is not turned into a new total. An empty metric cell is **no data**.
-
-### summary.json
-
-Edit the words here. Do not put a measured number in the sentences. Each figure is a `count`, `pick`, `ad_field`, `account_field`, or `activity_field` so the compiler attaches the source. A count that matches nothing does not become zero. The build stops if a figure cannot be resolved.
-
-### prices.csv
-
-Not in use. `brand, product, category, price_display, channel, date, source_url, collected_at, method, note`
-
-### evidence.json
-
-Access test on 2026-11-30. The dashboard shows:
-
-- Instagram: follower total and post total per profile. If the page text and the page JSON disagree, both are shown.
-- TikTok: follower total from the official embed. The official video total was blocked, so the post total is **no data**.
-
-Socialblade figures in that file are third-party and are not shown.
+## labels.csv notes
+- **Key:** `item_url` + `brand`. One X post mentions both Malee and Cocomax, so it has one row per brand. FB comments use `comment_url`; the 3 rows with no comment id use `post_url#preview-{row}`.
+- **type:**
+  - `brand` = official handle or FB comment by the page.
+  - `paid` = reseller or affiliate selling (pre-order, DM to buy, Shopee affiliate links, merch prices) or retailer promo copy.
+  - `fan` = mainly about a presenter: Billkin; Xiao Zhan; Fruits Tea pairs BounPrem, MilkLove, FirstKhaotung, ViewMim; Chen Zhe Yuan / Zhang Linghe; Est/William; Phep (celebrity seen drinking Tipco).
+  - `news` = news article or news repost.
+  - `public` = everything else.
+- **Fan switch:** fan items are counted by default. To exclude every presenter-focused item, filter `type != 'fan'`.
+- **presenter_only:** `true` or `false`. User rule (decided 2026-11-30): praise only for the presenter or celebrity, with nothing about the drink, counts as **positive** for the brand, but must have `presenter_only=true` so it can be excluded to show real product sentiment. Wanting to buy or try, or praising the product or the brand-presenter pairing, is positive with `presenter_only=false`. Update notices and like/share pushes stay **neutral** (`presenter_only=false`). To keep fan posts that talk about the product but drop celebrity-only praise, filter `presenter_only != 'true'`.
+- **sentiment:** toward the brand or product, including presenter-only praise (see above). Giveaway "didn't win" sadness is neutral. Fan squeals (😭) are not counted as negative. Jokes and fan pleas about a presenter are not negative.
+- **topics:** taste, price, availability, packaging, health, presenter, promo/giveaway, quality complaint, other. Pipe-separated. Assigned by keyword, then corrected where Checky disagreed or a "taste" tag was only about the presenter's sweetness.
+- **Label versions:** `label_version=v2` is the current file (Checky's independent check plus the presenter-only rule). `labels_v1.csv` is the pre-v2 snapshot: `rules-v1` is the keyword pass (`../scripts/label.py`); `rules-v1+manual` rows were corrected in `label_overrides.csv`.
+- **Manual review covered (v1):** all Tipco and Malee items, all non-fan Cocomax/Unif items, every negative/mixed item, and a 30-item IF sample. The other fan items were rule-labelled only, then reviewed by Checky for v2.
+- **Checky (pilot):** `checky_status` is `agree` when the v2 type, sentiment, topics, campaign and brand match Checky's verdict/label, and `disagree` when they still differ. `checky_note` explains a remaining disagreement (almost all are `user rule: presenter praise positive`, because Checky had treated presenter-only praise as neutral). To remove the pilot later, drop `checky_status` and `checky_note` only; leave `presenter_only` in place. Command: `python3 -c "import pandas as p;d=p.read_csv('data/labels.csv');d.drop(columns=['checky_status','checky_note']).to_csv('data/labels.csv',index=False)"`.
 
 ## Coverage: brand × channel
 
-"Complete" means every result the free method returned for the window was collected. It does not mean every post on the platform.
-
 | Brand | FB posts | FB comments | Meta ads | X | Pantip | News |
 |---|---|---|---|---|---|---|
-| Malee | complete for the crawler feed (the feed can still skip posts) | partial: previews of the comment total | partial: listed IDs are not the official field | complete for the equal queries. No official X posts in the window | incidental stock-chat repost only | partial. Some links are still search redirects |
-| Cocomax | complete for the feed | partial: previews only | complete | complete. No official account | no item in the window | partial |
-| IF | partial: the feed skipped posts that a browser pass found | partial: previews only | complete | complete. No official account | no item in the window | partial |
-| Unif | complete for the feed | partial: the one comment was saved | complete (official active count is zero) | complete. The volume is one fan day. No official posts in the window | no item in the window | partial |
-| Tipco (Health Society + Herbs) | complete for the feed | partial: some Herbs posts returned no preview | partial: first page only on both pages | complete after the relevance filter | partial: incidental comments | partial |
+| Malee | complete for crawler feed (6). Feed may skip posts (IF case) | partial: 21 previews of 60 total comments | partial: 3 IDs listed of official 7 | complete for equal_v2 queries (16). No official X posts in window | no data (no Malee topics; 1 stock-chat repost) | partial (7, RSS links not resolved to publisher) |
+| Cocomax | complete for feed (15) | partial: 52 previews of 309 | complete (15) | complete (136). No official account | no data (none in window) | partial (1) |
+| IF | partial: 12, of which 3 were found only by the browser | partial: 82 previews of 757 (next-flavour post 10/371) | complete (3) | complete (457). No official account | no data | partial (1) |
+| Unif | complete for feed (1 in window) | partial: 1 of 1 | complete (0 active) | complete (176; 160 on 6 Nov). No official posts in window | no data | partial (1) |
+| Tipco (Health Society + Herbs) | complete for feed (14 + 12) | partial: 1 of 3 (2 Herbs posts returned 0 previews) | partial: 30 of 48 (Health) and 30 of 103 (Herbs), first page only | complete (17 after filter) | partial (2 incidental comments) | partial (3) |
 
-Instagram and TikTok are on hold (followers only). Shopee, Lazada, LINE, and YouTube are parked.
+"complete" means every result the free method returned for the window was collected. It does not mean every post on the platform. Instagram and TikTok are on hold, and Shopee is parked (login wall).
 
-## Adding something
-
-- A brand: add it under `brands` in `config.json`, add its URLs, add rows to the CSVs, recompile.
-- A channel with the same columns as Pantip or news: add the channel and an `item_files` row, recompile.
-- A product: add it under `products`, and add `prices.csv` when prices are in scope.
+## Known gaps
+- **FB feed:** the Googlebot feed shows about 20 posts per page and skipped 3 IF posts. Engagement on those 3 is rounded "as shown" (1.3K, 2.2K).
+- **FB comments:** only about 10 preview comments per post. These posts returned 0 previews: Cocomax 1633329995502000, Malee 1545540860942596 (cover photo), Tipco Herbs 1160320483169454 and 1149868280881341.
+- **Meta ads:** Tipco pages are listed on the first page only (pagination did not work with a free fetch).
+- **X:**
+  - Reach and impressions are as returned by the API.
+  - The IF presenter component in the query set named Xiao Zhan/BounPrem only. The other Fruits Tea pairs entered through hashtags.
+  - Unif volume is dominated by one fan push on 6 Nov (160 of 176).
+- **News:** the 7 Malee items use Google News redirect URLs (publisher URL not resolved). Hooninside time zone is not stated.

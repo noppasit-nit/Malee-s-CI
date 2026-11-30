@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Malee's CI</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 </head>
@@ -26,6 +28,7 @@
       <nav class="tabs" id="tabs">
         <button type="button" data-tab="overview" data-i18n="tab_overview"></button>
         <button type="button" data-tab="sentiment" data-i18n="tab_sentiment"></button>
+        <button type="button" data-tab="feed" data-i18n="tab_feed"></button>
         <button type="button" data-tab="campaigns" data-i18n="tab_campaigns"></button>
         <button type="button" data-tab="timeline" data-i18n="tab_timeline"></button>
         <button type="button" data-tab="prices" data-i18n="tab_prices"></button>
@@ -48,6 +51,9 @@
     </div>
     <div id="panel-sentiment" hidden>
       <section id="sentiment"></section>
+    </div>
+    <div id="panel-feed" hidden>
+      <section id="competitor-feed"></section>
     </div>
     <div id="panel-campaigns" hidden>
       <section id="frequency"></section>

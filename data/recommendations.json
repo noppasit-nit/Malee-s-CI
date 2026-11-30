@@ -1,0 +1,737 @@
+{
+ "generated_at": "2026-11-30T16:47:14+07:00",
+ "timezone": "Asia/Bangkok",
+ "windows": {
+  "current": "2026-10-31..2026-11-30",
+  "previous": "2026-10-01..2026-10-30"
+ },
+ "note": "All numbers computed from data/*.csv in this folder; recommendations are drafts for the team, not sent anywhere.",
+ "recommendations": [
+  {
+   "id": "qa-colour-complaint",
+   "title_en": "Close the loop on the \"tea-coloured\" Malee Coco complaint",
+   "title_th": "ติดตามเคสมาลีโคโค่สีเหมือนน้ำชาให้จบ",
+   "severity": "high",
+   "risk": "A visible product-quality question on Malee's own promo post (26 Nov). If it is a real defect and goes viral, it hits the brand at its main 7-Eleven channel.",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/posts/1552934950203187?comment_id=1138645248968073"
+   ],
+   "actions": {
+    "now": [
+     "Customer Care: confirm the inbox case, get lot code and photo, reply publicly when resolved",
+     "QA: check retained samples of that lot for colour change (e.g. browning)"
+    ],
+    "d30": [
+     "QA + Customer Care: write a short public answer on why natural coconut water can change colour (only if QA confirms it is not a defect)"
+    ],
+    "d90": [
+     "QA: track colour/quality comments monthly from this dashboard; target zero unanswered quality comments"
+    ]
+   },
+   "owner_team": "QA",
+   "support_teams": [
+    "Customer Care"
+   ],
+   "kpi": "Quality comments answered within 24 h (target 100%); repeat colour complaints next 30 days (target 0)"
+  },
+  {
+   "id": "brand-share-of-voice",
+   "title_en": "Malee is the quietest brand in the set; activity fell vs October",
+   "title_th": "เสียงของมาลีน้อยที่สุดในกลุ่ม และลดลงจากเดือนตุลาคม",
+   "severity": "high",
+   "risk": "Malee FB posts 12 -> 6, FB engagement 3118 -> 378, X mentions 29 -> 16. Current X mentions: IF 457, Unif 176, Cocomax 136. Malee TikTok last post 15 Jul 2026; official X last post 19 Jul 2022.",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/",
+    "https://www.tiktok.com/@malee_onlinestore",
+    "https://x.com/malee_thailand"
+   ],
+   "actions": {
+    "now": [
+     "Marketing: set a minimum cadence (e.g. 3 FB posts/week) for December"
+    ],
+    "d30": [
+     "Marketing: restart TikTok @malee_onlinestore with Chen Zhe Yuan / Malee Coco content reused from FB"
+    ],
+    "d90": [
+     "Brand: decide whether to revive or retire X @malee_thailand (178 followers, idle since 2022)"
+    ]
+   },
+   "owner_team": "Marketing",
+   "support_teams": [
+    "Brand"
+   ],
+   "kpi": "Malee FB posts/week >=3; Malee X mentions per 30 days back above October level (29); TikTok posts in window >0"
+  },
+  {
+   "id": "brand-competitor-functional",
+   "title_en": "Competitors are moving to functional claims (magnesium, fibre)",
+   "title_th": "คู่แข่งเริ่มขายจุดเด่นด้านฟังก์ชัน (แมกนีเซียม ไฟเบอร์)",
+   "severity": "medium",
+   "risk": "Cocomax launched \"Plus Magnesium\" with Billkin (15 FB posts + 5 TikTok in the current window, X mentions spiked 10-16 Nov). Unif All You Need fans repeat \"fibre 10,000 mg\". Malee Coco messaging is mood/presenter-based only.",
+   "evidence": [
+    "https://www.facebook.com/CocomaxThailand/posts/1621973326637667",
+    "https://www.tiktok.com/@cocomaxofficial/video/7708623887772224774",
+    "https://x.com/hope_bpn/status/2118645629505401298"
+   ],
+   "actions": {
+    "now": [
+     "Brand: brief the team on the Cocomax Plus Magnesium launch and price (21 baht promo at 7-Eleven)"
+    ],
+    "d30": [
+     "QA: list which nutrition/function claims Malee Coco can legally make from current specs"
+    ],
+    "d90": [
+     "Brand: decide on a functional angle or a clear \"100% natural\" counter-message"
+    ]
+   },
+   "owner_team": "Brand",
+   "support_teams": [
+    "QA",
+    "Marketing"
+   ],
+   "kpi": "Decision memo by end of Q1; Malee organic positive share holds or rises vs Cocomax"
+  },
+  {
+   "id": "sales-merch-fulfilment",
+   "title_en": "Fix merch/bundle fulfilment friction in Chen Zhe Yuan promos",
+   "title_th": "แก้ปัญหาการสั่งและจัดส่งชุดของพรีเมียม Chen Zhe Yuan",
+   "severity": "medium",
+   "risk": "The October fan bundles drove Malee's best FB engagement, but comments show sold-out frustration and an unclear bundle (keychain ordered without coconut water). Fans resell Malee cups on X at 199-499 baht, so demand is above supply.",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/posts/1520481643448518?comment_id=1532079368758555",
+    "https://www.facebook.com/MaleeSociety/posts/1496994325797250?comment_id=2159751854888859",
+    "https://x.com/zonzon21_/status/2123589933667594704",
+    "https://www.facebook.com/MaleeSociety/posts/1496994325797250"
+   ],
+   "actions": {
+    "now": [
+     "Customer Care: answer the open bundle-content question"
+    ],
+    "d30": [
+     "Sales: state bundle contents clearly; add a waitlist/second round for sold-out merch"
+    ],
+    "d90": [
+     "Sales + Marketing: size merch runs from pre-order data"
+    ]
+   },
+   "owner_team": "Sales",
+   "support_teams": [
+    "Customer Care",
+    "Marketing"
+   ],
+   "kpi": "Negative fulfilment comments per campaign (target 0); sell-through and waitlist size"
+  },
+  {
+   "id": "marketing-presenter-dependence",
+   "title_en": "Most positive talk is about the presenter, not the product",
+   "title_th": "คำชมส่วนใหญ่เป็นเรื่องพรีเซนเตอร์ ไม่ใช่ตัวสินค้า",
+   "severity": "low",
+   "risk": "Malee current organic positives: 7, of which presenter-only 1; previous 28 / 4. One October post said the ad behind-the-scenes lowered their liking.",
+   "evidence": [
+    "https://x.com/bibambluu/status/2113721543251681480"
+   ],
+   "actions": {
+    "now": [
+     "Marketing: add product-taste hooks (taste, freshness, price) to presenter posts"
+    ],
+    "d30": [
+     "Marketing: run one product-led post per week and compare engagement"
+    ],
+    "d90": [
+     "Brand: review presenter ROI against product-mention share"
+    ]
+   },
+   "owner_team": "Marketing",
+   "support_teams": [
+    "Brand"
+   ],
+   "kpi": "Share of Malee positive items with a product topic (taste/price/quality) up month on month"
+  }
+ ],
+ "activity_by_brand": {
+  "malee": {
+   "current": {
+    "fb_posts": 6,
+    "fb_engagement": 378,
+    "tiktok_posts": 0,
+    "tiktok_views": 0,
+    "x_mentions": 16,
+    "x_engagement": 182
+   },
+   "previous": {
+    "fb_posts": 12,
+    "fb_engagement": 3118,
+    "tiktok_posts": 0,
+    "tiktok_views": 0,
+    "x_mentions": 29,
+    "x_engagement": 636
+   }
+  },
+  "cocomax": {
+   "current": {
+    "fb_posts": 15,
+    "fb_engagement": 58023,
+    "tiktok_posts": 5,
+    "tiktok_views": 105004,
+    "x_mentions": 136,
+    "x_engagement": 2501
+   },
+   "previous": {
+    "fb_posts": 8,
+    "fb_engagement": 217,
+    "tiktok_posts": 0,
+    "tiktok_views": 0,
+    "x_mentions": 15,
+    "x_engagement": 2596,
+    "fb_coverage": "partial: CocomaxThailand feed only from 2026-10-20 (earlier only reels); fb_posts and fb_engagement are lower bounds"
+   }
+  },
+  "if": {
+   "current": {
+    "fb_posts": 12,
+    "fb_engagement": 16279,
+    "tiktok_posts": 1,
+    "tiktok_views": 6078,
+    "x_mentions": 457,
+    "x_engagement": 22445
+   },
+   "previous": {
+    "fb_posts": 8,
+    "fb_engagement": 18880,
+    "tiktok_posts": 0,
+    "tiktok_views": 0,
+    "x_mentions": 59,
+    "x_engagement": 5953
+   }
+  },
+  "unif": {
+   "current": {
+    "fb_posts": 1,
+    "fb_engagement": 10,
+    "tiktok_posts": 0,
+    "tiktok_views": 0,
+    "x_mentions": 176,
+    "x_engagement": 20270
+   },
+   "previous": {
+    "fb_posts": 3,
+    "fb_engagement": 3916,
+    "tiktok_posts": 0,
+    "tiktok_views": 0,
+    "x_mentions": 3,
+    "x_engagement": 1
+   }
+  },
+  "tipco": {
+   "current": {
+    "fb_posts": 27,
+    "fb_engagement": 999,
+    "tiktok_posts": 11,
+    "tiktok_views": 387740,
+    "x_mentions": 17,
+    "x_engagement": 52
+   },
+   "previous": {
+    "fb_posts": 20,
+    "fb_engagement": 4344,
+    "tiktok_posts": 16,
+    "tiktok_views": 4507653,
+    "x_mentions": 14,
+    "x_engagement": 63,
+    "fb_coverage": "partial: Tipco.HealthSociety feed only from 2026-10-27 (earlier only reels); TipcoWellnessHerb complete; fb numbers are lower bounds"
+   }
+  }
+ },
+ "sentiment": {
+  "windows": {
+   "current": "2026-10-31..2026-11-30",
+   "previous": "2026-10-01..2026-10-30"
+  },
+  "timezone": "Asia/Bangkok",
+  "source_file": "data/labels.csv",
+  "method": "Each labelled item counted once per brand. window comes from item_date (X, news, Pantip) or, for Facebook comments, from the parent post date (comment times are not public). organic = type in {public, fan}; all = every labelled item incl. brand/paid/news. net_sentiment = (positive - negative) / total. mixed counts in total but not in net.",
+  "browser_recompute": "labels.csv has brand, channel, type, sentiment, presenter_only, window: filter window in {current, previous}, type in {public, fan}, group by brand, then count sentiment values. All 1192 rows have a window value, so the browser can recompute these numbers exactly.",
+  "caveats": [
+   "Facebook comment previews are capped (~10 per post) and only for posts in fb_posts.csv, so FB comment volume is a sample, not a total.",
+   "Malee X volume is small (current 16, previous 29); a net-sentiment change on this base is not statistically meaningful.",
+   "Facebook previous window for Tipco Health Society and Cocomax is partial (feed from 27 Oct / 20 Oct), so their previous comment samples are thinner."
+  ],
+  "by_brand": {
+   "malee": {
+    "current": {
+     "all": {
+      "total": 45,
+      "positive": 7,
+      "neutral": 36,
+      "negative": 2,
+      "mixed": 0,
+      "net_sentiment": 0.111,
+      "positive_share": 0.156,
+      "negative_share": 0.044
+     },
+     "organic": {
+      "total": 29,
+      "positive": 7,
+      "neutral": 20,
+      "negative": 2,
+      "mixed": 0,
+      "net_sentiment": 0.172,
+      "positive_share": 0.241,
+      "negative_share": 0.069
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 20,
+       "positive": 5,
+       "neutral": 14,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": 0.2,
+       "positive_share": 0.25,
+       "negative_share": 0.05
+      },
+      "x": {
+       "total": 9,
+       "positive": 2,
+       "neutral": 6,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": 0.111,
+       "positive_share": 0.222,
+       "negative_share": 0.111
+      }
+     },
+     "presenter_only_positive": 1
+    },
+    "previous": {
+     "all": {
+      "total": 87,
+      "positive": 32,
+      "neutral": 52,
+      "negative": 3,
+      "mixed": 0,
+      "net_sentiment": 0.333,
+      "positive_share": 0.368,
+      "negative_share": 0.034
+     },
+     "organic": {
+      "total": 78,
+      "positive": 28,
+      "neutral": 47,
+      "negative": 3,
+      "mixed": 0,
+      "net_sentiment": 0.321,
+      "positive_share": 0.359,
+      "negative_share": 0.038
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 53,
+       "positive": 19,
+       "neutral": 32,
+       "negative": 2,
+       "mixed": 0,
+       "net_sentiment": 0.321,
+       "positive_share": 0.358,
+       "negative_share": 0.038
+      },
+      "x": {
+       "total": 25,
+       "positive": 9,
+       "neutral": 15,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": 0.32,
+       "positive_share": 0.36,
+       "negative_share": 0.04
+      }
+     },
+     "presenter_only_positive": 4
+    },
+    "delta_organic": {
+     "total": -49,
+     "net_sentiment": -0.149,
+     "negative": -1
+    }
+   },
+   "cocomax": {
+    "current": {
+     "all": {
+      "total": 189,
+      "positive": 134,
+      "neutral": 52,
+      "negative": 1,
+      "mixed": 2,
+      "net_sentiment": 0.704,
+      "positive_share": 0.709,
+      "negative_share": 0.005
+     },
+     "organic": {
+      "total": 186,
+      "positive": 134,
+      "neutral": 49,
+      "negative": 1,
+      "mixed": 2,
+      "net_sentiment": 0.715,
+      "positive_share": 0.72,
+      "negative_share": 0.005
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 51,
+       "positive": 28,
+       "neutral": 23,
+       "negative": 0,
+       "mixed": 0,
+       "net_sentiment": 0.549,
+       "positive_share": 0.549,
+       "negative_share": 0.0
+      },
+      "x": {
+       "total": 135,
+       "positive": 106,
+       "neutral": 26,
+       "negative": 1,
+       "mixed": 2,
+       "net_sentiment": 0.778,
+       "positive_share": 0.785,
+       "negative_share": 0.007
+      }
+     },
+     "presenter_only_positive": 42
+    },
+    "previous": {
+     "all": {
+      "total": 15,
+      "positive": 9,
+      "neutral": 5,
+      "negative": 1,
+      "mixed": 0,
+      "net_sentiment": 0.533,
+      "positive_share": 0.6,
+      "negative_share": 0.067
+     },
+     "organic": {
+      "total": 15,
+      "positive": 9,
+      "neutral": 5,
+      "negative": 1,
+      "mixed": 0,
+      "net_sentiment": 0.533,
+      "positive_share": 0.6,
+      "negative_share": 0.067
+     },
+     "by_channel": {
+      "x": {
+       "total": 15,
+       "positive": 9,
+       "neutral": 5,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": 0.533,
+       "positive_share": 0.6,
+       "negative_share": 0.067
+      }
+     },
+     "presenter_only_positive": 1
+    },
+    "delta_organic": {
+     "total": 171,
+     "net_sentiment": 0.182,
+     "negative": 0
+    }
+   },
+   "if": {
+    "current": {
+     "all": {
+      "total": 540,
+      "positive": 321,
+      "neutral": 213,
+      "negative": 3,
+      "mixed": 3,
+      "net_sentiment": 0.589,
+      "positive_share": 0.594,
+      "negative_share": 0.006
+     },
+     "organic": {
+      "total": 525,
+      "positive": 321,
+      "neutral": 198,
+      "negative": 3,
+      "mixed": 3,
+      "net_sentiment": 0.606,
+      "positive_share": 0.611,
+      "negative_share": 0.006
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 80,
+       "positive": 26,
+       "neutral": 53,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": 0.312,
+       "positive_share": 0.325,
+       "negative_share": 0.013
+      },
+      "x": {
+       "total": 445,
+       "positive": 295,
+       "neutral": 145,
+       "negative": 2,
+       "mixed": 3,
+       "net_sentiment": 0.658,
+       "positive_share": 0.663,
+       "negative_share": 0.004
+      }
+     },
+     "presenter_only_positive": 80
+    },
+    "previous": {
+     "all": {
+      "total": 96,
+      "positive": 45,
+      "neutral": 47,
+      "negative": 4,
+      "mixed": 0,
+      "net_sentiment": 0.427,
+      "positive_share": 0.469,
+      "negative_share": 0.042
+     },
+     "organic": {
+      "total": 88,
+      "positive": 45,
+      "neutral": 39,
+      "negative": 4,
+      "mixed": 0,
+      "net_sentiment": 0.466,
+      "positive_share": 0.511,
+      "negative_share": 0.045
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 32,
+       "positive": 21,
+       "neutral": 10,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": 0.625,
+       "positive_share": 0.656,
+       "negative_share": 0.031
+      },
+      "x": {
+       "total": 56,
+       "positive": 24,
+       "neutral": 29,
+       "negative": 3,
+       "mixed": 0,
+       "net_sentiment": 0.375,
+       "positive_share": 0.429,
+       "negative_share": 0.054
+      }
+     },
+     "presenter_only_positive": 1
+    },
+    "delta_organic": {
+     "total": 437,
+     "net_sentiment": 0.14,
+     "negative": -1
+    }
+   },
+   "unif": {
+    "current": {
+     "all": {
+      "total": 178,
+      "positive": 88,
+      "neutral": 88,
+      "negative": 1,
+      "mixed": 1,
+      "net_sentiment": 0.489,
+      "positive_share": 0.494,
+      "negative_share": 0.006
+     },
+     "organic": {
+      "total": 177,
+      "positive": 88,
+      "neutral": 87,
+      "negative": 1,
+      "mixed": 1,
+      "net_sentiment": 0.492,
+      "positive_share": 0.497,
+      "negative_share": 0.006
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 1,
+       "positive": 1,
+       "neutral": 0,
+       "negative": 0,
+       "mixed": 0,
+       "net_sentiment": 1.0,
+       "positive_share": 1.0,
+       "negative_share": 0.0
+      },
+      "x": {
+       "total": 176,
+       "positive": 87,
+       "neutral": 87,
+       "negative": 1,
+       "mixed": 1,
+       "net_sentiment": 0.489,
+       "positive_share": 0.494,
+       "negative_share": 0.006
+      }
+     },
+     "presenter_only_positive": 42
+    },
+    "previous": {
+     "all": {
+      "total": 3,
+      "positive": 0,
+      "neutral": 2,
+      "negative": 1,
+      "mixed": 0,
+      "net_sentiment": -0.333,
+      "positive_share": 0.0,
+      "negative_share": 0.333
+     },
+     "organic": {
+      "total": 1,
+      "positive": 0,
+      "neutral": 0,
+      "negative": 1,
+      "mixed": 0,
+      "net_sentiment": -1.0,
+      "positive_share": 0.0,
+      "negative_share": 1.0
+     },
+     "by_channel": {
+      "x": {
+       "total": 1,
+       "positive": 0,
+       "neutral": 0,
+       "negative": 1,
+       "mixed": 0,
+       "net_sentiment": -1.0,
+       "positive_share": 0.0,
+       "negative_share": 1.0
+      }
+     },
+     "presenter_only_positive": 0
+    },
+    "delta_organic": {
+     "total": 176,
+     "net_sentiment": 1.492,
+     "negative": 0
+    }
+   },
+   "tipco": {
+    "current": {
+     "all": {
+      "total": 23,
+      "positive": 3,
+      "neutral": 16,
+      "negative": 3,
+      "mixed": 1,
+      "net_sentiment": 0.0,
+      "positive_share": 0.13,
+      "negative_share": 0.13
+     },
+     "organic": {
+      "total": 15,
+      "positive": 3,
+      "neutral": 9,
+      "negative": 2,
+      "mixed": 1,
+      "net_sentiment": 0.067,
+      "positive_share": 0.2,
+      "negative_share": 0.133
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 1,
+       "positive": 0,
+       "neutral": 1,
+       "negative": 0,
+       "mixed": 0,
+       "net_sentiment": 0.0,
+       "positive_share": 0.0,
+       "negative_share": 0.0
+      },
+      "pantip": {
+       "total": 1,
+       "positive": 0,
+       "neutral": 1,
+       "negative": 0,
+       "mixed": 0,
+       "net_sentiment": 0.0,
+       "positive_share": 0.0,
+       "negative_share": 0.0
+      },
+      "x": {
+       "total": 13,
+       "positive": 3,
+       "neutral": 7,
+       "negative": 2,
+       "mixed": 1,
+       "net_sentiment": 0.077,
+       "positive_share": 0.231,
+       "negative_share": 0.154
+      }
+     },
+     "presenter_only_positive": 0
+    },
+    "previous": {
+     "all": {
+      "total": 19,
+      "positive": 3,
+      "neutral": 16,
+      "negative": 0,
+      "mixed": 0,
+      "net_sentiment": 0.158,
+      "positive_share": 0.158,
+      "negative_share": 0.0
+     },
+     "organic": {
+      "total": 18,
+      "positive": 2,
+      "neutral": 16,
+      "negative": 0,
+      "mixed": 0,
+      "net_sentiment": 0.111,
+      "positive_share": 0.111,
+      "negative_share": 0.0
+     },
+     "by_channel": {
+      "facebook_comment": {
+       "total": 4,
+       "positive": 1,
+       "neutral": 3,
+       "negative": 0,
+       "mixed": 0,
+       "net_sentiment": 0.25,
+       "positive_share": 0.25,
+       "negative_share": 0.0
+      },
+      "x": {
+       "total": 14,
+       "positive": 1,
+       "neutral": 13,
+       "negative": 0,
+       "mixed": 0,
+       "net_sentiment": 0.071,
+       "positive_share": 0.071,
+       "negative_share": 0.0
+      }
+     },
+     "presenter_only_positive": 0
+    },
+    "delta_organic": {
+     "total": -3,
+     "net_sentiment": -0.044,
+     "negative": 2
+    }
+   }
+  }
+ }
+}

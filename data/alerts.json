@@ -1,0 +1,384 @@
+{
+ "generated_at": "2026-11-30T16:47:14+07:00",
+ "timezone": "Asia/Bangkok",
+ "windows": {
+  "current": "2026-10-31..2026-11-30",
+  "previous": "2026-10-01..2026-10-30"
+ },
+ "rules": [
+  "any Malee negative/mixed label",
+  "competitor weekly owned-post count or X-mention count >=3x its 9-week average (and >=3)",
+  "health-claim or contamination/quality keywords (manually verified)"
+ ],
+ "alerts": [
+  {
+   "id": "malee-neg-1138645248968073",
+   "type": "malee_negative",
+   "brand": "malee",
+   "severity": "high",
+   "title_en": "Malee negative (current, facebook_comment): I bought it at 7-Eleven and the drink is tea-coloured like this; is that abnormal?",
+   "topics": "quality complaint",
+   "window": "current",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/posts/1552934950203187?comment_id=1138645248968073"
+   ],
+   "quote_th": "พอดีไปกดซื้อจากเซเว่น แล้วน้ำเป็นสีเหมือนน้ำชาแบบนี้ ผิดปกติไหมหรอคะ",
+   "translation_en": "I bought it at 7-Eleven and the drink is tea-coloured like this; is that abnormal?",
+   "source_file": "labels.csv",
+   "method": "label sentiment negative/mixed (rules-v1 + v2 + manual review)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "quality_keyword-malee-1552934950203187?comment",
+   "type": "quality_keyword",
+   "brand": "malee",
+   "severity": "high",
+   "title_en": "Malee Coco bought at 7-Eleven looked tea-coloured; customer asks if it is abnormal. The page replied publicly asking to move to inbox; outcome not visible.",
+   "keywords": "ผิดปกติ (abnormal) / colour",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/posts/1552934950203187?comment_id=1138645248968073",
+    "https://www.facebook.com/MaleeSociety/posts/1552934950203187"
+   ],
+   "source_file": "x_posts.csv / fb_posts.csv / fb_comments.csv / tiktok_posts.csv",
+   "method": "regex keyword scan over all collected text (both windows), then manual check to drop false hits (e.g. พิเศษ matching เศษ)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "mention_spike-if-2026-11-17",
+   "type": "mention_spike",
+   "brand": "if",
+   "severity": "medium",
+   "title_en": "IF X mentions 2026-11-17..2026-11-23: 288 vs 9-week average 57.3 (5.0x)",
+   "metric": {
+    "week": "2026-11-17..2026-11-23",
+    "count": 288,
+    "avg_9_weeks": 57.33,
+    "ratio": 5.02,
+    "weekly_series": [
+     12,
+     10,
+     7,
+     5,
+     26,
+     19,
+     131,
+     288,
+     18
+    ],
+    "week_bins": [
+     "2026-10-01..2026-10-05",
+     "2026-10-06..2026-10-12",
+     "2026-10-13..2026-10-19",
+     "2026-10-20..2026-10-26",
+     "2026-10-27..2026-11-02",
+     "2026-11-03..2026-11-09",
+     "2026-11-10..2026-11-16",
+     "2026-11-17..2026-11-23",
+     "2026-11-24..2026-11-30"
+    ]
+   },
+   "evidence": [
+    "https://x.com/IF_OfficialTH/status/2123598452663714055",
+    "https://x.com/bb0un_official/status/2123398916381290855",
+    "https://x.com/PremSpace_THFC/status/2124006664974307809",
+    "https://x.com/BounPrem_TH_OFC/status/2123402463642599881",
+    "https://x.com/BounPrem_TH_OFC/status/2123448238133092435"
+   ],
+   "source_file": "x_posts.csv",
+   "method": "7-day bins ending 30 Nov 2026 (first bin 1-5 Oct is 5 days); average over all 9 bins incl. the spike week; rule count>=3 and >=3x average",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "owned_post_spike-unif-2026-10-06",
+   "type": "owned_post_spike",
+   "brand": "unif",
+   "severity": "medium",
+   "title_en": "Unif owned posts 2026-10-06..2026-10-12: 3 vs 9-week average 0.4 (6.8x)",
+   "metric": {
+    "week": "2026-10-06..2026-10-12",
+    "count": 3,
+    "avg_9_weeks": 0.44,
+    "ratio": 6.75,
+    "weekly_series": [
+     0,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    "week_bins": [
+     "2026-10-01..2026-10-05",
+     "2026-10-06..2026-10-12",
+     "2026-10-13..2026-10-19",
+     "2026-10-20..2026-10-26",
+     "2026-10-27..2026-11-02",
+     "2026-11-03..2026-11-09",
+     "2026-11-10..2026-11-16",
+     "2026-11-17..2026-11-23",
+     "2026-11-24..2026-11-30"
+    ]
+   },
+   "evidence": [
+    "https://www.facebook.com/ILoveUnif/posts/1604434405061883",
+    "https://www.facebook.com/ILoveUnif/posts/1603214155183908",
+    "https://www.facebook.com/ILoveUnif/posts/1600277885477535"
+   ],
+   "source_file": "fb_posts.csv + tiktok_posts.csv",
+   "method": "7-day bins ending 30 Nov 2026 (first bin 1-5 Oct is 5 days); average over all 9 bins incl. the spike week; rule count>=3 and >=3x average",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "mention_spike-unif-2026-11-03",
+   "type": "mention_spike",
+   "brand": "unif",
+   "severity": "medium",
+   "title_en": "Unif X mentions 2026-11-03..2026-11-09: 166 vs 9-week average 19.9 (8.3x)",
+   "metric": {
+    "week": "2026-11-03..2026-11-09",
+    "count": 166,
+    "avg_9_weeks": 19.89,
+    "ratio": 8.35,
+    "weekly_series": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     166,
+     10,
+     0,
+     0
+    ],
+    "week_bins": [
+     "2026-10-01..2026-10-05",
+     "2026-10-06..2026-10-12",
+     "2026-10-13..2026-10-19",
+     "2026-10-20..2026-10-26",
+     "2026-10-27..2026-11-02",
+     "2026-11-03..2026-11-09",
+     "2026-11-10..2026-11-16",
+     "2026-11-17..2026-11-23",
+     "2026-11-24..2026-11-30"
+    ]
+   },
+   "evidence": [
+    "https://x.com/happiemumu/status/2118651147775050023",
+    "https://x.com/orzsendhelp/status/2118646938350555598",
+    "https://x.com/valcrazyforWE/status/2118646392621236335",
+    "https://x.com/hope_bpn/status/2118646277726699714",
+    "https://x.com/appch__/status/2118645906585108530"
+   ],
+   "source_file": "x_posts.csv",
+   "method": "7-day bins ending 30 Nov 2026 (first bin 1-5 Oct is 5 days); average over all 9 bins incl. the spike week; rule count>=3 and >=3x average",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "malee-neg-2116757947217048046",
+   "type": "malee_negative",
+   "brand": "malee",
+   "severity": "medium",
+   "title_en": "Malee negative (current, x): ",
+   "topics": "price",
+   "window": "current",
+   "evidence": [
+    "https://x.com/llamagoodboi/status/2116757947217048046"
+   ],
+   "quote_th": "in this economy gw beli kelapa asli drpd malee coco",
+   "translation_en": "",
+   "source_file": "labels.csv",
+   "method": "label sentiment negative/mixed (rules-v1 + v2 + manual review)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "malee-neg-1532079368758555",
+   "type": "malee_negative",
+   "brand": "malee",
+   "severity": "medium",
+   "title_en": "Malee negative (previous, facebook_comment): I couldn't order in time; can you add more? Sob.",
+   "topics": "availability|promo/giveaway",
+   "window": "previous",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/posts/1520481643448518?comment_id=1532079368758555"
+   ],
+   "quote_th": "กดไม่ทันเลยค่าาา ขออีกได้ไหมคะ ฮืออออออ",
+   "translation_en": "I couldn't order in time; can you add more? Sob.",
+   "source_file": "labels.csv",
+   "method": "label sentiment negative/mixed (rules-v1 + v2 + manual review)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "malee-neg-2159751854888859",
+   "type": "malee_negative",
+   "brand": "malee",
+   "severity": "medium",
+   "title_en": "Malee negative (previous, facebook_comment): Will I get the coconut water? When I ordered the keychain I didn't get any coconut water.",
+   "topics": "other|promo/giveaway",
+   "window": "previous",
+   "evidence": [
+    "https://www.facebook.com/MaleeSociety/posts/1496994325797250?comment_id=2159751854888859"
+   ],
+   "quote_th": "จะได้น้ำมะพร้าวไหมค่ะ รอบที่สั่งพวงกุญแจ ไม่ได้น้ำมะพร้าว",
+   "translation_en": "Will I get the coconut water? When I ordered the keychain I didn't get any coconut water.",
+   "source_file": "labels.csv",
+   "method": "label sentiment negative/mixed (rules-v1 + v2 + manual review)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "health_claim-cocomax-1621973326637667",
+   "type": "health_claim",
+   "brand": "cocomax",
+   "severity": "medium",
+   "title_en": "Cocomax \"Plus Magnesium\" launch: owned posts say added magnesium \"helps refresh\"; a fan post repeats \"magnesium helps reduce fatigue, supports muscles and nerves\". Function claims now circulate around a competitor product.",
+   "keywords": "magnesium / แมกนีเซียม / ลดความเหนื่อยล้า",
+   "evidence": [
+    "https://www.facebook.com/CocomaxThailand/posts/1621973326637667",
+    "https://www.facebook.com/CocomaxThailand/posts/1624297989738534",
+    "https://www.tiktok.com/@cocomaxofficial/video/7708623887772224774",
+    "https://x.com/toddxsn/status/2121255487186567212"
+   ],
+   "source_file": "x_posts.csv / fb_posts.csv / fb_comments.csv / tiktok_posts.csv",
+   "method": "regex keyword scan over all collected text (both windows), then manual check to drop false hits (e.g. พิเศษ matching เศษ)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "mention_spike-cocomax-2026-11-10",
+   "type": "mention_spike",
+   "brand": "cocomax",
+   "severity": "low",
+   "title_en": "Cocomax X mentions 2026-11-10..2026-11-16: 75 vs 9-week average 16.8 (4.5x)",
+   "metric": {
+    "week": "2026-11-10..2026-11-16",
+    "count": 75,
+    "avg_9_weeks": 16.78,
+    "ratio": 4.47,
+    "weekly_series": [
+     1,
+     11,
+     0,
+     2,
+     4,
+     5,
+     75,
+     27,
+     26
+    ],
+    "week_bins": [
+     "2026-10-01..2026-10-05",
+     "2026-10-06..2026-10-12",
+     "2026-10-13..2026-10-19",
+     "2026-10-20..2026-10-26",
+     "2026-10-27..2026-11-02",
+     "2026-11-03..2026-11-09",
+     "2026-11-10..2026-11-16",
+     "2026-11-17..2026-11-23",
+     "2026-11-24..2026-11-30"
+    ]
+   },
+   "evidence": [
+    "https://x.com/BesideBillkin/status/2122323750809166107",
+    "https://x.com/kkhunlu/status/2120700534256816536",
+    "https://x.com/kkhunlu/status/2121438157778596014",
+    "https://x.com/bewkeen/status/2122187778368901418",
+    "https://x.com/BiG_bLuEE/status/2120802758551077291"
+   ],
+   "source_file": "x_posts.csv",
+   "method": "7-day bins ending 30 Nov 2026 (first bin 1-5 Oct is 5 days); average over all 9 bins incl. the spike week; rule count>=3 and >=3x average",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "mention_spike-tipco-2026-11-24",
+   "type": "mention_spike",
+   "brand": "tipco",
+   "severity": "low",
+   "title_en": "Tipco X mentions 2026-11-24..2026-11-30: 11 vs 9-week average 3.4 (3.2x)",
+   "metric": {
+    "week": "2026-11-24..2026-11-30",
+    "count": 11,
+    "avg_9_weeks": 3.44,
+    "ratio": 3.19,
+    "weekly_series": [
+     0,
+     2,
+     3,
+     5,
+     4,
+     2,
+     1,
+     3,
+     11
+    ],
+    "week_bins": [
+     "2026-10-01..2026-10-05",
+     "2026-10-06..2026-10-12",
+     "2026-10-13..2026-10-19",
+     "2026-10-20..2026-10-26",
+     "2026-10-27..2026-11-02",
+     "2026-11-03..2026-11-09",
+     "2026-11-10..2026-11-16",
+     "2026-11-17..2026-11-23",
+     "2026-11-24..2026-11-30"
+    ]
+   },
+   "evidence": [
+    "https://x.com/MARIWAHINA/status/2126590823911547118",
+    "https://x.com/wolhasumok/status/2126962835012153405",
+    "https://x.com/bawwi04294721/status/2127021656304709641",
+    "https://x.com/baebooya_/status/2126607821538222302",
+    "https://x.com/BestKumaGG/status/2126607503748366459"
+   ],
+   "source_file": "x_posts.csv",
+   "method": "7-day bins ending 30 Nov 2026 (first bin 1-5 Oct is 5 days); average over all 9 bins incl. the spike week; rule count>=3 and >=3x average",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "malee-neg-2113721543251681480",
+   "type": "malee_negative",
+   "brand": "malee",
+   "severity": "low",
+   "title_en": "Malee negative (previous, x): Seeing the behind-the-scenes of the Malee Coco ad lowered my liking; even the retouched billboard only got tha",
+   "topics": "presenter",
+   "window": "previous",
+   "evidence": [
+    "https://x.com/bibambluu/status/2113721543251681480"
+   ],
+   "quote_th": "โฆษณา malee coco ฉันเห็นภาพโฆษณาแล้วความชอบลดลงเลยล่ะ เรามันตัวแม่มองคนที่หน้าตาอยู่ละ ขนาดป้ายโฆษณาโดนรีทัชขนาดนั้นยังไ",
+   "translation_en": "Seeing the behind-the-scenes of the Malee Coco ad lowered my liking; even the retouched billboard only got that far.",
+   "source_file": "labels.csv",
+   "method": "label sentiment negative/mixed (rules-v1 + v2 + manual review)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "health_claim-unif-2118645629505401298",
+   "type": "health_claim",
+   "brand": "unif",
+   "severity": "low",
+   "title_en": "Unif All You Need: fans cite \"fibre 10,000 mg\" from the label; an older Unif Fresh copy lists vitamins A/B/C and collagen \"nourishes skin, eyes, brain\".",
+   "keywords": "fibre / ไฟเบอร์ / วิตามิน / คอลลาเจน / บำรุง",
+   "evidence": [
+    "https://x.com/hope_bpn/status/2118645629505401298",
+    "https://x.com/JKRIDER8/status/2112810187463721248"
+   ],
+   "source_file": "x_posts.csv / fb_posts.csv / fb_comments.csv / tiktok_posts.csv",
+   "method": "regex keyword scan over all collected text (both windows), then manual check to drop false hits (e.g. พิเศษ matching เศษ)",
+   "collected": "2026-11-30"
+  },
+  {
+   "id": "quality_keyword-tipco-2115823914152866087",
+   "type": "quality_keyword",
+   "brand": "tipco",
+   "severity": "low",
+   "title_en": "X user tags Tipco marketing: \"don't ruin the name of a premium juice maker\" in a post about orange supply and grade (previous window).",
+   "keywords": "เสียชื่อ / เกรดไม่ผ่าน",
+   "evidence": [
+    "https://x.com/Arkoiiz/status/2115823914152866087"
+   ],
+   "source_file": "x_posts.csv / fb_posts.csv / fb_comments.csv / tiktok_posts.csv",
+   "method": "regex keyword scan over all collected text (both windows), then manual check to drop false hits (e.g. พิเศษ matching เศษ)",
+   "collected": "2026-11-30"
+  }
+ ]
+}
