@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Methods · Malee's CI</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 </head>
@@ -57,7 +59,7 @@
 
       <article class="card">
         <h3>TikTok</h3>
-        <p class="prose" data-en="On hold, with room for a follower figure only. A puzzle captcha blocks the video grid. No follower count and no videos were written into a file." data-th="พักไว้ เหลือที่สำหรับตัวเลขผู้ติดตามเท่านั้น แคปต์ชาปริศนากั้นตารางวิดีโอ ไม่มีจำนวนผู้ติดตามและไม่มีวิดีโอถูกบันทึกลงไฟล์"></p>
+        <p class="prose" data-en="Covered. The public playlist is read with yt-dlp and no login. The video grid in a normal browser still shows a puzzle, so that path is not used. Follower totals still come from the official embed. A previous-window count that the feed could not finish is marked partial, as a lower bound, and is not shown as zero." data-th="เก็บแล้ว อ่านรายการสาธารณะด้วย yt-dlp โดยไม่ล็อกอิน ตารางวิดีโอในเบราว์เซอร์ปกติยังเจอปริศนา จึงไม่ใช้ทางนั้น ยอดผู้ติดตามยังมาจากหน้าฝังทางการ ยอดช่วงก่อนหน้าที่ฟีดเก็บไม่จบจะขึ้นว่าบางส่วน เป็นขอบล่าง และไม่ถูกแสดงเป็นศูนย์"></p>
         <p><a href="https://www.tiktok.com/@malee_onlinestore">Malee</a> · <a href="https://www.tiktok.com/@tipco.online">Tipco</a> · <a href="https://www.tiktok.com/@iloveunif">Unif</a> · <a href="https://www.tiktok.com/@if_thailand_official">IF</a> · <a href="https://www.tiktok.com/@cocomaxofficial">Cocomax</a></p>
       </article>
 
@@ -77,8 +79,8 @@
         <p class="prose" data-en="Active. Thai news in the window was kept when the publisher date could be checked. Some Malee links are still the search redirect, not the publisher page." data-th="เปิดใช้แล้ว ข่าวไทยในช่วงนี้ถูกเก็บเมื่อตรวจวันที่ของผู้เผยแพร่ได้ ลิงก์ของมาลีบางรายการยังเป็นลิงก์เปลี่ยนทางจากการค้นหา ไม่ใช่หน้าสำนักข่าว"></p>
       </article>
       <article class="card">
-        <h3 data-en="Instagram and TikTok" data-th="อินสตาแกรมและติ๊กต็อก"></h3>
-        <p class="prose" data-en="Followers only, on hold. An access test on the collection date read profile follower totals, and Instagram post totals, from the public profile or the official embed. The post feed was not collected. Where the page text and the page data disagree, both figures are on the dashboard. TikTok has no official video total, so its post total says no data." data-th="เฉพาะผู้ติดตาม และพักไว้ การทดสอบการเข้าถึงในวันเก็บข้อมูลอ่านยอดผู้ติดตามบนโปรไฟล์ และยอดโพสต์ของอินสตาแกรม จากหน้าสาธารณะหรือหน้าฝังทางการ ไม่ได้เก็บฟีดโพสต์ ถ้าข้อความบนหน้ากับข้อมูลในหน้าไม่ตรงกัน แดชบอร์ดแสดงทั้งสองตัว ติ๊กต็อกไม่มียอดวิดีโอทางการ จึงขึ้นว่าไม่มีข้อมูลสำหรับจำนวนโพสต์"></p>
+        <h3 data-en="Instagram" data-th="อินสตาแกรม"></h3>
+        <p class="prose" data-en="Followers only, on hold. An access test on the collection date read profile follower totals and Instagram post totals from the public profile. The post feed was not collected. Where the page text and the page data disagree, both figures are on the dashboard." data-th="เฉพาะผู้ติดตาม และพักไว้ การทดสอบการเข้าถึงในวันเก็บข้อมูลอ่านยอดผู้ติดตามและยอดโพสต์ของอินสตาแกรมจากหน้าสาธารณะ ไม่ได้เก็บฟีดโพสต์ ถ้าข้อความบนหน้ากับข้อมูลในหน้าไม่ตรงกัน แดชบอร์ดแสดงทั้งสองตัว"></p>
       </article>
       <article class="card">
         <h3 data-en="Parked channels" data-th="ช่องที่ยังไม่เปิด"></h3>
@@ -87,7 +89,7 @@
 
       <article class="card">
         <h3 data-en="Health score" data-th="คะแนนสุขภาพ"></h3>
-        <p class="formula" data-en="Score = 50 + 50 × (sum of weight × sentiment) / (sum of weight × maximum). Positive is +1. Neutral and mixed are 0. Negative is −1. A negative quality complaint is −2 and its maximum is 2, so it counts double. Weight is 1 within 7 days of the collection date, 0.75 within 30 days, 0.4 within a year, and 0.1 if the item is older or has no date. 100 means all positive. 50 means balanced. 0 means all negative. A brand with fewer than 10 labeled items is marked indicative only. There is no earlier period in this file, so the change versus a previous period is no data." data-th="คะแนน = 50 + 50 × (ผลรวมของน้ำหนัก×ความรู้สึก) / (ผลรวมของน้ำหนัก×ค่าสูงสุด) เชิงบวกคือ +1 กลางๆ และปนกันคือ 0 เชิงลบคือ −1 ร้องเรียนคุณภาพที่เป็นเชิงลบคือ −2 และค่าสูงสุดคือ 2 จึงนับสองเท่า น้ำหนักคือ 1 ภายใน 7 วันก่อนวันเก็บ 0.75 ภายใน 30 วัน 0.4 ภายในหนึ่งปี และ 0.1 ถ้าเก่ากว่านั้นหรือไม่มีวันที่ 100 คือบวกทั้งหมด 50 คือสมดุล 0 คือลบทั้งหมด แบรนด์ที่มีรายการติดป้ายไม่ถึง 10 รายการจะขึ้นว่าใช้ดูแนวทางเท่านั้น ไฟล์นี้ไม่มีช่วงก่อนหน้า จึงไม่มีข้อมูลสำหรับเทียบกับช่วงก่อน"></p>
+        <p class="formula" data-en="Score = 50 baseline + ups − downs. Ups and downs are the weighted positive and negative points, scaled so the score stays between 0 and 100. Positive is +1. Neutral and mixed are 0. Negative is −1. A negative quality complaint is −2 and its maximum is 2, so it counts double. Weight is 1 within 7 days of 30 Nov 2026, 0.75 within 30 days, 0.4 within a year, and 0.1 if the item is older or has no date. The change versus the previous 30 days (1–30 Oct 2026) is computed in the browser from labels whose window is previous. A brand with fewer than 10 labeled items in a window is indicative only." data-th="คะแนน = ฐาน 50 + ส่วนที่ดันขึ้น − ส่วนที่ดึงลง ส่วนขึ้นและส่วนลงคือคะแนนถ่วงน้ำหนักของรายการบวกและลบ ปรับสัดส่วนให้อยู่ระหว่าง 0 กับ 100 เชิงบวกคือ +1 กลางๆ และปนกันคือ 0 เชิงลบคือ −1 ร้องเรียนคุณภาพที่เป็นเชิงลบคือ −2 และค่าสูงสุดคือ 2 จึงนับสองเท่า น้ำหนักคือ 1 ภายใน 7 วันก่อน 30 พ.ย. 2026, 0.75 ภายใน 30 วัน, 0.4 ภายในหนึ่งปี และ 0.1 ถ้าเก่ากว่านั้นหรือไม่มีวันที่ ส่วนต่างเทียบ 30 วันก่อน (1–30 ต.ค. 2026) คำนวณในเบราว์เซอร์จากป้ายที่ช่อง window เป็น previous แบรนด์ที่มีรายการติดป้ายไม่ถึง 10 ในช่วงนั้นจะขึ้นว่าใช้ดูแนวทางเท่านั้น"></p>
       </article>
       <article class="card">
         <h3 data-en="How to read a figure" data-th="วิธีอ่านตัวเลข"></h3>

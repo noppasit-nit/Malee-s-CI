@@ -134,11 +134,10 @@
       }
     },
     "tiktok": {
-      "status": "on_hold",
+      "status": "active",
       "label_en": "TikTok",
       "label_th": "ติ๊กต็อก",
-      "hold": "followers_only",
-      "note": "Followers only, on hold. The follower count is from the official embed. The official video total was blocked, so there is no post total.",
+      "note": "Covered. The post list is a yt-dlp flat playlist with no login. The follower count is still the official embed. A quiet account shows its last post date. A partial previous-window count stays a lower bound.",
       "urls": {
         "malee": "https://www.tiktok.com/@malee_onlinestore",
         "tipco": "https://www.tiktok.com/@tipco.online",
