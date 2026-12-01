@@ -297,6 +297,7 @@ button.feedback { margin-top: 6px; }
 .thumb-meta { display: block; padding: 8px 12px 12px; font-size: 13px; color: #5B675F; }
 .trend-card { margin: 0 0 16px; min-width: 0; }
 .trend-card .cv { height: 280px; width: 100%; }
+.trend-card.trend-x .cv { height: 200px; }
 .site-foot { padding: 8px 0 28px; color: #5B675F; font-size: 13px; }
 .site-foot a { color: #0A6B38; }
 #pop { top: auto; }
@@ -305,4 +306,6 @@ button.feedback { margin-top: 6px; }
   .cards, .actions, .feed, .board, .feed-grid, .top-row, .kpis { grid-template-columns: 1fr; }
   .brief { font-size: 20px; }
   .wrap { width: min(1180px, calc(100% - 32px)); }
+  .trend-card .cv { height: 460px; }
+  .trend-card.trend-x .cv { height: 340px; }
 }

@@ -354,26 +354,71 @@ def main() -> None:
                             def monday(iso: str) -> str:
                                 day = date.fromisoformat(iso[:10])
                                 return (day - timedelta(days=day.weekday())).isoformat()
-                            collected = [
-                                item for item in payload["items"]
-                                if item.get("kind") == "post" and item.get("date")
-                                and item.get("channel") in ("facebook", "tiktok", "x")
-                            ]
-                            for brand, series in audit["posts"].items():
-                                mine = [item for item in collected if item.get("brand") == brand]
-                                dates = sorted(item["date"] for item in mine)
-                                min_week = monday(dates[0]) if dates else ""
-                                max_week = monday(dates[-1]) if dates else ""
-                                meta = audit["postMeta"][brand]
-                                for week, value, point in zip(audit["weeks"], series, meta):
-                                    count = sum(1 for item in mine if monday(item["date"]) == week)
-                                    in_range = bool(min_week and max_week and min_week <= week <= max_week)
-                                    if not in_range and value is not None:
-                                        fail(f"post trend drew {value} outside the collected range for {brand} {week}")
-                                    if in_range and value != count:
-                                        fail(f"post trend {brand} {week} plotted {value}, file has {count}")
-                                    if not in_range and point.get("count") not in (None,):
-                                        fail(f"post trend kept a count outside range for {brand} {week}")
+                            def check_posts(audit_now, channels, weeks_key, series_key, meta_key):
+                                rows = [
+                                    item for item in payload["items"]
+                                    if item.get("kind") == "post" and item.get("date")
+                                    and item.get("channel") in channels
+                                ]
+                                frame_end = monday("2027-09-30")
+                                if audit_now[weeks_key][-1] != frame_end:
+                                    fail(f"{series_key} axis should end at the week of 30 Sep 2027, got {audit_now[weeks_key][-1]}")
+                                if rows:
+                                    earliest = min(monday(item["date"]) for item in rows)
+                                    if audit_now["span"] != "recent" and audit_now[weeks_key][0] != earliest:
+                                        fail(f"{series_key} axis starts at {audit_now[weeks_key][0]}, files start {earliest}")
+                                separated = False
+                                for brand, series in audit_now[series_key].items():
+                                    mine = [item for item in rows if item.get("brand") == brand]
+                                    dates = sorted(item["date"] for item in mine)
+                                    min_week = monday(dates[0]) if dates else ""
+                                    max_week = monday(dates[-1]) if dates else ""
+                                    meta = audit_now[meta_key][brand]
+                                    x_rows = [
+                                        item for item in payload["items"]
+                                        if item.get("kind") == "post" and item.get("date")
+                                        and item.get("channel") == "x" and item.get("brand") == brand
+                                    ]
+                                    for week, value, point in zip(audit_now[weeks_key], series, meta):
+                                        count = sum(1 for item in mine if monday(item["date"]) == week)
+                                        x_count = sum(1 for item in x_rows if monday(item["date"]) == week)
+                                        in_range = bool(min_week and max_week and min_week <= week <= max_week)
+                                        if not in_range and value is not None:
+                                            fail(f"{series_key} drew {value} outside the collected range for {brand} {week}")
+                                        if in_range and value != count:
+                                            fail(f"{series_key} {brand} {week} plotted {value}, file has {count}")
+                                        if not in_range and point.get("count") not in (None,):
+                                            fail(f"{series_key} kept a count outside range for {brand} {week}")
+                                        if "x" not in channels and x_count and value is not None and value == count and value != count + x_count:
+                                            separated = True
+                                        if "x" not in channels and x_count and value == count + x_count:
+                                            fail(f"X counts were added into the brand-own chart for {brand} {week}: {value}")
+                                if "x" not in channels and not separated:
+                                    fail("brand-own chart was never checked against a week that also has public X posts")
+                            heading = page.locator("#trends").inner_text()
+                            if "Brand's own posts per week" not in heading or "Public X posts mentioning the brand per week" not in heading:
+                                fail("trend chart titles missing")
+                            if "not the brand posting" not in heading:
+                                fail("X chart note missing")
+                            if audit["ownChannels"] != ["facebook", "tiktok"]:
+                                fail(f"brand-own All included the wrong channels: {audit['ownChannels']}")
+                            check_posts(audit, ("facebook", "tiktok"), "ownWeeks", "ownPosts", "ownMeta")
+                            check_posts(audit, ("x",), "xWeeks", "xPosts", "xMeta")
+                            page.locator('[data-trend-channel="tiktok"]').click()
+                            page.wait_for_timeout(250)
+                            tiktok = page.evaluate("() => window.__trendAudit")
+                            if tiktok["ownChannels"] != ["tiktok"]:
+                                fail(f"TikTok filter did not drop Facebook: {tiktok['ownChannels']}")
+                            check_posts(tiktok, ("tiktok",), "ownWeeks", "ownPosts", "ownMeta")
+                            page.locator('[data-trend-span="recent"]').click()
+                            page.wait_for_timeout(250)
+                            recent = page.evaluate("() => window.__trendAudit")
+                            if recent["ownWeeks"][0] != monday("2026-10-01") or recent["span"] != "recent":
+                                fail(f"Last 12 months did not start at Oct 2026: {recent['ownWeeks'][0]} {recent['span']}")
+                            check_posts(recent, ("tiktok",), "ownWeeks", "ownPosts", "ownMeta")
+                            page.locator('[data-trend-channel="all"]').click()
+                            page.locator('[data-trend-span="all"]').click()
+                            page.wait_for_timeout(200)
                     page.locator('#score-switch [data-score-mode="with"]').click()
                     page.locator('[data-tab="overview"]').click()
                     page.wait_for_timeout(200)
