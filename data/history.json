@@ -1,0 +1,41 @@
+{
+  "rule": "Append one snapshot after each refresh. Never backfill a month that was not collected. A month with no labels is not zero.",
+  "collected_at": "2026-11-30",
+  "evidence_files": ["data/labels.csv"],
+  "frame": {
+    "start": "2026-10",
+    "end": "2027-09"
+  },
+  "snapshots": [
+    {
+      "window": "previous",
+      "month": "2026-10",
+      "start": "2026-10-01",
+      "end": "2026-10-30",
+      "collected_at": "2026-11-30",
+      "evidence_files": ["data/labels.csv"],
+      "brands": {
+        "malee": {"with_presenter": {"score": 67, "n": 87}, "without_presenter": {"score": 67, "n": 65}},
+        "cocomax": {"with_presenter": {"score": 77, "n": 15}, "without_presenter": {"score": 83, "n": 9}},
+        "if": {"with_presenter": {"score": 71, "n": 96}, "without_presenter": {"score": 71, "n": 47}},
+        "unif": {"with_presenter": {"score": 33, "n": 3}, "without_presenter": {"score": 33, "n": 3}},
+        "tipco": {"with_presenter": {"score": 58, "n": 19}, "without_presenter": {"score": 59, "n": 17}}
+      }
+    },
+    {
+      "window": "current",
+      "month": "2026-11",
+      "start": "2026-10-31",
+      "end": "2026-11-30",
+      "collected_at": "2026-11-30",
+      "evidence_files": ["data/labels.csv"],
+      "brands": {
+        "malee": {"with_presenter": {"score": 53, "n": 45}, "without_presenter": {"score": 53, "n": 42}},
+        "cocomax": {"with_presenter": {"score": 86, "n": 189}, "without_presenter": {"score": 67, "n": 44}},
+        "if": {"with_presenter": {"score": 79, "n": 540}, "without_presenter": {"score": 65, "n": 99}},
+        "unif": {"with_presenter": {"score": 74, "n": 178}, "without_presenter": {"score": 50, "n": 7}},
+        "tipco": {"with_presenter": {"score": 50, "n": 23}, "without_presenter": {"score": 53, "n": 19}}
+      }
+    }
+  ]
+}
