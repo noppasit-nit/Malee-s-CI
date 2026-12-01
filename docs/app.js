@@ -625,7 +625,7 @@
     sentFocus: "",
     openCaps: {},
     trendChannel: "all",
-    trendSpan: "all",
+    trendSpan: "recent",
     trendCharts: []
   };
 
@@ -2197,7 +2197,7 @@ root.innerHTML = html;
       '<div class="cv"><canvas id="trend-x"></canvas></div>' +
       '<div id="trend-x-range"></div></article>';
   }
-  function shadeEmptyPlugin() {
+  function shadeEmptyPlugin(drawMarker) {
     return {
       id: "shadeEmpty",
       beforeDatasetsDraw: function (chart) {
@@ -2208,8 +2208,9 @@ root.innerHTML = html;
         const ctx = chart.ctx;
         labels.forEach(function (_label, index) {
           const empty = chart.data.datasets.every(function (dataset) {
-            const value = dataset.data[index];
-            return value == null;
+            const point = dataset.meta && dataset.meta[index];
+            if (point && point.count != null) return false;
+            return dataset.data[index] == null;
           });
           if (!empty) return;
           const x = scale.getPixelForTick(index);
@@ -2221,7 +2222,7 @@ root.innerHTML = html;
           ctx.save();
           ctx.fillStyle = "rgba(27, 36, 30, 0.045)";
           ctx.fillRect(left, area.top, width, area.bottom - area.top);
-          if (width >= 10) {
+          if (drawMarker && width >= 10) {
             ctx.beginPath();
             ctx.setLineDash([2, 3]);
             ctx.strokeStyle = "rgba(91, 103, 95, 0.7)";
@@ -2271,7 +2272,7 @@ root.innerHTML = html;
     });
     const sentimentChart = new Chart(sentimentCanvas, {
       type: "line",
-      plugins: [shadeEmptyPlugin()],
+      plugins: [shadeEmptyPlugin(true)],
       data: {
         labels: months.map(monthLabel),
         datasets: brands.map(function (brand) {
@@ -2375,7 +2376,7 @@ root.innerHTML = html;
   function mountBars(canvas, weeks, brands, series, meta) {
     return new Chart(canvas, {
       type: "bar",
-      plugins: [shadeEmptyPlugin()],
+      plugins: [shadeEmptyPlugin(false)],
       data: {
         labels: weeks,
         datasets: brands.map(function (brand) {
@@ -2386,21 +2387,22 @@ root.innerHTML = html;
             meta: meta[brand.id],
             backgroundColor: color,
             borderWidth: 0,
-            maxBarThickness: 10
+            maxBarThickness: 28,
+            barPercentage: 1,
+            categoryPercentage: 0.98
           };
         }).concat(brands.map(function (brand) {
-          const color = brand.color || "#0c7a43";
           return {
             type: "line",
             label: brand.name,
             data: series[brand.id].map(function (value) { return value === 0 ? 0 : null; }),
             meta: meta[brand.id],
             showLine: false,
-            pointRadius: 4,
-            pointHoverRadius: 6,
-            borderColor: color,
-            backgroundColor: "#fff",
-            pointBorderWidth: 2
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            pointHitRadius: 6,
+            borderWidth: 0,
+            pointBorderWidth: 0
           };
         }))
       },

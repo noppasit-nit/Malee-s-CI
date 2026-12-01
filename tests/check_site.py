@@ -402,6 +402,14 @@ def main() -> None:
                                 fail("X chart note missing")
                             if audit["ownChannels"] != ["facebook", "tiktok"]:
                                 fail(f"brand-own All included the wrong channels: {audit['ownChannels']}")
+                            if audit["span"] != "recent" or audit["ownWeeks"][0] != monday("2026-10-01"):
+                                fail(f"brand chart should open on Last 12 months, got {audit['span']} {audit['ownWeeks'][0]}")
+                            x_dates = [
+                                item["date"] for item in payload["items"]
+                                if item.get("kind") == "post" and item.get("date") and item.get("channel") == "x"
+                            ]
+                            if audit["xWeeks"][0] != monday(min(x_dates)):
+                                fail(f"X chart must start at the first mention, got {audit['xWeeks'][0]}")
                             check_posts(audit, ("facebook", "tiktok"), "ownWeeks", "ownPosts", "ownMeta")
                             check_posts(audit, ("x",), "xWeeks", "xPosts", "xMeta")
                             page.locator('[data-trend-channel="tiktok"]').click()
@@ -410,6 +418,12 @@ def main() -> None:
                             if tiktok["ownChannels"] != ["tiktok"]:
                                 fail(f"TikTok filter did not drop Facebook: {tiktok['ownChannels']}")
                             check_posts(tiktok, ("tiktok",), "ownWeeks", "ownPosts", "ownMeta")
+                            page.locator('[data-trend-span="all"]').click()
+                            page.wait_for_timeout(250)
+                            collected = page.evaluate("() => window.__trendAudit")
+                            if collected["span"] != "all":
+                                fail("All collected toggle did not stick")
+                            check_posts(collected, ("tiktok",), "ownWeeks", "ownPosts", "ownMeta")
                             page.locator('[data-trend-span="recent"]').click()
                             page.wait_for_timeout(250)
                             recent = page.evaluate("() => window.__trendAudit")
@@ -417,7 +431,6 @@ def main() -> None:
                                 fail(f"Last 12 months did not start at Oct 2026: {recent['ownWeeks'][0]} {recent['span']}")
                             check_posts(recent, ("tiktok",), "ownWeeks", "ownPosts", "ownMeta")
                             page.locator('[data-trend-channel="all"]').click()
-                            page.locator('[data-trend-span="all"]').click()
                             page.wait_for_timeout(200)
                     page.locator('#score-switch [data-score-mode="with"]').click()
                     page.locator('[data-tab="overview"]').click()
