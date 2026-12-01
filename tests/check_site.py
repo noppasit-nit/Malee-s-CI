@@ -448,6 +448,69 @@ def vs_band(cells: dict, table: str, brand: str, channel: str, ym: str) -> dict:
     return {"band": "level", "shade": "", "ratio": "", "malee": str(us)}
 
 
+def rgb_of(value: str):
+    nums = re.findall(r"[\d.]+", value or "")
+    if not nums:
+        return None
+    if str(value).strip().startswith("rgba") and len(nums) >= 4 and float(nums[3]) == 0:
+        return None
+    return tuple(int(float(part)) for part in nums[:3])
+
+
+COLOUR_JS = r"""
+() => [...document.querySelectorAll('#month-board [data-month-cell]')].map((el) => {
+  const probe = el.querySelector('.month-n, .month-vs, .month-delta');
+  return {
+    table: el.dataset.table, brand: el.dataset.brand, channel: el.dataset.channel,
+    month: el.dataset.month, band: el.dataset.band, shade: el.dataset.shade || '',
+    status: el.dataset.status, bg: getComputedStyle(el).backgroundColor,
+    text: getComputedStyle(probe || el).color, cls: el.className
+  };
+})
+"""
+
+MUST_COLOUR = (
+    ("own", "tipco", "facebook", "2026-11", "them"),
+    ("own", "if", "facebook", "2026-11", "them"),
+    ("own", "cocomax", "facebook", "2026-11", "them"),
+    ("public", "if", "x", "2026-11", "them"),
+    ("public", "unif", "x", "2026-11", "them"),
+    ("public", "cocomax", "x", "2026-11", "them"),
+    ("own", "tipco", "tiktok", "2026-11", "them"),
+    ("own", "unif", "facebook", "2026-11", "us"),
+)
+
+
+def assert_rendered_colours(page, where: str) -> None:
+    rows = page.evaluate(COLOUR_JS)
+    found = {(row["table"], row["brand"], row["channel"], row["month"]): row for row in rows}
+    for row in rows:
+        rgb = rgb_of(row["bg"])
+        band = row["band"]
+        if band in ("them", "us", "level"):
+            if rgb is None:
+                fail(f"compared cell is transparent on {where}: {row['brand']} {row['channel']} {row['month']}")
+            red, green, blue = rgb
+            if band == "them" and not (red > green and red > blue):
+                fail(f"them cell is not red on {where}: {row}")
+            if band == "us" and not (green > red):
+                fail(f"us cell is not green on {where}: {row}")
+            if band == "level" and max(red, green, blue) - min(red, green, blue) > 30:
+                fail(f"level cell is not grey on {where}: {row}")
+            if band in ("them", "us") and f"vs-{band}-{row['shade']}" not in row["cls"]:
+                fail(f"colour class missing on {where}: {row['cls']}")
+            if row["shade"] == "3":
+                text = rgb_of(row["text"])
+                if not text or sum(text) / 3 < 200:
+                    fail(f"dark shade text is not light on {where}: {row}")
+        elif rgb and ((rgb[0] > rgb[1] + 25 and rgb[0] > rgb[2] + 25) or (rgb[1] > rgb[0] + 25)):
+            fail(f"partial or empty cell is coloured on {where}: {row}")
+    for table, brand, channel, month, band in MUST_COLOUR:
+        row = found[(table, brand, channel, month)]
+        if row["band"] != band or rgb_of(row["bg"]) is None:
+            fail(f"required coloured cell is blank on {where}: {row}")
+
+
 def assert_month_alignment(page, payload: dict, where: str) -> None:
     cells, _alerts = month_model(payload)
     report = page.evaluate(MONTH_ALIGN)
@@ -767,6 +830,7 @@ def main() -> None:
                             cocomax_tt = by_key[("own", "cocomax", "tiktok", "2026-11")]
                             if "Malee 0" not in cocomax_tt["text"] and "มาลี 0" not in cocomax_tt["text"]:
                                 fail(f"Cocomax TikTok did not say Malee 0: {cocomax_tt['text']}")
+                            assert_rendered_colours(page, "1280")
                             got_alerts = page.evaluate(
                                 """() => [...document.querySelectorAll('[data-alert]')].map((el) => ({
                                   kind: el.dataset.kind, table: el.dataset.table, brand: el.dataset.brand,
@@ -898,6 +962,7 @@ def main() -> None:
                     page.locator('[data-tab="scores"]').click()
                     page.wait_for_timeout(300)
                     assert_month_alignment(page, payload, "390")
+                    assert_rendered_colours(page, "390")
                     page.locator('[data-tab="overview"]').click()
                     page.wait_for_timeout(200)
                 for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):

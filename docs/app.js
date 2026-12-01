@@ -2620,7 +2620,7 @@ root.innerHTML = html;
         cells.forEach(function (cell, index) {
           const ym = group.months[index];
           const cmp = compareToUs(table, group.id, brand.id, ym, cell);
-          const bandClass = cmp.band === "them" || cmp.band === "us" ? "vs-" + cmp.band + " vs-" + cmp.shade : (cmp.band === "level" ? "vs-level" : "");
+          const bandClass = cmp.band === "them" || cmp.band === "us" ? "vs-" + cmp.band + "-" + cmp.shade : (cmp.band === "level" ? "vs-level" : "");
           const attrs = ' data-month-cell data-table="' + table + '" data-brand="' + esc(brand.id) + '" data-channel="' + esc(group.id) + '" data-month="' + ym + '" data-status="' + cell.status + '" data-count="' + (cell.count == null ? "" : cell.count) + '" data-delta="' + (cell.delta == null ? "" : cell.delta) + '" data-band="' + cmp.band + '" data-shade="' + (cmp.shade || "") + '" data-ratio="' + esc(cmp.ratio || "") + '" data-malee="' + (cmp.maleeCount == null ? "" : cmp.maleeCount) + '"';
           if (cell.status === "nodata") {
             html += '<td class="' + bandClass + '"' + attrs + '><span class="month-empty">' + esc(t("no_data")) + "</span></td>";
