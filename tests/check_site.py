@@ -481,7 +481,7 @@ MUST_COLOUR = (
 )
 
 
-def assert_rendered_colours(page, where: str) -> None:
+def assert_rendered_colours(page, where: str, require_all: bool = True) -> None:
     rows = page.evaluate(COLOUR_JS)
     found = {(row["table"], row["brand"], row["channel"], row["month"]): row for row in rows}
     for row in rows:
@@ -506,9 +506,75 @@ def assert_rendered_colours(page, where: str) -> None:
         elif rgb and ((rgb[0] > rgb[1] + 25 and rgb[0] > rgb[2] + 25) or (rgb[1] > rgb[0] + 25)):
             fail(f"partial or empty cell is coloured on {where}: {row}")
     for table, brand, channel, month, band in MUST_COLOUR:
-        row = found[(table, brand, channel, month)]
+        row = found.get((table, brand, channel, month))
+        if row is None:
+            if require_all:
+                fail(f"required coloured cell is missing on {where}: {table} {brand} {channel} {month}")
+            continue
         if row["band"] != band or rgb_of(row["bg"]) is None:
             fail(f"required coloured cell is blank on {where}: {row}")
+
+
+def month_tables(page):
+    return page.evaluate(
+        """() => [...document.querySelectorAll('#month-board table.month-table')].map((table) => {
+          const row1 = [...table.tHead.rows[0].cells];
+          const total = row1.reduce((sum, cell) => sum + cell.colSpan, 0);
+          return {
+            table: table.dataset.monthTable,
+            groups: row1.filter((cell) => cell.dataset.group).map((cell) => cell.dataset.group),
+            total,
+            row2: table.tHead.rows[1].cells.length,
+            body: [...table.tBodies[0].rows].map((row) => row.cells.length)
+          };
+        })"""
+    )
+
+
+def assert_month_filter(page, where: str) -> None:
+    def expect(channel, own, public):
+        page.locator(f'[data-month-channel="{channel}"]').click()
+        page.wait_for_timeout(200)
+        if page.locator(f'[data-month-channel="{channel}"]').get_attribute("aria-pressed") != "true":
+            fail(f"{channel} chip is not pressed on {where}")
+        tables = {row["table"]: row for row in month_tables(page)}
+        if tables.get("own", {}).get("groups", []) != own or tables.get("public", {}).get("groups", []) != public:
+            fail(f"filter {channel} groups on {where}: {tables}")
+        for row in tables.values():
+            if row["row2"] != row["total"] or any(count != row["total"] for count in row["body"]):
+                fail(f"filtered header slipped on {where} {channel}: {row}")
+        alerts = page.evaluate(
+            """() => [...document.querySelectorAll('#month-board [data-alert]')].map((el) => el.dataset.table + ':' + el.dataset.channel)"""
+        )
+        allowed = {("own", name) for name in own} | {("public", name) for name in public}
+        for item in alerts:
+            table, name = item.split(":", 1)
+            if channel != "all" and (table, name) not in allowed:
+                fail(f"alert {item} leaked through filter {channel} on {where}")
+        if page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1"):
+            fail(f"channel filter caused horizontal page scroll on {where}")
+
+    initial = {row["table"]: row["groups"] for row in month_tables(page)}
+    if initial.get("own") != ["facebook", "tiktok", "x", "instagram"] or initial.get("public") != ["x", "pantip", "news"]:
+        fail(f"default channel filter is not All on {where}: {initial}")
+    if page.locator('[data-month-channel="all"]').get_attribute("aria-pressed") != "true":
+        fail(f"All chip is not the default on {where}")
+    expect("facebook", ["facebook"], [])
+    assert_rendered_colours(page, where + " facebook", require_all=False)
+    expect("tiktok", ["tiktok"], [])
+    expect("x-own", ["x"], [])
+    expect("instagram", ["instagram"], [])
+    if page.locator("#channel-nodata").count() != 1:
+        fail(f"Instagram filter did not explain the empty channel on {where}")
+    nodata = page.evaluate(
+        """() => [...document.querySelectorAll('[data-month-cell]')].every((el) => el.dataset.status === 'nodata')"""
+    )
+    if not nodata:
+        fail(f"Instagram filter showed a collected cell on {where}")
+    expect("x-public", [], ["x"])
+    expect("pantip", [], ["pantip"])
+    expect("news", [], ["news"])
+    expect("all", ["facebook", "tiktok", "x", "instagram"], ["x", "pantip", "news"])
 
 
 def assert_month_alignment(page, payload: dict, where: str) -> None:
@@ -861,6 +927,7 @@ def main() -> None:
                             if own_if["count"] not in (None, 0) or not public_if["count"] or own_if["count"] == public_if["count"]:
                                 fail(f"public X leaked into own posts: own {own_if} public {public_if}")
                             assert_month_alignment(page, payload, "1280")
+                            assert_month_filter(page, "1280")
                             page.locator('[data-trend-channel="tiktok"]').click()
                             page.wait_for_timeout(250)
                             tiktok = page.evaluate("() => window.__trendAudit")
@@ -958,11 +1025,29 @@ def main() -> None:
                     page.locator('#score-switch [data-score-mode="with"]').click()
                     page.locator("#praise").check()
                     page.wait_for_timeout(200)
+                if lang == "th" and width == 1280:
+                    page.locator('[data-tab="scores"]').click()
+                    page.wait_for_timeout(250)
+                    if "เฟซบุ๊ก" not in page.locator('[data-month-channel="facebook"]').inner_text():
+                        fail("Thai channel chip did not use the Thai platform name")
+                    if page.locator('[data-month-channel="all"]').get_attribute("aria-pressed") != "true":
+                        fail("Thai page did not default the channel filter to All")
+                    page.locator('[data-tab="overview"]').click()
+                    page.wait_for_timeout(150)
                 if lang == "en" and width == 390:
                     page.locator('[data-tab="scores"]').click()
                     page.wait_for_timeout(300)
                     assert_month_alignment(page, payload, "390")
                     assert_rendered_colours(page, "390")
+                    page.locator('[data-month-channel="facebook"]').click()
+                    page.wait_for_timeout(200)
+                    phone_groups = month_tables(page)
+                    if [row["groups"] for row in phone_groups] != [["facebook"]]:
+                        fail(f"phone filter did not keep only Facebook: {phone_groups}")
+                    if page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1"):
+                        fail("phone channel chips caused horizontal page scroll")
+                    page.locator('[data-month-channel="all"]').click()
+                    page.wait_for_timeout(150)
                     page.locator('[data-tab="overview"]').click()
                     page.wait_for_timeout(200)
                 for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):
