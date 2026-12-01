@@ -285,8 +285,28 @@
       trend_own_note: "Posts the brand published.",
       trend_own_fb: "Facebook posts the brand published.",
       trend_own_tt: "TikTok posts the brand published.",
-      trend_x: "Public X posts mentioning the brand per week",
       trend_x_note: "People talking about the brand, not the brand posting.",
+      show_numbers: "Show numbers",
+      hide_numbers: "Hide numbers",
+      month_title: "Marketing and talk by month",
+      month_own: "What each brand posts",
+      month_public: "What the public says",
+      month_partial: "partial",
+      month_none: "No big moves this month by the rule.",
+      month_rule: "Provisional rule: a boost is a complete month that rose by at least 50% and by at least 3 posts, or 10 for public mentions, versus the previous month. Quiet means Malee's own posts fell by at least 50% and by at least 3. A partial month is left out.",
+      month_all: "Show all months",
+      month_six_pre: "Last",
+      month_six_rest: "months",
+      month_show_all: "Show all",
+      month_show_less: "Show the top",
+      x_official: "X official",
+      x_public: "Public X",
+      legend_less: "fewer",
+      legend_more: "more",
+      alert_boost_own: "a competitor is posting more here, so check our plan for the next month.",
+      alert_boost_us: "our own posts rose, so review what ran before planning the next month.",
+      alert_quiet: "our own posts dropped, so check the plan for the next month.",
+      alert_public: "customers talk about it more, so check whether it is a campaign or a complaint (open the posts).",
       trend_note: "Only 2 months of labelled data so far; each refresh adds a point.",
       trend_layout: "Layout preview: the frame is ready, each refresh fills in real months.",
       no_data_yet: "no data yet",
@@ -579,8 +599,28 @@
       trend_own_note: "โพสต์ที่แบรนด์เผยแพร่",
       trend_own_fb: "โพสต์เฟซบุ๊กที่แบรนด์เผยแพร่",
       trend_own_tt: "โพสต์ติ๊กต็อกที่แบรนด์เผยแพร่",
-      trend_x: "โพสต์สาธารณะบน X ที่พูดถึงแบรนด์ต่อสัปดาห์",
       trend_x_note: "คนพูดถึงแบรนด์ ไม่ใช่แบรนด์เป็นคนโพสต์",
+      show_numbers: "แสดงตัวเลข",
+      hide_numbers: "ซ่อนตัวเลข",
+      month_title: "การตลาดและการพูดถึงรายเดือน",
+      month_own: "สิ่งที่แต่ละแบรนด์โพสต์",
+      month_public: "สิ่งที่คนพูดถึง",
+      month_partial: "บางส่วน",
+      month_none: "เดือนนี้ไม่มีขยับใหญ่ตามเกณฑ์",
+      month_rule: "เกณฑ์ชั่วคราว: การเร่งคือเดือนที่เก็บครบและเพิ่มขึ้นอย่างน้อย 50% และอย่างน้อย 3 โพสต์ หรือ 10 สำหรับการพูดถึงสาธารณะ เมื่อเทียบกับเดือนก่อน เงียบคือโพสต์ของมาลีเองที่ลดอย่างน้อย 50% และอย่างน้อย 3 เดือนที่เก็บมาไม่ครบไม่ถูกนำมาคิด",
+      month_all: "แสดงทุกเดือน",
+      month_six_pre: "ล่าสุด",
+      month_six_rest: "เดือน",
+      month_show_all: "แสดงทั้งหมด",
+      month_show_less: "แสดงอันดับแรก",
+      x_official: "X บัญชีทางการ",
+      x_public: "X สาธารณะ",
+      legend_less: "น้อย",
+      legend_more: "มาก",
+      alert_boost_own: "คู่แข่งโพสต์มากขึ้นที่นี่ ดังนั้นตรวจแผนของเราสำหรับเดือนถัดไป",
+      alert_boost_us: "โพสต์ของเราเพิ่มขึ้น ดังนั้นดูก่อนว่าเดือนนี้ทำอะไร แล้วค่อยวางแผนเดือนถัดไป",
+      alert_quiet: "โพสต์ของเราลดลง ดังนั้นตรวจแผนสำหรับเดือนถัดไป",
+      alert_public: "คนพูดถึงมากขึ้น ดังนั้นเปิดโพสต์ดูว่าเป็นแคมเปญหรือเรื่องร้องเรียน",
       trend_note: "ตอนนี้มีป้ายกำกับเพียง 2 เดือน แต่ละครั้งที่รีเฟรชจะเพิ่มหนึ่งจุด",
       trend_layout: "โครงร่างพร้อมแล้ว แต่ละครั้งที่รีเฟรชจะเติมเดือนที่เป็นข้อมูลจริง",
       no_data_yet: "ยังไม่มีข้อมูล",
@@ -626,6 +666,9 @@
     openCaps: {},
     trendChannel: "all",
     trendSpan: "recent",
+    trendNumbers: false,
+    monthSpan: "six",
+    alertAll: false,
     trendCharts: []
   };
 
@@ -2155,6 +2198,342 @@ root.innerHTML = html;
     probe.style.top = Math.max(8, y) + "px";
     showPop(probe, true);
   }
+  function brandLogo(brand) {
+    const letter = esc(String(brand.name || "?").slice(0, 1));
+    return '<img class="brand-logo" src="media/logos/' + esc(brand.id) + '.webp" alt="' + esc(brand.name) + '" width="28" height="28" data-fallback="' + letter + '" data-color="' + esc(brand.color || "#0A6B38") + '">';
+  }
+  function focusMonth() {
+    const end = (((state.data.meta.windows || {}).current || {}).end) || "2026-11-30";
+    return String(end).slice(0, 7);
+  }
+  function shiftMonth(ym, delta) {
+    const parts = String(ym).split("-");
+    const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1 + delta, 1));
+    return date.toISOString().slice(0, 7);
+  }
+  function monthEnd(ym) {
+    const parts = String(ym).split("-");
+    const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]), 0));
+    return date.toISOString().slice(0, 10);
+  }
+  function monthSequence(start, end) {
+    const months = [];
+    let cursor = start;
+    while (cursor && cursor <= end) {
+      months.push(cursor);
+      cursor = shiftMonth(cursor, 1);
+    }
+    return months;
+  }
+  function filePosts(channel) {
+    return state.data.items.filter(function (item) {
+      return item.kind === "post" && item.date && item.channel === channel && String(item.id || "").indexOf("label:") !== 0;
+    });
+  }
+  function accountsFor(brand, channel) {
+    return (state.data.social_accounts || []).filter(function (row) {
+      return row.brand === brand && row.channel === channel;
+    });
+  }
+  function coverageRow(brand, channel) {
+    return (state.data.coverage || []).find(function (row) {
+      return row.brand === brand && row.channel === channel;
+    }) || null;
+  }
+  function firstUrl(value) {
+    const match = String(value || "").match(/https?:\/\/[^\s+]+/);
+    return match ? match[0] : "";
+  }
+  function parseReach(text) {
+    const source = String(text || "");
+    const feedBack = source.match(/feed back to (\d{4}-\d{2}-\d{2})/);
+    const onlyTo = source.match(/reaches back only to (\d{4}-\d{2}-\d{2})/);
+    const reels = source.match(/reels(?: tab)? back to (\d{4}-\d{2}-\d{2})/);
+    return { feed: (onlyTo && onlyTo[1]) || (feedBack && feedBack[1]) || "", reels: (reels && reels[1]) || "" };
+  }
+  function pageMonthStatus(account, ym) {
+    const reach = parseReach(account.previous_coverage);
+    const start = ym + "-01";
+    const end = monthEnd(ym);
+    if (reach.feed && reach.feed <= start) return "complete";
+    if (reach.feed && reach.feed <= end) return "partial";
+    if (reach.reels && reach.reels <= end) return "partial";
+    return "nodata";
+  }
+  function combineStatus(list) {
+    if (!list.length) return "nodata";
+    if (list.indexOf("partial") !== -1) return "partial";
+    if (list.every(function (status) { return status === "complete"; })) return "complete";
+    if (list.indexOf("complete") !== -1) return "partial";
+    return "nodata";
+  }
+  function facebookStatus(brand, ym) {
+    return combineStatus(accountsFor(brand, "facebook").map(function (account) { return pageMonthStatus(account, ym); }));
+  }
+  function tiktokStatus(brand, ym) {
+    const posts = filePosts("tiktok").filter(function (item) { return item.brand === brand; });
+    const account = accountsFor(brand, "tiktok")[0];
+    const dates = posts.map(function (item) { return item.date; }).sort();
+    const oldest = dates.length ? dates[0].slice(0, 7) : "";
+    const note = ((account && account.previous_coverage) || "") + " " + ((account && account.note) || "");
+    if (ym > focusMonth()) return "nodata";
+    if (!oldest) {
+      if ((ym === "2026-10" || ym === focusMonth()) && String((account && account.previous_coverage) || "").toLowerCase().indexOf("complete") === 0) return "complete";
+      return "nodata";
+    }
+    if (ym < oldest) {
+      if (ym === "2026-10" && /no posts exist in oct/i.test(note)) return "complete";
+      return "nodata";
+    }
+    if (ym === oldest && posts.length >= 40) return "partial";
+    return "complete";
+  }
+  function xOfficialStatus(brand, ym) {
+    const account = accountsFor(brand, "x")[0];
+    if (!account || !firstUrl(account.counts_url || account.account_url) || /no official/i.test(account.note || "")) return "nodata";
+    if (ym === "2026-10" || ym === focusMonth()) return "complete";
+    return "nodata";
+  }
+  function publicStatus(channel, brand, ym) {
+    if (channel === "x") {
+      const row = coverageRow(brand, "x");
+      if (!row || row.status !== "complete") return "nodata";
+      if (ym === "2026-10" || ym === focusMonth()) return "complete";
+      return "nodata";
+    }
+    const any = filePosts(channel).some(function (item) { return String(item.date).slice(0, 7) === ym; });
+    if (!any) return "nodata";
+    const row = coverageRow(brand, channel);
+    if (row && row.status === "partial") return "partial";
+    if (row && row.status === "complete") return "complete";
+    return "nodata";
+  }
+  function ownStatus(channel, brand, ym) {
+    if (channel === "facebook") return facebookStatus(brand, ym);
+    if (channel === "tiktok") return tiktokStatus(brand, ym);
+    if (channel === "x") return xOfficialStatus(brand, ym);
+    return "nodata";
+  }
+  function monthPosts(channel, brand, ym, official) {
+    return filePosts(channel).filter(function (item) {
+      if (item.brand !== brand || String(item.date).slice(0, 7) !== ym) return false;
+      if (channel !== "x") return true;
+      const isOfficial = item.official === true;
+      return official ? isOfficial : !isOfficial;
+    });
+  }
+  function postSource(item) {
+    const words = String(item.title || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    return {
+      url: item.url,
+      collected_at: item.collected_at,
+      method: item.method,
+      label: (item.date || "") + (words ? " · " + words : "")
+    };
+  }
+  function accountSource(brand, channel, label) {
+    const account = accountsFor(brand, channel)[0];
+    const row = coverageRow(brand, channel);
+    const accountUrl = account ? firstUrl(account.counts_url || account.account_url) : "";
+    const accountDate = account ? (account.counts_collected || account.collected_at || "") : "";
+    const accountMethod = account ? (account.counts_method || account.method || account.previous_coverage || "") : "";
+    if (accountUrl && accountDate && accountMethod) {
+      return { url: accountUrl, collected_at: accountDate, method: accountMethod, label: label };
+    }
+    if (row && String(row.evidence_url || "").indexOf("http") === 0 && row.collected_at && row.method) {
+      return { url: row.evidence_url, collected_at: row.collected_at, method: row.method, label: label };
+    }
+    return null;
+  }
+  function sourcedPosts(posts, fallback) {
+    const sources = posts.map(postSource).filter(goodSource);
+    if (sources.length === posts.length && sources.length) return sources;
+    if (!posts.length && fallback && goodSource(fallback)) return [fallback];
+    return sources.length === posts.length ? sources : [];
+  }
+  function heatColor(count, max) {
+    if (!max) return "#fff";
+    const t = Math.max(0, Math.min(1, count / max));
+    return "rgb(" + Math.round(255 - 70 * t) + "," + Math.round(255 - 16 * t) + "," + Math.round(255 - 55 * t) + ")";
+  }
+  function buildCell(table, channel, brand, ym) {
+    const status = table === "own" ? ownStatus(channel, brand, ym) : publicStatus(channel, brand, ym);
+    const official = table === "own";
+    if (status === "nodata") {
+      return { status: "nodata", count: null, delta: null, sources: [], deltaSources: [] };
+    }
+    const posts = monthPosts(channel, brand, ym, official);
+    const fallback = accountSource(brand, channel, "0 in " + ym + "; the saved collection for this month is " + status);
+    const sources = sourcedPosts(posts, fallback);
+    if (posts.length && sources.length !== posts.length) {
+      return { status: "nodata", count: null, delta: null, sources: [], deltaSources: [] };
+    }
+    if (!posts.length && !sources.length) {
+      return { status: "nodata", count: null, delta: null, sources: [], deltaSources: [] };
+    }
+    const prevYm = shiftMonth(ym, -1);
+    const prevStatus = table === "own" ? ownStatus(channel, brand, prevYm) : publicStatus(channel, brand, prevYm);
+    let delta = null;
+    let deltaSources = [];
+    if (status === "complete" && prevStatus === "complete") {
+      const prevPosts = monthPosts(channel, brand, prevYm, official);
+      const prevFallback = accountSource(brand, channel, "0 in " + prevYm + "; the saved collection for this month is complete");
+      const prevSources = sourcedPosts(prevPosts, prevFallback);
+      if (prevPosts.length === prevSources.length || (!prevPosts.length && prevSources.length)) {
+        delta = posts.length - prevPosts.length;
+        deltaSources = prevSources;
+      }
+    }
+    return { status: status, count: posts.length, delta: delta, sources: sources, deltaSources: deltaSources };
+  }
+  function channelMonths(table, channel) {
+    const end = focusMonth();
+    if (state.monthSpan !== "all") return monthSequence(shiftMonth(end, -5), end);
+    let first = "";
+    let cursor = "2024-01";
+    while (cursor <= end) {
+      const found = state.data.brands.some(function (brand) {
+        const status = table === "own" ? ownStatus(channel, brand.id, cursor) : publicStatus(channel, brand.id, cursor);
+        return status !== "nodata";
+      });
+      if (found && !first) first = cursor;
+      cursor = shiftMonth(cursor, 1);
+    }
+    if (!first) return monthSequence(shiftMonth(end, -5), end);
+    return monthSequence(first, end);
+  }
+  function monthMoves() {
+    const current = focusMonth();
+    const previous = shiftMonth(current, -1);
+    const moves = [];
+    state.data.brands.forEach(function (brand) {
+      [["own", "facebook"], ["own", "tiktok"], ["own", "x"], ["public", "x"], ["public", "pantip"], ["public", "news"]].forEach(function (pair) {
+        const cell = buildCell(pair[0], pair[1], brand.id, current);
+        const prev = buildCell(pair[0], pair[1], brand.id, previous);
+        if (cell.status !== "complete" || prev.status !== "complete" || !(prev.count > 0)) return;
+        const diff = cell.count - prev.count;
+        const big = diff * 2 >= prev.count;
+        const drop = (-diff) * 2 >= prev.count;
+        const floor = pair[0] === "public" ? 10 : 3;
+        if (diff >= floor && big) {
+          moves.push({ kind: "boost", table: pair[0], channel: pair[1], brand: brand.id, current: cell.count, previous: prev.count, diff: diff, sources: cell.sources.concat(prev.sources).filter(goodSource) });
+        }
+        if (pair[0] === "own" && brand.id === "malee" && -diff >= 3 && drop) {
+          moves.push({ kind: "quiet", table: "own", channel: pair[1], brand: brand.id, current: cell.count, previous: prev.count, diff: diff, sources: cell.sources.concat(prev.sources).filter(goodSource) });
+        }
+      });
+    });
+    moves.sort(function (a, b) {
+      return Math.abs(b.diff) - Math.abs(a.diff) || a.brand.localeCompare(b.brand) || a.channel.localeCompare(b.channel);
+    });
+    return moves;
+  }
+  function numButton(display, sources, className) {
+    const good = (sources || []).filter(goodSource);
+    if (!good.length) return esc(display);
+    return '<button type="button" class="ev metric ' + className + '" data-evidence="' + enc(good) + '">' + esc(display) + "</button>";
+  }
+  function whenMonth(ym) {
+    return '<time class="when" datetime="' + ym + '-01">' + esc(shortMonth(ym)) + "</time>";
+  }
+  function alertHtml(move) {
+    const brand = state.data.brands.find(function (row) { return row.id === move.brand; });
+    const channel = move.channel === "x" ? (move.table === "own" ? t("x_official") : t("x_public")) : channelName(move.channel);
+    const sign = move.diff > 0 ? "+" : "−";
+    const currentBtn = numButton(String(move.current), move.sources, "");
+    const previousBtn = numButton(String(move.previous), move.sources, "");
+    const diffBtn = numButton(sign + Math.abs(move.diff), move.sources, "");
+    const tail = move.kind === "quiet" ? t("alert_quiet") : (move.table === "public" ? t("alert_public") : (brand && brand.us ? t("alert_boost_us") : t("alert_boost_own")));
+    const verb = move.table === "public" ? (state.lang === "th" ? "มีการพูดถึงสาธารณะ" : "got") : (state.lang === "th" ? "โพสต์" : "posted");
+    const sentence = state.lang === "th"
+      ? esc(brand.name) + " " + verb + " " + currentBtn + " บน " + esc(channel) + " ใน " + whenMonth(focusMonth()) + " (" + previousBtn + " ใน " + whenMonth(shiftMonth(focusMonth(), -1)) + ", " + diffBtn + "): " + esc(tail)
+      : esc(brand.name) + " " + verb + " " + currentBtn + " on " + esc(channel) + " in " + whenMonth(focusMonth()) + " (" + previousBtn + " in " + whenMonth(shiftMonth(focusMonth(), -1)) + ", " + diffBtn + "): " + esc(tail);
+    return '<li class="alert-line" data-alert data-kind="' + move.kind + '" data-table="' + move.table + '" data-brand="' + esc(move.brand) + '" data-channel="' + esc(move.channel) + '" data-current="' + move.current + '" data-previous="' + move.previous + '">' +
+      brandLogo(brand) + "<p>" + sentence + "</p></li>";
+  }
+  function monthTable(table, channels) {
+    const groups = channels.map(function (channel) {
+      return { id: channel.id, label: channel.label, months: channelMonths(table, channel.id) };
+    });
+    let html = '<div class="month-scroll"><table class="month-table"><thead><tr><th class="brand" rowspan="2"></th>';
+    groups.forEach(function (group) {
+      html += '<th class="group-head" colspan="' + group.months.length + '">' + esc(group.label) + "</th>";
+    });
+    html += '</tr><tr>';
+    groups.forEach(function (group) {
+      group.months.forEach(function (ym) { html += "<th>" + whenMonth(ym) + "</th>"; });
+    });
+    html += "</tr></thead><tbody>";
+    state.data.brands.forEach(function (brand) {
+      html += '<tr><th class="brand"><span class="brand-id">' + brandLogo(brand) + "<span>" + esc(brand.name) + (brand.us ? ' <span class="us-tag">' + esc(t("us")) + "</span>" : "") + "</span></span></th>";
+      groups.forEach(function (group) {
+        const cells = group.months.map(function (ym) { return buildCell(table, group.id, brand.id, ym); });
+        const max = cells.reduce(function (top, cell) { return cell.count > top ? cell.count : top; }, 0);
+        cells.forEach(function (cell, index) {
+          const ym = group.months[index];
+          const attrs = ' data-month-cell data-table="' + table + '" data-brand="' + esc(brand.id) + '" data-channel="' + esc(group.id) + '" data-month="' + ym + '" data-status="' + cell.status + '" data-count="' + (cell.count == null ? "" : cell.count) + '" data-delta="' + (cell.delta == null ? "" : cell.delta) + '"';
+          if (cell.status === "nodata") {
+            html += "<td" + attrs + '><span class="month-empty">' + esc(t("no_data")) + "</span></td>";
+            return;
+          }
+          const shown = (cell.status === "partial" ? "≥" : "") + String(cell.count);
+          let delta = "";
+          if (cell.delta != null) {
+            const cls = cell.delta > 0 ? "up" : (cell.delta < 0 ? "down" : "");
+            const arrow = cell.delta > 0 ? "▲ +" : (cell.delta < 0 ? "▼ −" : "");
+            delta = numButton(arrow + Math.abs(cell.delta), cell.deltaSources, "month-delta " + cls);
+          }
+          const partial = cell.status === "partial" ? '<span class="month-partial">' + esc(t("month_partial")) + "</span>" : "";
+          html += '<td style="background:' + heatColor(cell.count, max) + '"' + attrs + ">" + numButton(shown, cell.sources, "month-n") + delta + partial + "</td>";
+        });
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    return html;
+  }
+  function monthSection() {
+    const moves = monthMoves();
+    const shown = state.alertAll ? moves : moves.slice(0, 5);
+    const hidden = state.alertAll ? [] : moves.slice(5);
+    const sixOn = state.monthSpan === "all" ? "" : " on";
+    const allOn = state.monthSpan === "all" ? " on" : "";
+    const six = state.lang === "th"
+      ? '<span class="formula">6</span> ' + esc(t("month_six_rest"))
+      : esc(t("month_six_pre")) + ' <span class="formula">6</span> ' + esc(t("month_six_rest"));
+    let alerts = "";
+    if (!moves.length) alerts = "<p>" + esc(t("month_none")) + "</p>";
+    else {
+      alerts = "<ul>" + shown.map(alertHtml).join("") + hidden.map(function (move) {
+        return alertHtml(move).replace('class="alert-line"', 'class="alert-line" hidden');
+      }).join("") + "</ul>";
+      if (moves.length > 5) {
+        alerts += '<button type="button" class="chip" data-alert-more="1">' + esc(state.alertAll ? t("month_show_less") : t("month_show_all")) + "</button>";
+      }
+    }
+    return '<section id="month-board"><h2>' + esc(t("month_title")) + "</h2>" +
+      alerts +
+      '<p class="formula">' + esc(t("month_rule")) + "</p>" +
+      '<div class="chips"><button type="button" class="chip' + sixOn + '" data-month-span="six">' + six + '</button>' +
+      '<button type="button" class="chip' + allOn + '" data-month-span="all">' + esc(t("month_all")) + "</button></div>" +
+      "<h3>" + esc(t("month_own")) + "</h3>" +
+      monthTable("own", [
+        { id: "facebook", label: channelName("facebook") },
+        { id: "tiktok", label: channelName("tiktok") },
+        { id: "x", label: t("x_official") },
+        { id: "instagram", label: channelName("instagram") }
+      ]) +
+      "<h3>" + esc(t("month_public")) + "</h3>" +
+      '<p class="hint">' + esc(t("trend_x_note")) + "</p>" +
+      monthTable("public", [
+        { id: "x", label: t("x_public") },
+        { id: "pantip", label: channelName("pantip") },
+        { id: "news", label: channelName("news") }
+      ]) +
+      '<p class="month-legend"><span><i class="swatch heat"></i>' + esc(t("legend_less")) + " → " + esc(t("legend_more")) + "</span>" +
+      '<span><i class="swatch hatch"></i>' + esc(t("no_data")) + "</span>" +
+      "<span>▲ + / ▼ −</span><span>≥ " + esc(t("month_partial")) + "</span></p></section>";
+  }
   function spanLabel(span) {
     if (span === "all") return esc(t("window_all"));
     const months = '<span class="formula">12</span> ' + esc(t("trend_span_months"));
@@ -2191,11 +2570,10 @@ root.innerHTML = html;
       '<div class="chips">' + chips + "</div>" +
       '<div class="chips">' + spanChips + "</div>" +
       '<div class="cv"><canvas id="trend-posts"></canvas></div>' +
-      '<div id="trend-range"></div></article>' +
-      '<article class="card trend-card trend-x"><h3>' + esc(t("trend_x")) + "</h3>" +
-      '<p class="hint">' + esc(t("trend_x_note")) + "</p>" +
-      '<div class="cv"><canvas id="trend-x"></canvas></div>' +
-      '<div id="trend-x-range"></div></article>';
+      '<div id="trend-range"></div>' +
+      '<button type="button" class="chip" data-trend-numbers="1">' + esc(state.trendNumbers ? t("hide_numbers") : t("show_numbers")) + "</button>" +
+      '<div id="trend-numbers"' + (state.trendNumbers ? "" : " hidden") + "></div></article>" +
+      monthSection();
   }
   function shadeEmptyPlugin(drawMarker) {
     return {
@@ -2319,16 +2697,10 @@ root.innerHTML = html;
     brands.forEach(function (brand) { postsFor(brand.id, channels).forEach(function (item) { ownPostsAll.push(item); }); });
     const ownWeeks = axisWeeks(ownPostsAll, span);
     const owned = postSeries(brands, channels, ownWeeks);
-    const xPostsAll = [];
-    brands.forEach(function (brand) { postsFor(brand.id, ["x"]).forEach(function (item) { xPostsAll.push(item); }); });
-    const xWeeks = axisWeeks(xPostsAll, "all");
-    const mentioned = postSeries(brands, ["x"], xWeeks);
     const postsChart = mountBars(postsCanvas, ownWeeks, brands, owned.series, owned.meta);
-    const xCanvas = document.getElementById("trend-x");
-    const xChart = xCanvas ? mountBars(xCanvas, xWeeks, brands, mentioned.series, mentioned.meta) : null;
-    state.trendCharts = xChart ? [sentimentChart, postsChart, xChart] : [sentimentChart, postsChart];
+    state.trendCharts = [sentimentChart, postsChart];
     fillTrendCaption(document.getElementById("trend-range"), ownWeeks, channels, brands);
-    fillTrendCaption(document.getElementById("trend-x-range"), xWeeks, ["x"], brands);
+    renderWeekNumbers(ownWeeks, brands, owned.series, owned.meta);
     const history = state.data.history || {};
     window.__trendAudit = {
       mode: modeKey,
@@ -2340,10 +2712,6 @@ root.innerHTML = html;
       ownMeta: owned.meta,
       ownRanges: owned.ranges,
       ownChannels: channels,
-      xWeeks: xWeeks,
-      xPosts: mentioned.series,
-      xMeta: mentioned.meta,
-      xRanges: mentioned.ranges,
       channel: channels.length === 1 ? channels[0] : "all",
       span: span,
       historyMonths: ((history.snapshots) || []).map(function (row) { return row.month; })
@@ -2423,6 +2791,7 @@ root.innerHTML = html;
           if (!items.length) return "";
           return weekTick(weeks[items[0].dataIndex]);
         };
+        options.interaction = { mode: "index", intersect: false };
         options.plugins.tooltip.filter = function (item) {
           const dataset = item.chart.data.datasets[item.datasetIndex];
           const point = dataset.meta[item.dataIndex];
@@ -2996,6 +3365,12 @@ root.innerHTML = html;
     if (trendBtn) { state.trendChannel = trendBtn.getAttribute("data-trend-channel") || "all"; state.tab = "scores"; renderSections(); return; }
     const spanBtn = event.target.closest ? event.target.closest("[data-trend-span]") : null;
     if (spanBtn) { state.trendSpan = spanBtn.getAttribute("data-trend-span") === "recent" ? "recent" : "all"; state.tab = "scores"; renderSections(); return; }
+    const numbersBtn = event.target.closest ? event.target.closest("[data-trend-numbers]") : null;
+    if (numbersBtn) { state.trendNumbers = !state.trendNumbers; state.tab = "scores"; renderSections(); return; }
+    const monthSpanBtn = event.target.closest ? event.target.closest("[data-month-span]") : null;
+    if (monthSpanBtn) { state.monthSpan = monthSpanBtn.getAttribute("data-month-span") === "all" ? "all" : "six"; state.tab = "scores"; renderSections(); return; }
+    const alertMore = event.target.closest ? event.target.closest("[data-alert-more]") : null;
+    if (alertMore) { state.alertAll = !state.alertAll; state.tab = "scores"; renderSections(); return; }
     const feedBrand = event.target.closest ? event.target.closest("[data-feed-brand]") : null;
     if (feedBrand) { state.feedBrand = feedBrand.getAttribute("data-feed-brand"); renderSections(); return; }
     const feedPlat = event.target.closest ? event.target.closest("[data-feed-plat]") : null;
@@ -3128,6 +3503,50 @@ root.innerHTML = html;
     applyDefaults();
     buildFilters();
     renderSections();
+  }
+
+  document.body.addEventListener("error", function (event) {
+    const img = event.target;
+    if (!img || !img.classList || !img.classList.contains("brand-logo")) return;
+    const badge = document.createElement("span");
+    badge.className = "logo-fallback";
+    badge.textContent = img.getAttribute("data-fallback") || "";
+    badge.style.background = img.getAttribute("data-color") || "#0A6B38";
+    img.replaceWith(badge);
+  }, true);
+
+  function renderWeekNumbers(weeks, brands, series, meta) {
+    const root = document.getElementById("trend-numbers");
+    if (!root) return;
+    root.hidden = !state.trendNumbers;
+    if (!state.trendNumbers) {
+      root.innerHTML = "";
+      return;
+    }
+    const indexes = [];
+    weeks.forEach(function (_week, index) {
+      if (brands.some(function (brand) { return series[brand.id][index] > 0; })) indexes.push(index);
+    });
+    if (!indexes.length) {
+      root.innerHTML = "<p>" + esc(t("no_data_yet")) + "</p>";
+      return;
+    }
+    let html = '<div class="table-scroll"><table class="num-table"><thead><tr><th>' + esc(state.lang === "th" ? "สัปดาห์" : "Week") + "</th>";
+    brands.forEach(function (brand) { html += "<th>" + esc(brand.name) + "</th>"; });
+    html += "</tr></thead><tbody>";
+    indexes.forEach(function (index) {
+      html += "<tr><th>" + when(weeks[index]) + "</th>";
+      brands.forEach(function (brand) {
+        const value = series[brand.id][index];
+        const point = meta[brand.id][index];
+        if (value > 0 && point && point.sources && point.sources.length) {
+          html += '<td><button type="button" class="ev metric" data-week-count data-week="' + weeks[index] + '" data-brand="' + esc(brand.id) + '" data-count="' + value + '" data-evidence="' + enc(point.sources) + '">' + value + "</button></td>";
+        } else html += "<td></td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    root.innerHTML = html;
   }
 
   init().catch(function () {

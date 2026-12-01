@@ -297,7 +297,32 @@ button.feedback { margin-top: 6px; }
 .thumb-meta { display: block; padding: 8px 12px 12px; font-size: 13px; color: #5B675F; }
 .trend-card { margin: 0 0 16px; min-width: 0; }
 .trend-card .cv { height: 280px; width: 100%; }
-.trend-card.trend-x .cv { height: 200px; }
+.brand-logo, .logo-fallback { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.logo-fallback { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; }
+.brand-id { display: flex; align-items: center; gap: 8px; }
+.us-tag { color: #0A6B38; font-size: 12px; font-weight: 650; }
+.month-scroll { overflow-x: auto; max-width: 100%; }
+.month-table { border-collapse: separate; border-spacing: 0; min-width: 720px; }
+.month-table th, .month-table td { padding: 8px; border-bottom: 1px solid #E6E7E1; text-align: center; vertical-align: top; min-width: 72px; }
+.month-table .brand { text-align: left; position: sticky; left: 0; background: #fff; z-index: 2; min-width: 148px; box-shadow: 1px 0 0 #E6E7E1; }
+.month-table thead .brand { z-index: 3; }
+.month-table .group-head { background: #F7F7F4; font-weight: 700; }
+.month-table button.month-n { font-size: 22px; font-weight: 700; line-height: 1.1; background: transparent; color: #1B241E; padding: 0; }
+.month-table button.month-delta { display: block; margin: 2px auto 0; font-size: 13px; font-weight: 650; background: transparent; padding: 0; }
+.month-table button.month-delta.up { color: #0A6B38; }
+.month-table button.month-delta.down { color: #9B2C2C; }
+.month-empty { display: block; color: #5B675F; border-radius: 6px; padding: 8px 4px; background: repeating-linear-gradient(-45deg, #f4f4f1, #f4f4f1 4px, #e3e3de 4px, #e3e3de 8px); }
+.month-partial { display: block; margin-top: 2px; font-size: 11px; color: #6b675f; letter-spacing: 0.02em; }
+.month-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: #5B675F; font-size: 13px; }
+.swatch { width: 72px; height: 14px; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 4px; border: 1px solid #E6E7E1; }
+.swatch.heat { background: linear-gradient(90deg, #fff, #b9efc8); }
+.swatch.hatch { background: repeating-linear-gradient(-45deg, #f4f4f1, #f4f4f1 4px, #e3e3de 4px, #e3e3de 8px); }
+.alert-line { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; }
+.alert-line p { margin: 0; }
+.num-table { border-collapse: collapse; font-size: 14px; }
+.num-table th, .num-table td { padding: 4px 8px; border-bottom: 1px solid #E6E7E1; text-align: right; }
+.num-table th:first-child, .num-table td:first-child { text-align: left; }
+.num-table button.metric { background: transparent; color: #1B241E; padding: 0 2px; }
 .site-foot { padding: 8px 0 28px; color: #5B675F; font-size: 13px; }
 .site-foot a { color: #0A6B38; }
 #pop { top: auto; }

@@ -9,6 +9,7 @@ Also writes the review screenshots.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import urllib.parse
 import subprocess
@@ -177,6 +178,170 @@ def open_page(browser, path: str, lang: str, width: int, height: int):
     page.wait_for_function("() => document.body.dataset.ready === '1'")
     page.evaluate("() => document.fonts ? document.fonts.ready : Promise.resolve()")
     return context, page
+
+
+def _shift_month(ym: str, delta: int) -> str:
+    year, month = int(ym[:4]), int(ym[5:7])
+    month += delta
+    while month < 1:
+        month += 12
+        year -= 1
+    while month > 12:
+        month -= 12
+        year += 1
+    return f"{year:04d}-{month:02d}"
+
+
+def _month_end(ym: str) -> str:
+    import calendar
+    year, month = int(ym[:4]), int(ym[5:7])
+    return f"{ym}-{calendar.monthrange(year, month)[1]:02d}"
+
+
+def _focus_month(payload: dict) -> str:
+    return str(((payload.get("meta") or {}).get("windows") or {}).get("current", {}).get("end") or "2026-11-30")[:7]
+
+
+def month_model(payload: dict) -> tuple[dict, list]:
+    """Mirror the page's month status rules. Counts come from the compiled file rows."""
+    import re
+    items = [
+        item for item in payload["items"]
+        if item.get("kind") == "post" and item.get("date") and not str(item.get("id") or "").startswith("label:")
+    ]
+    accounts = payload.get("social_accounts") or []
+    coverage = {(row.get("brand"), row.get("channel")): row for row in payload.get("coverage") or []}
+    focus = _focus_month(payload)
+
+    def posts(channel, brand=None, ym=None, official=None):
+        rows = []
+        for item in items:
+            if item.get("channel") != channel:
+                continue
+            if brand and item.get("brand") != brand:
+                continue
+            if ym and str(item.get("date"))[:7] != ym:
+                continue
+            if channel == "x" and official is not None:
+                is_official = item.get("official") is True
+                if official != is_official:
+                    continue
+            rows.append(item)
+        return rows
+
+    def reach(text: str) -> tuple[str, str]:
+        feed_back = re.search(r"feed back to (\d{4}-\d{2}-\d{2})", text or "")
+        only_to = re.search(r"reaches back only to (\d{4}-\d{2}-\d{2})", text or "")
+        reels = re.search(r"reels(?: tab)? back to (\d{4}-\d{2}-\d{2})", text or "")
+        feed = (only_to or feed_back).group(1) if (only_to or feed_back) else ""
+        return feed, (reels.group(1) if reels else "")
+
+    def page_status(account: dict, ym: str) -> str:
+        feed, reels = reach(account.get("previous_coverage") or "")
+        start, end = ym + "-01", _month_end(ym)
+        if feed and feed <= start:
+            return "complete"
+        if feed and feed <= end:
+            return "partial"
+        if reels and reels <= end:
+            return "partial"
+        return "nodata"
+
+    def combine(statuses: list[str]) -> str:
+        if not statuses:
+            return "nodata"
+        if "partial" in statuses:
+            return "partial"
+        if all(status == "complete" for status in statuses):
+            return "complete"
+        if "complete" in statuses:
+            return "partial"
+        return "nodata"
+
+    def own_status(channel: str, brand: str, ym: str) -> str:
+        owned = [row for row in accounts if row.get("brand") == brand and row.get("channel") == channel]
+        if channel == "facebook":
+            return combine([page_status(row, ym) for row in owned])
+        if channel == "tiktok":
+            dated = sorted(item["date"] for item in posts("tiktok", brand))
+            oldest = dated[0][:7] if dated else ""
+            note = " ".join([(owned[0].get("previous_coverage") if owned else "") or "", (owned[0].get("note") if owned else "") or ""])
+            if ym > focus:
+                return "nodata"
+            if not oldest:
+                cov = (owned[0].get("previous_coverage") if owned else "") or ""
+                if ym in ("2026-10", focus) and cov.lower().startswith("complete"):
+                    return "complete"
+                return "nodata"
+            if ym < oldest:
+                if ym == "2026-10" and re.search(r"no posts exist in oct", note, re.I):
+                    return "complete"
+                return "nodata"
+            if ym == oldest and len(dated) >= 40:
+                return "partial"
+            return "complete"
+        if channel == "x":
+            account = owned[0] if owned else {}
+            url = account.get("counts_url") or account.get("account_url") or ""
+            if not url.startswith("http") or re.search(r"no official", account.get("note") or "", re.I):
+                return "nodata"
+            if ym in ("2026-10", focus):
+                return "complete"
+            return "nodata"
+        return "nodata"
+
+    def public_status(channel: str, brand: str, ym: str) -> str:
+        if channel == "x":
+            row = coverage.get((brand, "x")) or {}
+            if row.get("status") != "complete":
+                return "nodata"
+            if ym in ("2026-10", focus):
+                return "complete"
+            return "nodata"
+        if not posts(channel, ym=ym):
+            return "nodata"
+        row = coverage.get((brand, channel)) or {}
+        if row.get("status") == "partial":
+            return "partial"
+        if row.get("status") == "complete":
+            return "complete"
+        return "nodata"
+
+    cells = {}
+    for table, channels in (("own", ("facebook", "tiktok", "x", "instagram")), ("public", ("x", "pantip", "news"))):
+        for channel in channels:
+            for brand in [row["id"] for row in payload["brands"]]:
+                for ym in [_shift_month(focus, -i) for i in range(6)]:
+                    status = own_status(channel, brand, ym) if table == "own" else public_status(channel, brand, ym)
+                    if status == "nodata":
+                        cells[(table, brand, channel, ym)] = {"status": "nodata", "count": None, "delta": None}
+                        continue
+                    found = posts(channel, brand, ym, official=(table == "own") if channel == "x" else None)
+                    prev_ym = _shift_month(ym, -1)
+                    prev_status = own_status(channel, brand, prev_ym) if table == "own" else public_status(channel, brand, prev_ym)
+                    delta = None
+                    if status == "complete" and prev_status == "complete":
+                        previous = posts(channel, brand, prev_ym, official=(table == "own") if channel == "x" else None)
+                        delta = len(found) - len(previous)
+                    cells[(table, brand, channel, ym)] = {"status": status, "count": len(found), "delta": delta}
+    alerts = []
+    current, previous = focus, _shift_month(focus, -1)
+    for brand in [row["id"] for row in payload["brands"]]:
+        for table, channel, floor in (
+            ("own", "facebook", 3), ("own", "tiktok", 3), ("own", "x", 3),
+            ("public", "x", 10), ("public", "pantip", 10), ("public", "news", 10),
+        ):
+            cur = cells.get((table, brand, channel, current))
+            prev = cells.get((table, brand, channel, previous))
+            if not cur or not prev or cur["status"] != "complete" or prev["status"] != "complete" or not (prev["count"] or 0) > 0:
+                continue
+            diff = cur["count"] - prev["count"]
+            if diff >= floor and diff * 2 >= prev["count"]:
+                alerts.append({"kind": "boost", "table": table, "brand": brand, "channel": channel, "current": cur["count"], "previous": prev["count"], "diff": diff})
+            if table == "own" and brand == "malee" and -diff >= 3 and (-diff) * 2 >= prev["count"]:
+                alerts.append({"kind": "quiet", "table": table, "brand": brand, "channel": channel, "current": cur["count"], "previous": prev["count"], "diff": diff})
+    alerts.sort(key=lambda row: (-abs(row["diff"]), row["brand"], row["channel"]))
+    return cells, alerts
 
 
 def main() -> None:
@@ -396,22 +561,72 @@ def main() -> None:
                                 if "x" not in channels and not separated:
                                     fail("brand-own chart was never checked against a week that also has public X posts")
                             heading = page.locator("#trends").inner_text()
-                            if "Brand's own posts per week" not in heading or "Public X posts mentioning the brand per week" not in heading:
+                            if "Brand's own posts per week" not in heading or "What each brand posts" not in heading:
                                 fail("trend chart titles missing")
-                            if "not the brand posting" not in heading:
-                                fail("X chart note missing")
+                            if "What the public says" not in heading or "not the brand posting" not in heading:
+                                fail("public talk section missing")
+                            if page.locator("#trend-x").count():
+                                fail("public X bar chart should be gone")
                             if audit["ownChannels"] != ["facebook", "tiktok"]:
                                 fail(f"brand-own All included the wrong channels: {audit['ownChannels']}")
                             if audit["span"] != "recent" or audit["ownWeeks"][0] != monday("2026-10-01"):
                                 fail(f"brand chart should open on Last 12 months, got {audit['span']} {audit['ownWeeks'][0]}")
-                            x_dates = [
-                                item["date"] for item in payload["items"]
-                                if item.get("kind") == "post" and item.get("date") and item.get("channel") == "x"
-                            ]
-                            if audit["xWeeks"][0] != monday(min(x_dates)):
-                                fail(f"X chart must start at the first mention, got {audit['xWeeks'][0]}")
                             check_posts(audit, ("facebook", "tiktok"), "ownWeeks", "ownPosts", "ownMeta")
-                            check_posts(audit, ("x",), "xWeeks", "xPosts", "xMeta")
+                            expected_cells, expected_alerts = month_model(payload)
+                            shown = page.evaluate(
+                                """() => [...document.querySelectorAll('[data-month-cell]')].map((el) => ({
+                                  table: el.dataset.table, brand: el.dataset.brand, channel: el.dataset.channel,
+                                  month: el.dataset.month, status: el.dataset.status, count: el.dataset.count,
+                                  delta: el.dataset.delta, text: el.innerText
+                                }))"""
+                            )
+                            seen = set()
+                            for cell in shown:
+                                key = (cell["table"], cell["brand"], cell["channel"], cell["month"])
+                                seen.add(key)
+                                want = expected_cells.get(key)
+                                if not want:
+                                    fail(f"unexpected month cell {key}")
+                                if cell["status"] != want["status"]:
+                                    fail(f"month status {key} is {cell['status']}, files say {want['status']}")
+                                if want["status"] == "nodata":
+                                    if cell["count"] != "" or re.search(r"(?<!\\d)0(?!\\d)", cell["text"]):
+                                        fail(f"no-data cell showed a number {key}: {cell['text']}")
+                                else:
+                                    if int(cell["count"]) != want["count"]:
+                                        fail(f"month count {key} is {cell['count']}, files have {want['count']}")
+                                    if str(want["count"]) not in cell["text"]:
+                                        fail(f"month cell text hid the count {key}: {cell['text']}")
+                                want_delta = "" if want["delta"] is None else str(want["delta"])
+                                if cell["delta"] != want_delta:
+                                    fail(f"month delta {key} is {cell['delta']!r}, files say {want_delta!r}")
+                                if want["status"] == "partial" and cell["delta"] != "":
+                                    fail(f"partial cell computed a change {key}")
+                            for key, want in expected_cells.items():
+                                if key not in seen:
+                                    fail(f"month cell missing from the default six months: {key}")
+                            got_alerts = page.evaluate(
+                                """() => [...document.querySelectorAll('[data-alert]')].map((el) => ({
+                                  kind: el.dataset.kind, table: el.dataset.table, brand: el.dataset.brand,
+                                  channel: el.dataset.channel, current: Number(el.dataset.current),
+                                  previous: Number(el.dataset.previous), text: el.innerText
+                                }))"""
+                            )
+                            if [(a["kind"], a["table"], a["brand"], a["channel"], a["current"], a["previous"]) for a in got_alerts] != [
+                                (a["kind"], a["table"], a["brand"], a["channel"], a["current"], a["previous"]) for a in expected_alerts
+                            ]:
+                                fail(f"alerts {got_alerts} != {expected_alerts}")
+                            for alert in got_alerts:
+                                cur = expected_cells[(alert["table"], alert["brand"], alert["channel"], "2026-11")]
+                                prev = expected_cells[(alert["table"], alert["brand"], alert["channel"], "2026-10")]
+                                if cur["status"] != "complete" or prev["status"] != "complete":
+                                    fail(f"alert from a partial or empty month: {alert}")
+                                if str(alert["current"]) not in alert["text"] or str(alert["previous"]) not in alert["text"]:
+                                    fail(f"alert hid a number: {alert['text']}")
+                            own_if = expected_cells[("own", "if", "x", "2026-11")]
+                            public_if = expected_cells[("public", "if", "x", "2026-11")]
+                            if own_if["count"] not in (None, 0) or not public_if["count"] or own_if["count"] == public_if["count"]:
+                                fail(f"public X leaked into own posts: own {own_if} public {public_if}")
                             page.locator('[data-trend-channel="tiktok"]').click()
                             page.wait_for_timeout(250)
                             tiktok = page.evaluate("() => window.__trendAudit")
