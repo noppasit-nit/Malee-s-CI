@@ -390,7 +390,11 @@ MONTH_ALIGN = r"""
       under(tables[1], "Public X", "Nov 26", "IF"),
       under(tables[1], "Public X", "Oct 26", "IF")
     ],
-    alerts: [...document.querySelectorAll("#month-board [data-alert]")].map((el) => clean(el.innerText))
+    alerts: [...document.querySelectorAll("#month-board [data-alert]")].map((el) => ({
+      text: clean(el.innerText),
+      month: el.dataset.month || ""
+    })),
+    labels: Object.fromEntries([...document.querySelectorAll("#month-board [data-col-month]")].map((el) => [el.dataset.colMonth, clean(el.innerText)]))
   };
 }
 """
@@ -402,6 +406,46 @@ SPOT_MONTHS = (
     ("public", "if", "x", "2026-11", 457),
     ("public", "if", "x", "2026-10", 59),
 )
+
+
+def vs_band(cells: dict, table: str, brand: str, channel: str, ym: str) -> dict:
+    """Same provisional gap rule as COMPARE in docs/app.js."""
+    ratio_num, ratio_den = 3, 2
+    floor = 10 if table == "public" else 3
+    cell = cells[(table, brand, channel, ym)]
+    malee = cells[(table, "malee", channel, ym)]
+    if brand == "malee":
+        return {"band": "self", "shade": "", "ratio": "", "malee": ""}
+    if cell["status"] != "complete" or malee["status"] != "complete":
+        return {"band": "none", "shade": "", "ratio": "", "malee": "" if malee["count"] is None else str(malee["count"])}
+
+    def meets(bigger: int, smaller: int) -> bool:
+        if smaller == 0:
+            return bigger > 0
+        return bigger * ratio_den >= smaller * ratio_num
+
+    def shade(bigger: int, smaller: int) -> str:
+        if smaller == 0:
+            return "3"
+        ratio = bigger / smaller
+        if ratio >= 6:
+            return "3"
+        if ratio >= 3:
+            return "2"
+        return "1"
+
+    def ratio_text(bigger: int, smaller: int) -> str:
+        if not smaller:
+            return ""
+        tenths = int(round(bigger * 10 / smaller))
+        return f"{tenths // 10}.{tenths % 10}"
+
+    us, them = malee["count"], cell["count"]
+    if them - us >= floor and meets(them, us):
+        return {"band": "them", "shade": shade(them, us), "ratio": ratio_text(them, us), "malee": str(us)}
+    if us - them >= floor and meets(us, them):
+        return {"band": "us", "shade": shade(us, them), "ratio": ratio_text(us, them), "malee": str(us)}
+    return {"band": "level", "shade": "", "ratio": "", "malee": str(us)}
 
 
 def assert_month_alignment(page, payload: dict, where: str) -> None:
@@ -423,13 +467,12 @@ def assert_month_alignment(page, payload: dict, where: str) -> None:
             fail(f"file count for {brand} {channel} {month} is {file_count}, expected {number}")
         if probe.get("month") != month or probe.get("count") != str(number) or probe.get("brand") != brand or probe.get("channel") != channel:
             fail(f"cell under the month header is wrong on {where}: {probe} vs {key}")
-    oct_label = report["checks"][0]["label"]
-    nov_label = report["checks"][1]["label"]
     if not report["alerts"]:
         fail(f"no alert lines to compare with month labels on {where}")
-    for text in report["alerts"]:
-        if oct_label not in text or nov_label not in text:
-            fail(f"alert does not use the table's month labels ({oct_label}, {nov_label}) on {where}: {text}")
+    for alert in report["alerts"]:
+        label = (report.get("labels") or {}).get(alert.get("month") or "")
+        if not label or label not in alert.get("text", ""):
+            fail(f"alert does not use the table's month label on {where}: {alert}")
 
 
 def main() -> None:
@@ -693,24 +736,62 @@ def main() -> None:
                             for key, want in expected_cells.items():
                                 if key not in seen:
                                     fail(f"month cell missing from the default six months: {key}")
+                            painted = page.evaluate(
+                                """() => [...document.querySelectorAll('[data-month-cell]')].map((el) => ({
+                                  table: el.dataset.table, brand: el.dataset.brand, channel: el.dataset.channel,
+                                  month: el.dataset.month, band: el.dataset.band, shade: el.dataset.shade,
+                                  ratio: el.dataset.ratio, malee: el.dataset.malee, text: el.innerText,
+                                  status: el.dataset.status
+                                }))"""
+                            )
+                            for cell in painted:
+                                want = vs_band(expected_cells, cell["table"], cell["brand"], cell["channel"], cell["month"])
+                                if cell["band"] != want["band"] or (cell.get("shade") or "") != want["shade"] or (cell.get("ratio") or "") != want["ratio"]:
+                                    fail(f"colour band {cell['table']} {cell['brand']} {cell['channel']} {cell['month']} is {cell['band']}/{cell.get('shade')}/{cell.get('ratio')}, files say {want}")
+                                if want["band"] == "none" and "×" in cell["text"]:
+                                    fail(f"incomparable cell still shows a ratio: {cell['text']}")
+                                if cell["status"] in ("partial", "nodata") and cell["band"] in ("them", "us"):
+                                    fail(f"coloured a partial or empty cell: {cell}")
+                            spots = {
+                                ("own", "tipco", "facebook", "2026-11"): "them",
+                                ("public", "if", "x", "2026-11"): "them",
+                                ("own", "cocomax", "tiktok", "2026-11"): "them",
+                                ("own", "if", "tiktok", "2026-11"): "level",
+                                ("own", "tipco", "facebook", "2026-10"): "none",
+                            }
+                            by_key = {(c["table"], c["brand"], c["channel"], c["month"]): c for c in painted}
+                            for key, band in spots.items():
+                                got = by_key[key]
+                                if got["band"] != band:
+                                    fail(f"spot colour {key} is {got['band']}, expected {band}")
+                            cocomax_tt = by_key[("own", "cocomax", "tiktok", "2026-11")]
+                            if "Malee 0" not in cocomax_tt["text"] and "มาลี 0" not in cocomax_tt["text"]:
+                                fail(f"Cocomax TikTok did not say Malee 0: {cocomax_tt['text']}")
                             got_alerts = page.evaluate(
                                 """() => [...document.querySelectorAll('[data-alert]')].map((el) => ({
                                   kind: el.dataset.kind, table: el.dataset.table, brand: el.dataset.brand,
                                   channel: el.dataset.channel, current: Number(el.dataset.current),
-                                  previous: Number(el.dataset.previous), text: el.innerText
+                                  malee: Number(el.dataset.malee), gap: Number(el.dataset.gap), text: el.innerText
                                 }))"""
                             )
-                            if [(a["kind"], a["table"], a["brand"], a["channel"], a["current"], a["previous"]) for a in got_alerts] != [
-                                (a["kind"], a["table"], a["brand"], a["channel"], a["current"], a["previous"]) for a in expected_alerts
-                            ]:
-                                fail(f"alerts {got_alerts} != {expected_alerts}")
+                            expected_gaps = []
+                            for table, channel in (("own", "facebook"), ("own", "tiktok"), ("own", "x"), ("public", "x"), ("public", "pantip"), ("public", "news")):
+                                for brand in [row["id"] for row in payload["brands"] if row["id"] != "malee"]:
+                                    band = vs_band(expected_cells, table, brand, channel, "2026-11")
+                                    cell = expected_cells[(table, brand, channel, "2026-11")]
+                                    malee = expected_cells[(table, "malee", channel, "2026-11")]
+                                    if band["band"] not in ("them", "us") or cell["status"] != "complete" or malee["status"] != "complete":
+                                        continue
+                                    expected_gaps.append((abs(cell["count"] - malee["count"]), "under" if band["band"] == "them" else "ahead", table, brand, channel, cell["count"], malee["count"]))
+                            expected_gaps.sort(key=lambda row: (-row[0], row[3], row[4]))
+                            got_keys = [(a["gap"], a["kind"], a["table"], a["brand"], a["channel"], a["current"], a["malee"]) for a in got_alerts]
+                            if got_keys != expected_gaps:
+                                fail(f"gap alerts {got_keys} != {expected_gaps}")
                             for alert in got_alerts:
-                                cur = expected_cells[(alert["table"], alert["brand"], alert["channel"], "2026-11")]
-                                prev = expected_cells[(alert["table"], alert["brand"], alert["channel"], "2026-10")]
-                                if cur["status"] != "complete" or prev["status"] != "complete":
-                                    fail(f"alert from a partial or empty month: {alert}")
-                                if str(alert["current"]) not in alert["text"] or str(alert["previous"]) not in alert["text"]:
-                                    fail(f"alert hid a number: {alert['text']}")
+                                if "boost" in alert["text"].lower():
+                                    fail(f"alert claimed a boost: {alert['text']}")
+                                if str(alert["current"]) not in alert["text"] or str(alert["malee"]) not in alert["text"]:
+                                    fail(f"alert hid a compared number: {alert['text']}")
                             own_if = expected_cells[("own", "if", "x", "2026-11")]
                             public_if = expected_cells[("public", "if", "x", "2026-11")]
                             if own_if["count"] not in (None, 0) or not public_if["count"] or own_if["count"] == public_if["count"]:

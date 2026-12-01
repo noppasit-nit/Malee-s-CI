@@ -308,15 +308,27 @@ button.feedback { margin-top: 6px; }
 .month-table thead .brand { z-index: 3; }
 .month-table .group-head { background: #F7F7F4; font-weight: 700; }
 .month-table button.month-n { font-size: 22px; font-weight: 700; line-height: 1.1; background: transparent; color: #1B241E; padding: 0; }
+.month-table button.month-vs { display: block; margin: 2px auto 0; font-size: 12px; font-weight: 650; background: transparent; color: #3e4b55; padding: 0; }
+.month-note { display: block; margin-top: 2px; font-size: 11px; color: #6b675f; }
+.vs-them-1 { background: #fdecea; }
+.vs-them-2 { background: #f6c1c1; }
+.vs-them-3 { background: #e89b9b; }
+.vs-us-1 { background: #e7f6f2; }
+.vs-us-2 { background: #bfe6dc; }
+.vs-us-3 { background: #8fd4c6; }
+.vs-level { background: #eeeae4; }
 .month-table button.month-delta { display: block; margin: 2px auto 0; font-size: 13px; font-weight: 650; background: transparent; padding: 0; }
 .month-table button.month-delta.up { color: #0A6B38; }
 .month-table button.month-delta.down { color: #9B2C2C; }
 .month-empty { display: block; color: #5B675F; border-radius: 6px; padding: 8px 4px; background: repeating-linear-gradient(-45deg, #f4f4f1, #f4f4f1 4px, #e3e3de 4px, #e3e3de 8px); }
 .month-partial { display: block; margin-top: 2px; font-size: 11px; color: #6b675f; letter-spacing: 0.02em; }
 .month-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: #5B675F; font-size: 13px; }
-.swatch { width: 72px; height: 14px; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 4px; border: 1px solid #E6E7E1; }
-.swatch.heat { background: linear-gradient(90deg, #fff, #b9efc8); }
+.swatch { width: 18px; height: 14px; border-radius: 4px; display: inline-block; vertical-align: middle; margin-right: 4px; border: 1px solid #E6E7E1; }
+.swatch.them { background: #e89b9b; }
+.swatch.us { background: #8fd4c6; }
+.swatch.level { background: #eeeae4; }
 .swatch.hatch { background: repeating-linear-gradient(-45deg, #f4f4f1, #f4f4f1 4px, #e3e3de 4px, #e3e3de 8px); }
+.month-summary { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #3e4b55; font-size: 14px; }
 .alert-line { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; }
 .alert-line p { margin: 0; }
 .num-table { border-collapse: collapse; font-size: 14px; }

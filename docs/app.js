@@ -292,8 +292,26 @@
       month_own: "What each brand posts",
       month_public: "What the public says",
       month_partial: "partial",
-      month_none: "No big moves this month by the rule.",
-      month_rule: "Provisional rule: a boost is a complete month that rose by at least 50% and by at least 3 posts, or 10 for public mentions, versus the previous month. Quiet means Malee's own posts fell by at least 50% and by at least 3. A partial month is left out.",
+      month_none: "No gap versus us meets the provisional rule this month.",
+      month_rule: "Provisional bands. A competitor is ahead of us when their count is at least 1.5 times Malee and the gap is at least 3 posts, or 10 for public mentions. We are ahead on the same rule the other way. A partial month, or a month with no data, is not compared and is not treated as zero. These bands are a reading aid, not an agreed target.",
+      no_compare: "no Malee data to compare",
+      vs_us: "vs us",
+      malee_zero: "Malee 0",
+      they_zero: "they 0",
+      under_title: "We are under",
+      ahead_title: "We are ahead",
+      summary_ahead: "ahead of us",
+      summary_behind: "behind us",
+      summary_zero: "none",
+      summary_none: "no complete month to compare",
+      alert_under_own: "they are doing much more here, so we should check whether to step up",
+      alert_under_public: "customers talk about them far more, so check whether it is a campaign or a complaint",
+      alert_ahead: "we are ahead here, so keep it and do not overspend",
+      legend_them: "red = competitor does more than us",
+      legend_us: "green = we do more",
+      legend_level: "grey = about level",
+      legend_hatch: "hatched = no data",
+      legend_partial: "≥ = partial month",
       month_all: "Show all months",
       month_six_pre: "Last",
       month_six_rest: "months",
@@ -606,8 +624,26 @@
       month_own: "สิ่งที่แต่ละแบรนด์โพสต์",
       month_public: "สิ่งที่คนพูดถึง",
       month_partial: "บางส่วน",
-      month_none: "เดือนนี้ไม่มีขยับใหญ่ตามเกณฑ์",
-      month_rule: "เกณฑ์ชั่วคราว: การเร่งคือเดือนที่เก็บครบและเพิ่มขึ้นอย่างน้อย 50% และอย่างน้อย 3 โพสต์ หรือ 10 สำหรับการพูดถึงสาธารณะ เมื่อเทียบกับเดือนก่อน เงียบคือโพสต์ของมาลีเองที่ลดอย่างน้อย 50% และอย่างน้อย 3 เดือนที่เก็บมาไม่ครบไม่ถูกนำมาคิด",
+      month_none: "เดือนนี้ไม่มีช่องว่างเทียบกับเราที่เข้าเกณฑ์ชั่วคราว",
+      month_rule: "เกณฑ์ชั่วคราว คู่แข่งมากกว่าเราเมื่อจำนวนอย่างน้อย 1.5 เท่าของมาลี และห่างอย่างน้อย 3 โพสต์ หรือ 10 สำหรับการพูดถึงสาธารณะ เรามากกว่าเมื่อเข้าเกณฑ์เดียวกันในทางกลับกัน เดือนที่เก็บไม่ครบหรือไม่มีข้อมูลไม่ถูกนำมาเทียบ และไม่ถูกนับเป็นศูนย์ เกณฑ์นี้เป็นตัวช่วยอ่าน ไม่ใช่เป้าหมายที่ตกลงกันแล้ว",
+      no_compare: "ไม่มีข้อมูลมาลีให้เทียบ",
+      vs_us: "เทียบกับเรา",
+      malee_zero: "มาลี 0",
+      they_zero: "เขา 0",
+      under_title: "เราตามหลัง",
+      ahead_title: "เราอยู่ข้างหน้า",
+      summary_ahead: "มากกว่าเรา",
+      summary_behind: "น้อยกว่าเรา",
+      summary_zero: "ไม่มี",
+      summary_none: "ไม่มีเดือนที่เก็บครบให้เทียบ",
+      alert_under_own: "เขาทำมากกว่าเราชัดเจนที่นี่ ดังนั้นควรตรวจว่าเราจะเพิ่มหรือไม่",
+      alert_under_public: "คนพูดถึงเขามากกว่าเราชัดเจน ดังนั้นเปิดโพสต์ดูว่าเป็นแคมเปญหรือเรื่องร้องเรียน",
+      alert_ahead: "เราอยู่ข้างหน้าที่นี่ ดังนั้นคงไว้ และไม่ต้องทุ่มเพิ่ม",
+      legend_them: "แดง = คู่แข่งทำมากกว่าเรา",
+      legend_us: "เขียว = เราทำมากกว่า",
+      legend_level: "เทา = พอๆ กัน",
+      legend_hatch: "ลาย = ไม่มีข้อมูล",
+      legend_partial: "≥ = เดือนที่เก็บไม่ครบ",
       month_all: "แสดงทุกเดือน",
       month_six_pre: "ล่าสุด",
       month_six_rest: "เดือน",
@@ -2351,10 +2387,42 @@ root.innerHTML = html;
     if (!posts.length && fallback && goodSource(fallback)) return [fallback];
     return sources.length === posts.length ? sources : [];
   }
-  function heatColor(count, max) {
-    if (!max) return "#fff";
-    const t = Math.max(0, Math.min(1, count / max));
-    return "rgb(" + Math.round(255 - 70 * t) + "," + Math.round(255 - 16 * t) + "," + Math.round(255 - 55 * t) + ")";
+  var COMPARE = { ratioNum: 3, ratioDen: 2, gapOwn: 3, gapPublic: 10, shadeMid: 3, shadeHigh: 6 };
+  function gapFloor(table) {
+    return table === "public" ? COMPARE.gapPublic : COMPARE.gapOwn;
+  }
+  function meetsRatio(bigger, smaller) {
+    if (smaller === 0) return bigger > 0;
+    return bigger * COMPARE.ratioDen >= smaller * COMPARE.ratioNum;
+  }
+  function shadeFor(bigger, smaller) {
+    if (smaller === 0) return 3;
+    var ratio = bigger / smaller;
+    if (ratio >= COMPARE.shadeHigh) return 3;
+    if (ratio >= COMPARE.shadeMid) return 2;
+    return 1;
+  }
+  function formatRatio(bigger, smaller) {
+    if (!smaller) return "";
+    var tenths = Math.round(bigger * 10 / smaller);
+    return Math.floor(tenths / 10) + "." + (tenths % 10);
+  }
+  function compareToUs(table, channel, brand, ym, cell) {
+    if (brand === "malee") return { band: "self" };
+    var malee = buildCell(table, channel, "malee", ym);
+    if (!cell || cell.status !== "complete" || malee.status !== "complete") {
+      return { band: "none", maleeStatus: malee.status, maleeCount: malee.count, maleeSources: malee.sources || [] };
+    }
+    var floor = gapFloor(table);
+    var us = malee.count;
+    var them = cell.count;
+    if (them - us >= floor && meetsRatio(them, us)) {
+      return { band: "them", shade: shadeFor(them, us), ratio: formatRatio(them, us), maleeCount: us, maleeSources: malee.sources || [] };
+    }
+    if (us - them >= floor && meetsRatio(us, them)) {
+      return { band: "us", shade: shadeFor(us, them), ratio: formatRatio(us, them), maleeCount: us, maleeSources: malee.sources || [] };
+    }
+    return { band: "level", maleeCount: us, maleeSources: malee.sources || [] };
   }
   function buildCell(table, channel, brand, ym) {
     const status = table === "own" ? ownStatus(channel, brand, ym) : publicStatus(channel, brand, ym);
@@ -2404,29 +2472,47 @@ root.innerHTML = html;
   }
   function monthMoves() {
     const current = focusMonth();
-    const previous = shiftMonth(current, -1);
     const moves = [];
     state.data.brands.forEach(function (brand) {
+      if (brand.id === "malee") return;
       [["own", "facebook"], ["own", "tiktok"], ["own", "x"], ["public", "x"], ["public", "pantip"], ["public", "news"]].forEach(function (pair) {
         const cell = buildCell(pair[0], pair[1], brand.id, current);
-        const prev = buildCell(pair[0], pair[1], brand.id, previous);
-        if (cell.status !== "complete" || prev.status !== "complete" || !(prev.count > 0)) return;
-        const diff = cell.count - prev.count;
-        const big = diff * 2 >= prev.count;
-        const drop = (-diff) * 2 >= prev.count;
-        const floor = pair[0] === "public" ? 10 : 3;
-        if (diff >= floor && big) {
-          moves.push({ kind: "boost", table: pair[0], channel: pair[1], brand: brand.id, current: cell.count, previous: prev.count, diff: diff, sources: cell.sources.concat(prev.sources).filter(goodSource) });
-        }
-        if (pair[0] === "own" && brand.id === "malee" && -diff >= 3 && drop) {
-          moves.push({ kind: "quiet", table: "own", channel: pair[1], brand: brand.id, current: cell.count, previous: prev.count, diff: diff, sources: cell.sources.concat(prev.sources).filter(goodSource) });
-        }
+        const cmp = compareToUs(pair[0], pair[1], brand.id, current, cell);
+        if (cmp.band !== "them" && cmp.band !== "us") return;
+        const gap = Math.abs(cell.count - cmp.maleeCount);
+        moves.push({
+          kind: cmp.band === "them" ? "under" : "ahead",
+          table: pair[0],
+          channel: pair[1],
+          brand: brand.id,
+          current: cell.count,
+          malee: cmp.maleeCount,
+          gap: gap,
+          ratio: cmp.ratio,
+          shade: cmp.shade,
+          rose: cell.delta != null && cell.delta > 0,
+          sources: (cell.sources || []).filter(goodSource),
+          maleeSources: (cmp.maleeSources || []).filter(goodSource)
+        });
       });
     });
     moves.sort(function (a, b) {
-      return Math.abs(b.diff) - Math.abs(a.diff) || a.brand.localeCompare(b.brand) || a.channel.localeCompare(b.channel);
+      return b.gap - a.gap || a.brand.localeCompare(b.brand) || a.channel.localeCompare(b.channel);
     });
     return moves;
+  }
+  function latestComparable(table, channel) {
+    let cursor = focusMonth();
+    let guard = 0;
+    while (cursor >= "2024-01" && guard < 36) {
+      if (ownOrPublicStatus(table, channel, "malee", cursor) === "complete") return cursor;
+      cursor = shiftMonth(cursor, -1);
+      guard += 1;
+    }
+    return "";
+  }
+  function ownOrPublicStatus(table, channel, brand, ym) {
+    return table === "own" ? ownStatus(channel, brand, ym) : publicStatus(channel, brand, ym);
   }
   function numButton(display, sources, className) {
     const good = (sources || []).filter(goodSource);
@@ -2436,20 +2522,83 @@ root.innerHTML = html;
   function whenMonth(ym) {
     return '<time class="when" datetime="' + ym + '-01">' + esc(shortMonth(ym)) + "</time>";
   }
+  function channelLabel(table, channel) {
+    if (channel === "x") return table === "own" ? t("x_official") : t("x_public");
+    return channelName(channel);
+  }
   function alertHtml(move) {
     const brand = state.data.brands.find(function (row) { return row.id === move.brand; });
-    const channel = move.channel === "x" ? (move.table === "own" ? t("x_official") : t("x_public")) : channelName(move.channel);
-    const sign = move.diff > 0 ? "+" : "−";
-    const currentBtn = numButton(String(move.current), move.sources, "");
-    const previousBtn = numButton(String(move.previous), move.sources, "");
-    const diffBtn = numButton(sign + Math.abs(move.diff), move.sources, "");
-    const tail = move.kind === "quiet" ? t("alert_quiet") : (move.table === "public" ? t("alert_public") : (brand && brand.us ? t("alert_boost_us") : t("alert_boost_own")));
-    const verb = move.table === "public" ? (state.lang === "th" ? "มีการพูดถึงสาธารณะ" : "got") : (state.lang === "th" ? "โพสต์" : "posted");
-    const sentence = state.lang === "th"
-      ? esc(brand.name) + " " + verb + " " + currentBtn + " บน " + esc(channel) + " ใน " + whenMonth(focusMonth()) + " (" + previousBtn + " ใน " + whenMonth(shiftMonth(focusMonth(), -1)) + ", " + diffBtn + "): " + esc(tail)
-      : esc(brand.name) + " " + verb + " " + currentBtn + " on " + esc(channel) + " in " + whenMonth(focusMonth()) + " (" + previousBtn + " in " + whenMonth(shiftMonth(focusMonth(), -1)) + ", " + diffBtn + "): " + esc(tail);
-    return '<li class="alert-line" data-alert data-kind="' + move.kind + '" data-table="' + move.table + '" data-brand="' + esc(move.brand) + '" data-channel="' + esc(move.channel) + '" data-current="' + move.current + '" data-previous="' + move.previous + '">' +
+    const channel = channelLabel(move.table, move.channel);
+    const month = whenMonth(focusMonth());
+    const theirs = numButton(String(move.current), move.sources, "");
+    const ours = numButton(String(move.malee), move.maleeSources, "");
+    const ratioSources = move.sources.concat(move.maleeSources).filter(goodSource);
+    const ratio = move.ratio ? numButton("×" + move.ratio, ratioSources, "") : "";
+    let sentence = "";
+    if (move.kind === "under" && move.table === "public") {
+      sentence = state.lang === "th"
+        ? esc(brand.name) + " มีการพูดถึง " + theirs + " บน " + esc(channel) + " เทียบกับเรา " + ours + " ใน " + month + (ratio ? " (" + ratio + ")" : "") + ": " + esc(t("alert_under_public"))
+        : esc(brand.name) + " got " + theirs + " " + esc(channel) + " mentions vs our " + ours + " in " + month + (ratio ? " (" + ratio + ")" : "") + ": " + esc(t("alert_under_public"));
+    } else if (move.kind === "under") {
+      sentence = state.lang === "th"
+        ? esc(brand.name) + " โพสต์ " + theirs + " บน " + esc(channel) + " ใน " + month + " เทียบกับเรา " + ours + (ratio ? " (" + ratio + ")" : "") + ": " + esc(t("alert_under_own"))
+        : esc(brand.name) + " posted " + theirs + " on " + esc(channel) + " in " + month + " vs our " + ours + (ratio ? " (" + ratio + ")" : "") + ": " + esc(t("alert_under_own"));
+    } else {
+      sentence = state.lang === "th"
+        ? "เราโพสต์ " + ours + " บน " + esc(channel) + " ใน " + month + " เทียบกับ " + esc(brand.name) + " " + theirs + (ratio ? " (" + ratio + ")" : "") + ": " + esc(t("alert_ahead"))
+        : "We posted " + ours + " on " + esc(channel) + " in " + month + " vs " + esc(brand.name) + " " + theirs + (ratio ? " (" + ratio + ")" : "") + ": " + esc(t("alert_ahead"));
+    }
+    return '<li class="alert-line" data-alert data-kind="' + move.kind + '" data-table="' + move.table + '" data-brand="' + esc(move.brand) + '" data-channel="' + esc(move.channel) + '" data-month="' + focusMonth() + '" data-current="' + move.current + '" data-malee="' + move.malee + '" data-gap="' + move.gap + '" data-ratio="' + esc(move.ratio || "") + '">' +
       brandLogo(brand) + "<p>" + sentence + "</p></li>";
+  }
+  function alertGroup(title, moves) {
+    if (!moves.length) return "<h3>" + esc(title) + "</h3><p>" + esc(t("month_none")) + "</p>";
+    const shown = state.alertAll ? moves : moves.slice(0, 5);
+    const hidden = state.alertAll ? [] : moves.slice(5);
+    let html = "<h3>" + esc(title) + "</h3><ul>" + shown.map(alertHtml).join("") + hidden.map(function (move) {
+      return alertHtml(move).replace('class="alert-line"', 'class="alert-line" hidden');
+    }).join("") + "</ul>";
+    if (moves.length > 5) {
+      html += '<button type="button" class="chip" data-alert-more="1">' + esc(state.alertAll ? t("month_show_less") : t("month_show_all")) + "</button>";
+    }
+    return html;
+  }
+  function countPhrase(count, sources, label) {
+    if (!count) return esc(t("summary_zero")) + " " + esc(label);
+    return numButton(String(count), sources, "") + " " + esc(label);
+  }
+  function monthSummary() {
+    const specs = [
+      ["own", "facebook", channelName("facebook")],
+      ["own", "tiktok", channelName("tiktok")],
+      ["own", "x", t("x_official")],
+      ["own", "instagram", channelName("instagram")],
+      ["public", "x", t("x_public")],
+      ["public", "pantip", channelName("pantip")],
+      ["public", "news", channelName("news")]
+    ];
+    const parts = specs.map(function (spec) {
+      const month = latestComparable(spec[0], spec[1]);
+      if (!month) return "<span>" + esc(spec[2]) + ": " + esc(t("summary_none")) + "</span>";
+      let ahead = 0;
+      let behind = 0;
+      let aheadSources = [];
+      let behindSources = [];
+      state.data.brands.forEach(function (brand) {
+        if (brand.id === "malee") return;
+        const cell = buildCell(spec[0], spec[1], brand.id, month);
+        const cmp = compareToUs(spec[0], spec[1], brand.id, month, cell);
+        if (cmp.band === "them") {
+          ahead += 1;
+          aheadSources = aheadSources.concat(cell.sources || []);
+        } else if (cmp.band === "us") {
+          behind += 1;
+          behindSources = behindSources.concat(cell.sources || []);
+        }
+      });
+      return "<span>" + esc(spec[2]) + " " + whenMonth(month) + ": " + countPhrase(ahead, aheadSources, t("summary_ahead")) + ", " + countPhrase(behind, behindSources, t("summary_behind")) + "</span>";
+    });
+    return '<p class="month-summary">' + parts.join("") + "</p>";
   }
   function monthTable(table, channels) {
     const groups = channels.map(function (channel) {
@@ -2468,12 +2617,13 @@ root.innerHTML = html;
       html += '<tr><th class="brand"><span class="brand-id">' + brandLogo(brand) + "<span>" + esc(brand.name) + (brand.us ? ' <span class="us-tag">' + esc(t("us")) + "</span>" : "") + "</span></span></th>";
       groups.forEach(function (group) {
         const cells = group.months.map(function (ym) { return buildCell(table, group.id, brand.id, ym); });
-        const max = cells.reduce(function (top, cell) { return cell.count > top ? cell.count : top; }, 0);
         cells.forEach(function (cell, index) {
           const ym = group.months[index];
-          const attrs = ' data-month-cell data-table="' + table + '" data-brand="' + esc(brand.id) + '" data-channel="' + esc(group.id) + '" data-month="' + ym + '" data-status="' + cell.status + '" data-count="' + (cell.count == null ? "" : cell.count) + '" data-delta="' + (cell.delta == null ? "" : cell.delta) + '"';
+          const cmp = compareToUs(table, group.id, brand.id, ym, cell);
+          const bandClass = cmp.band === "them" || cmp.band === "us" ? "vs-" + cmp.band + " vs-" + cmp.shade : (cmp.band === "level" ? "vs-level" : "");
+          const attrs = ' data-month-cell data-table="' + table + '" data-brand="' + esc(brand.id) + '" data-channel="' + esc(group.id) + '" data-month="' + ym + '" data-status="' + cell.status + '" data-count="' + (cell.count == null ? "" : cell.count) + '" data-delta="' + (cell.delta == null ? "" : cell.delta) + '" data-band="' + cmp.band + '" data-shade="' + (cmp.shade || "") + '" data-ratio="' + esc(cmp.ratio || "") + '" data-malee="' + (cmp.maleeCount == null ? "" : cmp.maleeCount) + '"';
           if (cell.status === "nodata") {
-            html += "<td" + attrs + '><span class="month-empty">' + esc(t("no_data")) + "</span></td>";
+            html += '<td class="' + bandClass + '"' + attrs + '><span class="month-empty">' + esc(t("no_data")) + "</span></td>";
             return;
           }
           const shown = (cell.status === "partial" ? "≥" : "") + String(cell.count);
@@ -2484,7 +2634,17 @@ root.innerHTML = html;
             delta = numButton(arrow + Math.abs(cell.delta), cell.deltaSources, "month-delta " + cls);
           }
           const partial = cell.status === "partial" ? '<span class="month-partial">' + esc(t("month_partial")) + "</span>" : "";
-          html += '<td style="background:' + heatColor(cell.count, max) + '"' + attrs + ">" + numButton(shown, cell.sources, "month-n") + delta + partial + "</td>";
+          let versus = "";
+          if ((cmp.band === "them" || cmp.band === "us") && cmp.ratio) {
+            versus = numButton((cmp.band === "them" ? "▲ ×" : "▼ ×") + cmp.ratio + " " + t("vs_us"), (cell.sources || []).concat(cmp.maleeSources || []), "month-vs");
+          } else if (cmp.band === "them" && cmp.maleeCount === 0) {
+            versus = numButton("▲ " + t("malee_zero"), cmp.maleeSources, "month-vs");
+          } else if (cmp.band === "us" && cell.count === 0) {
+            versus = numButton("▼ " + t("they_zero"), cell.sources, "month-vs");
+          } else if (cmp.maleeStatus === "nodata") {
+            versus = '<span class="month-note">' + esc(t("no_compare")) + "</span>";
+          }
+          html += '<td class="' + bandClass + '"' + attrs + ">" + numButton(shown, cell.sources, "month-n") + delta + versus + partial + "</td>";
         });
       });
       html += "</tr>";
@@ -2494,24 +2654,15 @@ root.innerHTML = html;
   }
   function monthSection() {
     const moves = monthMoves();
-    const shown = state.alertAll ? moves : moves.slice(0, 5);
-    const hidden = state.alertAll ? [] : moves.slice(5);
     const sixOn = state.monthSpan === "all" ? "" : " on";
     const allOn = state.monthSpan === "all" ? " on" : "";
     const six = state.lang === "th"
       ? '<span class="formula">6</span> ' + esc(t("month_six_rest"))
       : esc(t("month_six_pre")) + ' <span class="formula">6</span> ' + esc(t("month_six_rest"));
-    let alerts = "";
-    if (!moves.length) alerts = "<p>" + esc(t("month_none")) + "</p>";
-    else {
-      alerts = "<ul>" + shown.map(alertHtml).join("") + hidden.map(function (move) {
-        return alertHtml(move).replace('class="alert-line"', 'class="alert-line" hidden');
-      }).join("") + "</ul>";
-      if (moves.length > 5) {
-        alerts += '<button type="button" class="chip" data-alert-more="1">' + esc(state.alertAll ? t("month_show_less") : t("month_show_all")) + "</button>";
-      }
-    }
+    const alerts = alertGroup(t("under_title"), moves.filter(function (move) { return move.kind === "under"; })) +
+      alertGroup(t("ahead_title"), moves.filter(function (move) { return move.kind === "ahead"; }));
     return '<section id="month-board"><h2>' + esc(t("month_title")) + "</h2>" +
+      monthSummary() +
       alerts +
       '<p class="formula">' + esc(t("month_rule")) + "</p>" +
       '<div class="chips"><button type="button" class="chip' + sixOn + '" data-month-span="six">' + six + '</button>' +
@@ -2530,9 +2681,11 @@ root.innerHTML = html;
         { id: "pantip", label: channelName("pantip") },
         { id: "news", label: channelName("news") }
       ]) +
-      '<p class="month-legend"><span><i class="swatch heat"></i>' + esc(t("legend_less")) + " → " + esc(t("legend_more")) + "</span>" +
-      '<span><i class="swatch hatch"></i>' + esc(t("no_data")) + "</span>" +
-      "<span>▲ + / ▼ −</span><span>≥ " + esc(t("month_partial")) + "</span></p></section>";
+      '<p class="month-legend"><span><i class="swatch them"></i>' + esc(t("legend_them")) + "</span>" +
+      '<span><i class="swatch us"></i>' + esc(t("legend_us")) + "</span>" +
+      '<span><i class="swatch level"></i>' + esc(t("legend_level")) + "</span>" +
+      '<span><i class="swatch hatch"></i>' + esc(t("legend_hatch")) + "</span>" +
+      "<span>" + esc(t("legend_partial")) + "</span></p></section>";
   }
   function spanLabel(span) {
     if (span === "all") return esc(t("window_all"));
