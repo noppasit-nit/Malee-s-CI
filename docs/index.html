@@ -7,37 +7,41 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap">
 </head>
 <body>
   <a class="skip" href="#app">Skip to content</a>
+  <div class="accent"></div>
   <header>
     <div class="wrap">
       <div class="top">
-        <div>
-          <p class="eyebrow" data-i18n="eyebrow"></p>
+        <div class="brand">
           <h1>Malee's CI</h1>
-          <p class="sub" data-i18n="tagline"></p>
+          <span data-i18n="eyebrow"></span>
         </div>
-        <div class="lang" role="group" aria-label="Language">
-          <button type="button" id="lang-en" aria-pressed="true">EN</button>
-          <button type="button" id="lang-th" aria-pressed="false">TH</button>
+        <div class="tools">
+          <span class="date"><time class="when" id="collected-date"></time> <span class="literal" id="tz"></span></span>
+          <div class="seg" id="score-switch" role="group" aria-label="Sentiment view">
+            <button type="button" data-score-mode="with" data-i18n="score_with" aria-pressed="true"></button>
+            <button type="button" data-score-mode="without" data-i18n="score_without" aria-pressed="false"></button>
+          </div>
+          <button type="button" class="ghost" id="filters-toggle" aria-expanded="false" aria-controls="filter-panel" data-i18n="filters"></button>
+          <div class="seg lang" role="group" aria-label="Language">
+            <button type="button" id="lang-en" aria-pressed="true">EN</button>
+            <button type="button" id="lang-th" aria-pressed="false">TH</button>
+          </div>
         </div>
       </div>
-      <p class="collected"><span data-i18n="collected"></span> <time class="when" id="collected-date"></time> <span class="literal" id="tz"></span></p>
       <nav class="tabs" id="tabs">
         <button type="button" data-tab="overview" data-i18n="tab_overview"></button>
-        <button type="button" data-tab="sentiment" data-i18n="tab_sentiment"></button>
+        <button type="button" data-tab="scores" data-i18n="tab_scores"></button>
         <button type="button" data-tab="feed" data-i18n="tab_feed"></button>
         <button type="button" data-tab="campaigns" data-i18n="tab_campaigns"></button>
-        <button type="button" data-tab="timeline" data-i18n="tab_timeline"></button>
-        <button type="button" data-tab="prices" data-i18n="tab_prices"></button>
         <button type="button" data-tab="coverage" data-i18n="tab_coverage"></button>
-        <a href="methods.html" data-i18n="nav_methods"></a>
       </nav>
     </div>
   </header>
-  <div class="filters">
+  <div id="filter-panel" class="filters" hidden>
     <div class="wrap">
       <div class="frow" id="filters"></div>
       <p class="hint" id="range"></p>
@@ -45,11 +49,16 @@
   </div>
   <main id="app" class="wrap">
     <div id="panel-overview">
+      <p class="brief" id="briefing"></p>
+      <p class="view-note" id="presenter-note"></p>
       <section id="scoreboard"></section>
       <section id="summary"></section>
+      <section id="top-posts"></section>
+      <div id="footnotes"></div>
+      <p class="score-rule" id="score-rule"></p>
       <section id="detail"></section>
     </div>
-    <div id="panel-sentiment" hidden>
+    <div id="panel-scores" hidden>
       <section id="sentiment"></section>
     </div>
     <div id="panel-feed" hidden>
@@ -57,19 +66,21 @@
     </div>
     <div id="panel-campaigns" hidden>
       <section id="frequency"></section>
-      <section id="compare"></section>
-    </div>
-    <div id="panel-timeline" hidden>
       <section id="timeline"></section>
-    </div>
-    <div id="panel-prices" hidden>
-      <section id="prices"></section>
     </div>
     <div id="panel-coverage" hidden>
       <section id="coverage"></section>
-      <p class="hint"><a href="methods.html" data-i18n="nav_methods"></a></p>
+      <section id="prices"></section>
     </div>
+    <div id="compare" hidden></div>
   </main>
+  <footer class="site-foot">
+    <div class="wrap">
+      <span data-i18n="collected"></span> <time class="when" id="collected-foot"></time>
+      <span class="literal" id="tz-foot"></span>.
+      <a href="methods.html" data-i18n="nav_methods"></a>
+    </div>
+  </footer>
   <div id="pop" class="src-pop" hidden></div>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>

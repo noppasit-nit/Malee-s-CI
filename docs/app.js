@@ -12,15 +12,16 @@
       nav_sentiment: "Sentiment",
       nav_compare: "Comparison",
       nav_coverage: "Coverage",
-      nav_methods: "Methods",
+      nav_methods: "About the data",
       tab_overview: "Overview",
-      tab_sentiment: "Sentiment",
-      tab_campaigns: "Campaigns and frequency",
+      tab_scores: "Scores",
+      tab_sentiment: "Scores",
+      tab_campaigns: "Campaigns and timeline",
       tab_timeline: "Timeline",
       tab_prices: "Prices",
-      tab_coverage: "Coverage and methods",
-      tab_feed: "Competitor feed",
-      actions_title: "Actions for Malee",
+      tab_coverage: "Sources",
+      tab_feed: "Feed",
+      actions_title: "What to do this week",
       actions_do: "What to do",
       actions_why: "Why",
       score_all: "All posts",
@@ -255,7 +256,29 @@
       top_keep: "Missing counts are left out and are not treated as zero. Public posts kept for the feed are those with a saved image or the top 100 in that window by likes + reposts + replies + quotes.",
       chart_rivals: "Rivals",
       quiet_account: "Quiet in both windows.",
-      kpi: "KPI"
+      kpi: "KPI",
+      fell_most: "fell the most",
+      also_fell: "also fell",
+      rose_most: "rose the most",
+      also_rose: "also rose",
+      brief_none: "No brand score moved against the previous window.",
+      indicative_only: "indicative only",
+      based_on: "based on",
+      items_word: "items",
+      sources_link: "Sources",
+      view_with_note: "Scores include presenter posts; praise for a presenter lifts the score.",
+      view_with_nopraise: "Scores include presenter posts, except celebrity-only praise.",
+      view_without_note: "Scores leave out presenter posts and presenter-only praise.",
+      score_rule: "Score = sentiment 0 to 100. Healthy (provisional) means 60 or above. Watch (provisional) means 40 to 59. Below 40 is at risk (provisional). These bands are a reading aid in this page, not an agreed target.",
+      star_note: "A star means the change is indicative only, because one of the two windows has fewer than 10 items.",
+      decision: "Decision",
+      should_owner: "Should this team take it on now?",
+      owner_label: "Owner",
+      suggested: "suggested",
+      prices_yet: "Prices: no data yet",
+      top_posts_title: "Top posts this window",
+      open_original: "Open original",
+      technical: "Technical detail"
     },
     th: {
       eyebrow: "ข้อมูลคู่แข่ง",
@@ -268,15 +291,16 @@
       nav_sentiment: "ความรู้สึก",
       nav_compare: "เปรียบเทียบ",
       nav_coverage: "ความครอบคลุม",
-      nav_methods: "วิธีเก็บ",
+      nav_methods: "เกี่ยวกับข้อมูล",
       tab_overview: "ภาพรวม",
-      tab_sentiment: "ความรู้สึก",
-      tab_campaigns: "แคมเปญและความถี่",
+      tab_scores: "คะแนน",
+      tab_sentiment: "คะแนน",
+      tab_campaigns: "แคมเปญและไทม์ไลน์",
       tab_timeline: "ไทม์ไลน์",
       tab_prices: "ราคา",
-      tab_coverage: "ความครอบคลุมและวิธีเก็บ",
-      tab_feed: "ฟีดคู่แข่ง",
-      actions_title: "สิ่งที่มาลีควรทำ",
+      tab_coverage: "แหล่งข้อมูล",
+      tab_feed: "ฟีด",
+      actions_title: "สิ่งที่ควรทำสัปดาห์นี้",
       actions_do: "ทำอะไร",
       actions_why: "เพราะอะไร",
       score_all: "ทุกโพสต์",
@@ -511,7 +535,29 @@
       top_keep: "จำนวนที่ไม่มีไม่ถูกนับ และไม่ถูกใส่เป็นศูนย์ โพสต์สาธารณะที่อยู่ในฟีดคือโพสต์ที่มีรูปที่เก็บไว้ หรือ 100 อันดับแรกของช่วงนั้น จากถูกใจ + รีโพสต์ + ตอบกลับ + โควต",
       chart_rivals: "คู่แข่ง",
       quiet_account: "เงียบทั้งสองช่วง",
-      kpi: "ตัวชี้วัด"
+      kpi: "ตัวชี้วัด",
+      fell_most: "ลดมากที่สุด",
+      also_fell: "ก็ลด",
+      rose_most: "เพิ่มมากที่สุด",
+      also_rose: "ก็เพิ่ม",
+      brief_none: "ไม่มีแบรนด์ที่คะแนนขยับจากช่วงก่อน",
+      indicative_only: "ใช้ดูแนวทางเท่านั้น",
+      based_on: "จาก",
+      items_word: "รายการ",
+      sources_link: "แหล่งที่มา",
+      view_with_note: "คะแนนรวมโพสต์พรีเซนเตอร์ คำชมพรีเซนเตอร์ดันคะแนนขึ้น",
+      view_with_nopraise: "คะแนนรวมโพสต์พรีเซนเตอร์ แต่ไม่รวมคำชมเฉพาะตัวพรีเซนเตอร์",
+      view_without_note: "คะแนนไม่รวมโพสต์พรีเซนเตอร์และคำชมเฉพาะพรีเซนเตอร์",
+      score_rule: "คะแนน = ความรู้สึก 0 ถึง 100 ดี (ชั่วคราว) หมายถึง 60 ขึ้นไป เฝ้าระวัง (ชั่วคราว) หมายถึง 40 ถึง 59 ต่ำกว่า 40 คือเสี่ยง (ชั่วคราว) เกณฑ์นี้เป็นตัวช่วยอ่านในหน้านี้ ไม่ใช่เป้าหมายที่ตกลงกันแล้ว",
+      star_note: "ดอกจันหมายถึงส่วนต่างใช้ดูแนวทางเท่านั้น เพราะช่วงใดช่วงหนึ่งมีไม่ถึง 10 รายการ",
+      decision: "การตัดสินใจที่",
+      should_owner: "ทีมนี้ควรลงมือตอนนี้หรือไม่",
+      owner_label: "ผู้รับผิดชอบ",
+      suggested: "วันที่แนะนำ",
+      prices_yet: "ราคา: ยังไม่มีข้อมูล",
+      top_posts_title: "โพสต์เด่นในช่วงนี้",
+      open_original: "เปิดต้นฉบับ",
+      technical: "รายละเอียดทางเทคนิค"
     }
   };
 
@@ -1017,7 +1063,7 @@
       ruleBit + "</p>";
   }
   function applyTab() {
-    ["overview", "sentiment", "feed", "campaigns", "timeline", "prices", "coverage"].forEach(function (id) {
+    ["overview", "scores", "feed", "campaigns", "coverage"].forEach(function (id) {
       const panel = document.getElementById("panel-" + id);
       if (panel) panel.hidden = state.tab !== id;
     });
@@ -1025,7 +1071,7 @@
       button.setAttribute("aria-selected", button.dataset.tab === state.tab ? "true" : "false");
     });
     if (state.tab === "campaigns") drawCharts(state.lastPosts || []);
-    if (state.tab === "sentiment") drawSentimentCharts();
+    if (state.tab === "scores") drawSentimentCharts();
   }
   function windowRows(mode, windowName) {
     return state.data.items.filter(function (item) {
@@ -1052,14 +1098,60 @@
     const rounded = Math.round(value * 10) / 10;
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   }
-  function deltaHtml(cur, prev) {
-    if (cur.score == null || prev.score == null) return nodata();
+  function deltaParts(cur, prev) {
+    if (!cur || !prev || cur.score == null || prev.score == null) return null;
     const diff = cur.score - prev.score;
     const shown = diff === 0 ? "0" : (diff > 0 ? "+" : "−") + String(Math.abs(diff));
     const sources = scoreSources(cur.rows.concat(prev.rows));
-    if (sources.length !== cur.n + prev.n) return nodata();
+    if (sources.length !== cur.n + prev.n) return null;
     const low = (cur.n > 0 && cur.n < LOW_N) || (prev.n > 0 && prev.n < LOW_N);
-    return metric({ display: shown, sources: sources }) + (low ? ' <span class="low">' + esc(t("indicative")) + "</span>" : "");
+    return { diff: diff, shown: shown, sources: sources, low: low };
+  }
+  function deltaHtml(cur, prev) {
+    const part = deltaParts(cur, prev);
+    if (!part) return nodata();
+    return metric({ display: part.shown, sources: part.sources }) + (part.low ? ' <span class="low">' + esc(t("indicative")) + "</span>" : "");
+  }
+  function deltaChip(part) {
+    const cls = "delta " + (part.diff < 0 ? "down" : part.diff > 0 ? "up" : "") + (part.low ? " low" : "");
+    const star = part.low ? ' <span class="star" aria-hidden="true">*</span>' : "";
+    return '<span class="' + cls + '">' + metric({ display: part.shown, sources: part.sources }) + star + "</span>";
+  }
+  function joinNames(models) {
+    const names = models.map(function (row) { return row.brand.name; });
+    if (names.length <= 1) return names[0] || "";
+    if (state.lang === "th") return names.join(" และ ");
+    if (names.length === 2) return names[0] + " and " + names[1];
+    return names.slice(0, -1).join(", ") + ", and " + names[names.length - 1];
+  }
+  function mergedPart(models) {
+    const sources = [];
+    models.forEach(function (row) { row.part.sources.forEach(function (source) { sources.push(source); }); });
+    return { diff: models[0].part.diff, shown: models[0].part.shown, sources: sources, low: models[0].part.low };
+  }
+  function moveSentence(models, mostKey, alsoKey) {
+    const groups = [];
+    models.forEach(function (row) {
+      const key = row.part.diff + (row.part.low ? "*" : "");
+      const last = groups[groups.length - 1];
+      if (last && last.key === key) last.items.push(row);
+      else groups.push({ key: key, items: [row] });
+    });
+    return groups.map(function (group, index) {
+      const part = mergedPart(group.items);
+      const note = part.low ? ", " + t("indicative_only") : "";
+      const verb = index === 0 ? t(mostKey) : t(alsoKey);
+      return esc(joinNames(group.items)) + " " + esc(verb) + " (" + deltaChip(part) + esc(note) + ")";
+    }).join("; ") + ".";
+  }
+  function briefingHtml(models) {
+    const fell = models.filter(function (row) { return row.part && row.part.diff < 0; })
+      .sort(function (a, b) { return a.part.diff - b.part.diff || a.brand.name.localeCompare(b.brand.name); });
+    if (fell.length) return moveSentence(fell, "fell_most", "also_fell");
+    const rose = models.filter(function (row) { return row.part && row.part.diff > 0; })
+      .sort(function (a, b) { return b.part.diff - a.part.diff || a.brand.name.localeCompare(b.brand.name); });
+    if (rose.length) return moveSentence(rose, "rose_most", "also_rose");
+    return esc(t("brief_none"));
   }
   function switchHtml() {
     const withOn = state.scoreMode !== "without";
@@ -1132,71 +1224,115 @@
     const method = "Draft from the collected files. " + (file.note || "");
     return evidencePack(urls, collected, method);
   }
+  function addDays(iso, days) {
+    const parts = String(iso || "").slice(0, 10).split("-");
+    if (parts.length !== 3) return "";
+    const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    if (!Number.isFinite(date.getTime())) return "";
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
   function renderActions(root) {
-    const summary = state.data.summary;
+    const file = state.data.recommendations;
+    const recs = ((file && file.recommendations) || []).slice().sort(function (a, b) {
+      const rank = { high: 0, medium: 1, low: 2 };
+      return (rank[a.severity] == null ? 9 : rank[a.severity]) - (rank[b.severity] == null ? 9 : rank[b.severity]);
+    });
     let html = "<h2>" + esc(t("actions_title")) + "</h2>";
-    if (!summary || !summary.moves) {
+    if (!recs.length) {
       html += "<p>" + nodata() + "</p>";
       root.innerHTML = html;
       return;
     }
-    const moves = summary.moves.filter(function (move) {
-      return (move.brands || []).indexOf("malee") !== -1 && inDates(move.date);
-    });
-    if (!moves.length) {
-      html += "<p>" + nodata() + " " + esc(t("filter_empty")) + "</p>";
-      root.innerHTML = html;
-      return;
-    }
+    const suggested = addDays(state.data.meta.collected_date, 14);
     html += '<div class="actions">';
-    moves.forEach(function (move) {
-      const evidence = (move.evidence || []).filter(goodSource);
-      const link = evidence.length
-        ? '<a class="ev evidence" data-evidence="' + enc(evidence) + '" href="' + esc(evidence[0].url) + '" target="_blank" rel="noopener">' + esc(t("evidence")) + "</a>"
-        : nodata();
-      html += '<article class="action"><h3>' + esc(state.lang === "th" ? move.title_th : move.title_en) + "</h3>" +
-        "<p><strong>" + esc(t("actions_do")) + "</strong> " + esc(state.lang === "th" ? move.then_what_th : move.then_what_en) + "</p>" +
-        "<p><strong>" + esc(t("actions_why")) + "</strong> " + esc(state.lang === "th" ? move.so_what_th : move.so_what_en) + "</p>" +
-        "<p>" + link + "</p></article>";
+    recs.forEach(function (rec, index) {
+      const sources = filePack(file, rec.evidence);
+      const title = state.lang === "th" && rec.title_th ? rec.title_th : (rec.title_en || "");
+      const now = ((rec.actions || {}).now) || [];
+      const owner = [rec.owner_team].concat(rec.support_teams || []).filter(Boolean).join(", ");
+      const question = esc(title) + ". " + esc(t("should_owner"));
+      html += '<article class="action"><h3><span class="formula">' + esc(t("decision")) + " " + String(index + 1) + "</span>. " + question + "</h3>";
+      now.forEach(function (line) {
+        html += "<p class=\"do\">" + sourcedText(line, sources) + "</p>";
+      });
+      html += '<p class="meta">' + esc(t("owner_label")) + ": " + esc(owner || t("no_data")) + ". " + esc(t("suggested")) + " " +
+        (sources.length ? metric({ display: fmtDate(suggested), sources: sources }) : when(suggested)) + "</p>";
+      html += sources.length
+        ? '<p><a class="ev evidence" data-evidence="' + enc(sources) + '" href="' + esc(sources[0].url) + '" target="_blank" rel="noopener">' + esc(t("evidence")) + "</a></p>"
+        : "<p>" + nodata() + "</p>";
+      html += "</article>";
     });
     html += "</div>";
     root.innerHTML = html;
   }
-  function renderBoard() {
-    const root = document.getElementById("scoreboard");
-    const pool = labeledPool(false);
-    const barePool = productPool();
+  function brandModels() {
     const mode = activeMode();
-    let html = switchHtml() + '<div class="board">';
-    selectedBrands().forEach(function (brand) {
+    const pool = mode === "without" ? productPool() : labeledPool(false);
+    return selectedBrands().map(function (brand) {
       const rows = pool.filter(function (item) { return item.brand === brand.id; });
-      const fansOff = barePool.filter(function (item) { return item.brand === brand.id; });
-      const all = healthOf(rows);
-      const bare = healthOf(fansOff);
+      const all = healthOf(labeledPool(false).filter(function (item) { return item.brand === brand.id; }));
+      const bare = healthOf(productPool().filter(function (item) { return item.brand === brand.id; }));
       const headline = mode === "without" ? bare : all;
-      const headlineKind = mode === "without" ? "nofan" : "all";
-      const band = bandOf(headline.n < LOW_N ? null : headline.score);
-      const indicative = headline.n > 0 && headline.n < LOW_N;
       const curWin = healthOf(windowRows(mode, "current").filter(function (item) { return item.brand === brand.id; }));
       const prevWin = healthOf(windowRows(mode, "previous").filter(function (item) { return item.brand === brand.id; }));
-      html += '<article class="bcard' + (brand.us ? " us" : "") + (indicative ? " indicative" : "") + '" data-brand-card="' + esc(brand.id) + '">' +
-        '<div class="bhead"><strong>' + esc(brand.name) + "</strong>" + (brand.us ? '<span class="pill active">' + esc(t("us")) + "</span>" : "") + "</div>" +
-        gauge(headline.score, indicative || headline.score == null) +
-        '<div class="scoreline">' + scoreButton(headline, brand.id, headlineKind) +
-        (indicative ? '<span class="low">' + esc(t("indicative")) + "</span>" : '<span class="hs ' + band[0] + '">' + esc(band[1]) + "</span>") + "</div>" +
-        '<p class="pair"><span class="k">' + esc(t("score_all")) + "</span> " + scoreButton(all, brand.id, "all") + ' <span class="k">n</span> ' + nButton(all, brand.id, "all") + "</p>" +
-        '<p class="pair"><span class="k">' + esc(t("score_nofan")) + "</span> " + scoreButton(bare, brand.id, "nofan") + ' <span class="k">n</span> ' + nButton(bare, brand.id, "nofan") +
-        (bare.n > 0 && bare.n < LOW_N ? ' <span class="low">' + esc(t("indicative")) + "</span>" : "") + "</p>" +
+      return {
+        brand: brand,
+        rows: rows,
+        all: all,
+        bare: bare,
+        headline: headline,
+        cur: curWin,
+        prev: prevWin,
+        part: deltaParts(curWin, prevWin)
+      };
+    });
+  }
+  function renderBoard() {
+    const root = document.getElementById("scoreboard");
+    const mode = activeMode();
+    const models = brandModels();
+    const brief = document.getElementById("briefing");
+    if (brief) brief.innerHTML = briefingHtml(models);
+    const note = document.getElementById("presenter-note");
+    if (note) {
+      note.textContent = mode === "without"
+        ? t("view_without_note")
+        : (state.praise ? t("view_with_note") : t("view_with_nopraise"));
+    }
+    const rule = document.getElementById("score-rule");
+    if (rule) rule.innerHTML = '<span class="formula">' + esc(t("score_rule")) + "</span>";
+    let html = '<div class="board">';
+    models.forEach(function (model) {
+      const brand = model.brand;
+      const headline = model.headline;
+      const headlineKind = mode === "without" ? "nofan" : "all";
+      const scoreLow = headline.n > 0 && headline.n < LOW_N;
+      const band = bandOf(scoreLow ? null : headline.score);
+      const part = model.part;
+      const low = part ? part.low : false;
+      const sources = scoreSources(headline.rows);
+      const sourceBtn = sources.length === headline.n && headline.n
+        ? '<button type="button" class="src-link ev" data-evidence="' + enc(sources) + '">' + esc(t("sources_link")) + "</button>"
+        : "";
+      html += '<article class="bcard' + (brand.us ? " us" : "") + (low ? " change-low" : "") + '" data-brand-card="' + esc(brand.id) + '"' +
+        ' data-brand-name="' + esc(brand.name) + '" data-delta="' + (part ? String(part.diff) : "") + '" data-low="' + (low ? "1" : "0") + '">' +
+        '<div class="bhead"><strong>' + esc(brand.name) + "</strong>" + (brand.us ? '<span class="us-tag">' + esc(t("us")) + "</span>" : "") + "</div>" +
+        '<div class="num">' + scoreButton(headline, brand.id, headlineKind) + "</div>" +
+        '<div class="row">' +
+        (scoreLow ? '<span class="badge watch">' + esc(t("indicative")) + "</span>" : '<span class="hs ' + band[0] + '">' + esc(band[1]) + "</span>") +
+        (part ? deltaChip(part) : nodata()) +
+        "</div>" +
         splitBar(headline.rows) +
-        '<p class="driver"><span class="k">' + esc(t("driving")) + "</span> " + esc(driverLine(headline.rows)) + "</p>" +
-        '<p class="pair"><span class="k">' + esc(t("vs_period")) + ' <span class="formula">' + esc(t("prev_window")) + "</span></span> " + deltaHtml(curWin, prevWin) +
-        ' <span class="k">n</span> ' + nButton(curWin, brand.id, "win") + ' <span class="k">n</span> ' + nButton(prevWin, brand.id, "prev") + "</p>" +
+        '<p class="meta">' + esc(driverLine(headline.rows)) + " " + esc(t("based_on")) + " " + nButton(headline, brand.id, "items") + " " + esc(t("items_word")) + ". " + sourceBtn + "</p>" +
         "</article>";
     });
     html += "</div>";
-    html += '<ul class="caveats"><li class="caveat">' + esc(t("caveat_x")) + '</li><li class="caveat">' + esc(t("caveat_comments")) + '</li><li class="caveat">' + esc(t("caveat_ads")) + '</li><li class="caveat">' + esc(t("caveat_labels")) + "</li></ul>";
-    html += agreementBar();
     root.innerHTML = html;
+    const notes = document.getElementById("footnotes");
+    if (notes) {
+      notes.innerHTML = '<p class="note"><span class="star">*</span> <span class="caveat">' + esc(t("star_note")) + "</span></p>" + agreementBar();
+    }
   }
   function renderDetail() {
     const root = document.getElementById("detail");
@@ -1528,7 +1664,7 @@ root.innerHTML = html;
     const categoryOptions = ['<option value="all">' + esc(t("all")) + "</option>"].concat(categories.map(function (name) {
       return '<option value="' + esc(name) + '"' + (state.priceCategory === name ? " selected" : "") + ">" + esc(name) + "</option>";
     })).join("");
-    let html = "<h2>" + esc(t("prices_title")) + "</h2><p class=\"hint\">" + esc(t("prices_note")) + "</p>";
+    let html = "<h2>" + esc(t("prices_yet")) + "</h2><p class=\"hint\">" + esc(t("prices_note")) + "</p>";
     html += '<div class="filters-local">' +
       '<label class="fblock"><span class="k">' + esc(t("product")) + '</span><select id="price-product">' + productOptions + "</select></label>" +
       '<label class="fblock"><span class="k">' + esc(t("category")) + '</span><select id="price-category">' + categoryOptions + "</select></label>" +
@@ -1572,7 +1708,7 @@ root.innerHTML = html;
     const mode = activeMode();
     const current = windowRows(mode, "current");
     const previous = windowRows(mode, "previous");
-    let html = "<h2>" + esc(t("sentiment_title")) + "</h2>" + switchHtml() +
+    let html = "<h2>" + esc(t("sentiment_title")) + "</h2>" +
       '<p class="hint">' + esc(t("praise_line")) + "</p>";
     html += agreementBar();
     if (!state.data.sections.sentiment) {
@@ -1926,15 +2062,6 @@ root.innerHTML = html;
       return '<button type="button" class="chip' + (on ? " on" : "") + '" data-' + attr + '="' + esc(value) + '">' + esc(label) + "</button>";
     }
     let html = '<div class="chips">';
-    html += chip("feed-brand", "all", t("all"), state.feedBrand === "all");
-    state.data.brands.forEach(function (brand) {
-      html += chip("feed-brand", brand.id, brand.name, state.feedBrand === brand.id);
-    });
-    html += "</div><div class=\"chips\">";
-    [["all", t("all")], ["facebook", channelName("facebook")], ["tiktok", channelName("tiktok")], ["x", "X"]].forEach(function (pair) {
-      html += chip("feed-plat", pair[0], pair[1], state.feedPlat === pair[0]);
-    });
-    html += "</div><div class=\"chips\">";
     html += chip("feed-window", "current", t("window_current"), state.feedWindow === "current");
     html += chip("feed-window", "previous", t("window_previous"), state.feedWindow === "previous");
     html += chip("feed-window", "all", t("window_all"), state.feedWindow === "all");
@@ -1948,13 +2075,16 @@ root.innerHTML = html;
     const play = item.format === "video" ? '<span class="play" aria-hidden="true"></span>' : "";
     const img = item.image
       ? '<img src="' + esc(item.image) + '" alt="">'
-      : '<span class="ph">' + esc(t("no_image")) + "</span>";
+      : "";
     const cap = item.title || "";
     const long = cap.length > 140;
     const open = state.openCaps[item.id];
     const counts = countBits(item);
+    const media = item.image
+      ? '<a class="fmedia" href="' + esc(item.url) + '" target="_blank" rel="noopener">' + img + play + "</a>"
+      : '<a class="fmedia text-card" href="' + esc(item.url) + '" target="_blank" rel="noopener">' + (cap ? quote(cap, itemSources(item)) : esc(t("no_data"))) + "</a>";
     return '<article class="fcard">' +
-      '<a class="fmedia" href="' + esc(item.url) + '" target="_blank" rel="noopener">' + img + play + "</a>" +
+      media +
       '<div class="fbody"><div class="post-top"><strong>' + esc(brandName(item.brand)) + "</strong>" + when(item.date) +
       "<span>" + esc(channelName(item.channel)) + "</span>" + (fmt ? '<span class="pill">' + esc(fmt) + "</span>" : "") + "</div>" +
       (cap ? '<div class="cap' + (open || !long ? "" : " clamp") + '">' + quote(cap, itemSources(item)) + "</div>" : "") +
@@ -2159,13 +2289,57 @@ root.innerHTML = html;
     root.innerHTML = html;
   }
 
+  function renderTopPosts() {
+    const root = document.getElementById("top-posts");
+    if (!root) return;
+    const posts = state.data.items.filter(function (item) {
+      if (item.kind !== "post") return false;
+      if (item.channel !== "facebook" && item.channel !== "tiktok") return false;
+      if (!state.brands.has(item.brand)) return false;
+      if (state.channel !== "all" && item.channel !== state.channel) return false;
+      if ((item.window || "") !== "current") return false;
+      if (!inDates(item.date)) return false;
+      return !!engagementOf(item);
+    }).sort(function (a, b) {
+      return Number(engagementOf(b).display) - Number(engagementOf(a).display);
+    }).slice(0, 4);
+    let html = "<h2>" + esc(t("top_posts_title")) + "</h2>";
+    if (!posts.length) {
+      root.innerHTML = html + "<p>" + nodata() + "</p>";
+      return;
+    }
+    html += '<div class="feed">';
+    posts.forEach(function (item) {
+      const src = itemSources(item);
+      const cap = item.title || "";
+      const caption = !cap ? esc(t("no_data")) : (!hasMeasurement(cap) ? esc(cap) : (src.length && src.every(goodSource) ? '<span class="ev" data-evidence="' + enc(src) + '">' + esc(cap) + "</span>" : nodata()));
+      const inner = item.image
+        ? '<img src="' + esc(item.image) + '" alt="">'
+        : '<span class="thumb-copy">' + caption + "</span>";
+      html += '<a class="thumb' + (item.image ? "" : " text-card") + '" href="' + esc(item.url) + '" target="_blank" rel="noopener">' +
+        inner + '<span class="thumb-meta">' + esc(brandName(item.brand)) + " · " + esc(channelName(item.channel)) + " " + when(item.date) + "</span></a>";
+    });
+    html += "</div>";
+    root.innerHTML = html;
+  }
   function renderSections() {
     clearCharts();
     paintStatic();
     const collected = document.getElementById("collected-date");
     collected.textContent = fmtDate(state.data.meta.collected_date);
     collected.setAttribute("datetime", String(state.data.meta.collected_date || "").slice(0, 10));
-    document.getElementById("tz").textContent = state.data.meta.timezone || "";
+    const zone = state.data.meta.timezone || "";
+    document.getElementById("tz").textContent = zone;
+    const footDate = document.getElementById("collected-foot");
+    if (footDate) {
+      footDate.textContent = fmtDate(state.data.meta.collected_date);
+      footDate.setAttribute("datetime", String(state.data.meta.collected_date || "").slice(0, 10));
+    }
+    const footZone = document.getElementById("tz-foot");
+    if (footZone) footZone.textContent = zone;
+    document.querySelectorAll("#score-switch [data-score-mode]").forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-score-mode") === activeMode() ? "true" : "false");
+    });
     const range = document.getElementById("range");
     range.innerHTML = esc(t("showing")) + " " + when(state.from) + " – " + when(state.to);
 
@@ -2177,6 +2351,7 @@ root.innerHTML = html;
 
     renderActions(document.getElementById("summary"));
     renderBoard();
+    renderTopPosts();
     renderDetail();
     renderFrequency(postOnly, comments, ads);
     renderActivities(document.getElementById("timeline"));
@@ -2206,12 +2381,14 @@ root.innerHTML = html;
     catch (error) { return; }
     if (!sources || !sources.length) return;
     pop.className = "src-pop";
-    pop.innerHTML = '<div class="pop-h"><strong>' + esc(t("source")) + '</strong><button type="button" class="ghost" id="pop-close">' + esc(t("close")) + "</button></div>" +
+    pop.innerHTML = '<div class="pop-h"><strong>' + esc(t("sources_link")) + '</strong><button type="button" class="ghost" id="pop-close">' + esc(t("close")) + "</button></div>" +
       sources.map(function (source) {
-        return "<article><a href=\"" + esc(source.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(source.url) + "</a>" +
+        const words = String(source.label || "").trim();
+        const title = words ? '<p class="pop-title">' + esc(words.slice(0, 140)) + "</p>" : "";
+        return "<article>" + title +
+          "<p><a href=\"" + esc(source.url) + "\" target=\"_blank\" rel=\"noopener\">" + esc(source.url) + "</a></p>" +
           "<p><span class=\"k\">" + esc(t("collected")) + '</span> <span class="when">' + esc(source.collected_at) + "</span></p>" +
-          "<p><span class=\"k\">" + esc(t("method")) + "</span> " + esc(source.method) + "</p>" +
-          (source.label ? '<p class="muted">' + esc(source.label) + "</p>" : "") +
+          '<p class="muted"><span class="k">' + esc(t("technical")) + "</span> " + esc(t("method")) + ": " + esc(source.method) + "</p>" +
           "</article>";
       }).join("");
     pop.hidden = false;
@@ -2350,6 +2527,15 @@ root.innerHTML = html;
     const box = document.getElementById("mention-q");
     if (box) { box.focus(); box.selectionStart = box.selectionEnd = box.value.length; }
   });
+  const filtersToggle = document.getElementById("filters-toggle");
+  if (filtersToggle) {
+    filtersToggle.addEventListener("click", function () {
+      const panel = document.getElementById("filter-panel");
+      const open = panel.hidden;
+      panel.hidden = !open;
+      filtersToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
   document.getElementById("filters").addEventListener("change", function () {
     readFilters();
     renderSections();

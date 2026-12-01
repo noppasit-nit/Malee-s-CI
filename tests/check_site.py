@@ -176,7 +176,7 @@ def main() -> None:
                     if literal not in allowed_literals:
                         fail(f"unexpected literal on {name}: {literal}")
                 if lang == "en":
-                    if "Actions for Malee" not in report["summary"]:
+                    if "What to do this week" not in report["summary"]:
                         fail("English actions heading missing")
                     height = page.evaluate("() => document.documentElement.scrollHeight")
                     if width >= 1200 and height > 1700:
@@ -188,7 +188,7 @@ def main() -> None:
                     if report["lang"] != "en":
                         fail("html lang was not en")
                 else:
-                    if "สิ่งที่มาลีควรทำ" not in report["summary"]:
+                    if "สิ่งที่ควรทำสัปดาห์นี้" not in report["summary"]:
                         fail("Thai actions heading missing")
                     if "ไม่มีข้อมูล" not in report["prices"]:
                         fail("Thai price no-data state missing")
@@ -245,38 +245,77 @@ def main() -> None:
                     fail(f"sentiment n check failed on {name}: {sentiment}")
                 if lang == "en" and width == 1280:
                     def read_score(kind):
-                        return page.locator(f'button[data-brand="if"][data-score="{kind}"]').first.inner_text().strip()
+                        return page.locator(f'#scoreboard button[data-brand="if"][data-score="{kind}"]').first.inner_text().strip()
+                    def headline_agrees():
+                        data = page.evaluate(
+                            """() => ({
+                              brief: document.getElementById('briefing').innerText,
+                              cards: [...document.querySelectorAll('#scoreboard [data-delta]')].map((el) => ({
+                                name: el.dataset.brandName,
+                                delta: el.dataset.delta,
+                                low: el.dataset.low
+                              }))
+                            })"""
+                        )
+                        brief = data["brief"]
+                        for card in data["cards"]:
+                            if card["delta"] == "":
+                                continue
+                            delta = int(card["delta"])
+                            if delta >= 0:
+                                if card["name"] in brief:
+                                    fail(f"headline names a brand that did not fall: {card['name']} {brief}")
+                                continue
+                            if card["name"] not in brief or str(abs(delta)) not in brief:
+                                fail(f"headline missed {card['name']} {delta}: {brief}")
+                            if card["low"] == "1" and "indicative" not in brief.lower():
+                                fail(f"headline hid an indicative fall for {card['name']}: {brief}")
+                    page.locator("#filters-toggle").click()
+                    page.wait_for_timeout(150)
+                    headline_agrees()
                     all_before = read_score("all")
+                    page.locator('#score-switch [data-score-mode="without"]').click()
+                    page.wait_for_timeout(250)
                     nofan_before = read_score("nofan")
+                    headline_agrees()
+                    page.locator('#score-switch [data-score-mode="with"]').click()
+                    page.wait_for_timeout(200)
                     page.locator("#presenter").uncheck()
                     page.wait_for_timeout(250)
                     all_after = read_score("all")
-                    nofan_after = read_score("nofan")
                     if all_before == all_after:
                         fail(f"all-posts score did not change when fan posts were excluded: {all_before}")
+                    page.locator('#score-switch [data-score-mode="without"]').click()
+                    page.wait_for_timeout(200)
+                    nofan_after = read_score("nofan")
                     if nofan_before != nofan_after:
                         fail(f"without-fan score changed unexpectedly: {nofan_before} -> {nofan_after}")
-                    for brand in ("malee", "cocomax", "if", "unif", "tipco"):
-                        for kind in ("all", "nofan"):
-                            button = page.locator(f'button[data-brand="{brand}"][data-score="{kind}"]').first
-                            if button.count() == 0:
-                                continue
-                            raw = button.get_attribute("data-evidence") or ""
-                            sources = json.loads(urllib.parse.unquote(raw))
-                            if not sources or not str(sources[0].get("url", "")).startswith("http"):
-                                fail(f"score for {brand} {kind} does not link to items")
+                    page.locator('#score-switch [data-score-mode="with"]').click()
                     page.locator("#presenter").check()
                     page.wait_for_timeout(200)
+                    for brand in ("malee", "cocomax", "if", "unif", "tipco"):
+                        button = page.locator(f'#scoreboard button[data-brand="{brand}"][data-score="all"]').first
+                        raw = button.get_attribute("data-evidence") or ""
+                        sources = json.loads(urllib.parse.unquote(raw))
+                        if not sources or not str(sources[0].get("url", "")).startswith("http"):
+                            fail(f"score for {brand} does not link to items")
                     praise_before = read_score("all")
+                    page.locator('#score-switch [data-score-mode="without"]').click()
+                    page.wait_for_timeout(150)
                     product_before = read_score("nofan")
+                    page.locator('#score-switch [data-score-mode="with"]').click()
+                    page.wait_for_timeout(150)
                     page.locator("#praise").uncheck()
                     page.wait_for_timeout(250)
                     praise_after = read_score("all")
-                    product_after = read_score("nofan")
                     if praise_before == praise_after:
                         fail(f"all-posts score did not change when presenter-only praise was excluded: {praise_before}")
+                    page.locator('#score-switch [data-score-mode="without"]').click()
+                    page.wait_for_timeout(200)
+                    product_after = read_score("nofan")
                     if product_before != product_after:
                         fail(f"product-sentiment score changed unexpectedly: {product_before} -> {product_after}")
+                    page.locator('#score-switch [data-score-mode="with"]').click()
                     page.locator("#praise").check()
                     page.wait_for_timeout(200)
                 for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):
@@ -322,7 +361,7 @@ def main() -> None:
                     fail(f"pilot copy still visible: {phrase}")
             if report["bad"]:
                 fail(f"unsourced number with pilot off: {report['bad'][:5]}")
-            if "Actions for Malee" not in body:
+            if "What to do this week" not in body:
                 fail("dashboard broke when pilot mode was turned off")
             context.close()
 
@@ -335,7 +374,7 @@ def main() -> None:
             report = page.evaluate(SCAN)
             if "No coverage file yet." not in report["coverage"] or "no data" not in report["coverage"]:
                 fail(f"missing coverage file did not render no data: {report['coverage']}")
-            if "Actions for Malee" not in report["summary"]:
+            if "What to do this week" not in report["summary"]:
                 fail("summary disappeared when coverage.csv was removed")
             if report["scrollWidth"] > report["clientWidth"] + 1:
                 fail("overflow after removing coverage")
