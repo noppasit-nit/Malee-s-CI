@@ -75,6 +75,83 @@ SCAN = r"""
 """
 
 
+def js_round(value: float) -> int:
+    import math
+    return math.floor(value + 0.5) if value >= 0 else math.ceil(value - 0.5)
+
+
+def window_scores(payload: dict) -> dict:
+    """Same sentiment formula as the page, for the two labelled windows only."""
+    from datetime import date
+    as_of = date(2026, 11, 30)
+    weights = {"new": 1, "recent": 0.75, "year": 0.4, "old": 0.1, "unk": 0.1}
+
+    def age_of(iso: str):
+        if not iso or len(iso) < 10:
+            return None
+        year, month, day = [int(part) for part in iso[:10].split("-")]
+        return (as_of - date(year, month, day)).days
+
+    def bucket(age):
+        if age is None or age < 0:
+            return "unk"
+        if age <= 7:
+            return "new"
+        if age <= 30:
+            return "recent"
+        if age <= 365:
+            return "year"
+        return "old"
+
+    def value_of(item):
+        label = item.get("label") or {}
+        sentiment = label.get("sentiment")
+        topics = label.get("topics") or []
+        if sentiment == "positive":
+            return 1, 1
+        if sentiment == "negative":
+            return (-2, 2) if "quality complaint" in topics else (-1, 1)
+        if sentiment in ("neutral", "mixed"):
+            return 0, 1
+        return None
+
+    def score(rows):
+        num = den = 0
+        used = 0
+        for item in rows:
+            value = value_of(item)
+            if not value:
+                continue
+            weight = weights[bucket(age_of(item.get("date") or ""))]
+            num += weight * value[0]
+            den += weight * value[1]
+            used += 1
+        if not den:
+            return None, 0
+        return js_round(50 + 50 * num / den), used
+
+    labelled = [item for item in payload["items"] if item.get("label")]
+    out = {}
+    for window in ("previous", "current"):
+        out[window] = {}
+        for brand in payload["brands"]:
+            rows = [
+                item for item in labelled
+                if ((item.get("label") or {}).get("window") or item.get("window")) == window
+                and item.get("brand") == brand["id"]
+            ]
+            without = [
+                item for item in rows
+                if item.get("type") != "fan" and not item.get("presenter")
+                and not item.get("presenter_only") and not (item.get("label") or {}).get("presenter_only")
+            ]
+            out[window][brand["id"]] = {
+                "with_presenter": score(rows),
+                "without_presenter": score(without),
+            }
+    return out
+
+
 def fail(message: str) -> None:
     print("FAIL:", message)
     raise SystemExit(1)
@@ -244,6 +321,62 @@ def main() -> None:
                 if sentiment["count"] < 4 or sentiment["bad"]:
                     fail(f"sentiment n check failed on {name}: {sentiment}")
                 if lang == "en" and width == 1280:
+                    expected = window_scores(payload)
+                    history = payload.get("history") or {}
+                    snaps = history.get("snapshots") or []
+                    if [row.get("month") for row in snaps] != ["2026-10", "2026-11"]:
+                        fail(f"history.json must contain only Oct and Nov 2026: {snaps}")
+                    page.locator('[data-tab="scores"]').click()
+                    page.wait_for_function("() => window.__trendAudit && window.__trendAudit.months.length === 12")
+                    for mode_key, button in (("with_presenter", "with"), ("without_presenter", "without")):
+                        page.locator(f'#score-switch [data-score-mode="{button}"]').click()
+                        page.wait_for_timeout(250)
+                        audit = page.evaluate("() => window.__trendAudit")
+                        if audit["months"] != [
+                            "2026-10", "2026-11", "2026-12", "2027-01", "2027-02", "2027-03",
+                            "2027-04", "2027-05", "2027-06", "2027-07", "2027-08", "2027-09",
+                        ]:
+                            fail(f"trend frame is not Oct 2026–Sep 2027: {audit['months']}")
+                        for brand, series in audit["sentiment"].items():
+                            if series[2:] != [None] * 10:
+                                fail(f"sentiment trend invented a point after Nov for {brand}: {series}")
+                            for index, window in ((0, "previous"), (1, "current")):
+                                want, want_n = expected[window][brand][mode_key]
+                                got = series[index]
+                                got_n = audit["sentimentMeta"][brand][index]["n"]
+                                if got != want or got_n != want_n:
+                                    fail(f"sentiment point {brand} {window} {mode_key} is {got} n={got_n}, evidence says {want} n={want_n}")
+                                snap = snaps[index]["brands"][brand][mode_key]
+                                if snap["score"] != want or snap["n"] != want_n:
+                                    fail(f"history snapshot drifted for {brand} {window} {mode_key}")
+                        if button == "with":
+                            from datetime import date, timedelta
+                            def monday(iso: str) -> str:
+                                day = date.fromisoformat(iso[:10])
+                                return (day - timedelta(days=day.weekday())).isoformat()
+                            collected = [
+                                item for item in payload["items"]
+                                if item.get("kind") == "post" and item.get("date")
+                                and item.get("channel") in ("facebook", "tiktok", "x")
+                            ]
+                            for brand, series in audit["posts"].items():
+                                mine = [item for item in collected if item.get("brand") == brand]
+                                dates = sorted(item["date"] for item in mine)
+                                min_week = monday(dates[0]) if dates else ""
+                                max_week = monday(dates[-1]) if dates else ""
+                                meta = audit["postMeta"][brand]
+                                for week, value, point in zip(audit["weeks"], series, meta):
+                                    count = sum(1 for item in mine if monday(item["date"]) == week)
+                                    in_range = bool(min_week and max_week and min_week <= week <= max_week)
+                                    if not in_range and value is not None:
+                                        fail(f"post trend drew {value} outside the collected range for {brand} {week}")
+                                    if in_range and value != count:
+                                        fail(f"post trend {brand} {week} plotted {value}, file has {count}")
+                                    if not in_range and point.get("count") not in (None,):
+                                        fail(f"post trend kept a count outside range for {brand} {week}")
+                    page.locator('#score-switch [data-score-mode="with"]').click()
+                    page.locator('[data-tab="overview"]').click()
+                    page.wait_for_timeout(200)
                     def read_score(kind):
                         return page.locator(f'#scoreboard button[data-brand="if"][data-score="{kind}"]').first.inner_text().strip()
                     def headline_agrees():

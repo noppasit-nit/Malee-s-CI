@@ -58,3 +58,7 @@ Window: **2026-10-31 to 2026-11-30 (Asia/Bangkok)**. Built 2026-11-30 with free 
   - The IF presenter component in the query set named Xiao Zhan/BounPrem only. The other Fruits Tea pairs entered through hashtags.
   - Unif volume is dominated by one fan push on 6 Nov (160 of 176).
 - **News:** the 7 Malee items use Google News redirect URLs (publisher URL not resolved). Hooninside time zone is not stated.
+
+## history.json
+
+One snapshot per refresh. The file is seeded only with the two labelled windows already collected (1–30 Oct 2026 and 31 Oct–30 Nov 2026), both with collected date 2026-11-30. Each later refresh appends a new snapshot. Do not backfill a month that was not collected. After a year of monthly refreshes the sentiment line has about 12 real points, and any month without a snapshot stays empty.

@@ -278,7 +278,15 @@
       prices_yet: "Prices: no data yet",
       top_posts_title: "Top posts this window",
       open_original: "Open original",
-      technical: "Technical detail"
+      technical: "Technical detail",
+      trend_title: "Trends",
+      trend_sentiment: "Sentiment score over time",
+      trend_posts: "Posts per week in the collected files",
+      trend_note: "Only 2 months of labelled data so far; each refresh adds a point.",
+      trend_layout: "Layout preview: the frame is ready, each refresh fills in real months.",
+      no_data_yet: "no data yet",
+      trend_zero: "0 posts in the collected file this week",
+      trend_range: "Dated posts in this filter run from"
     },
     th: {
       eyebrow: "ข้อมูลคู่แข่ง",
@@ -557,7 +565,15 @@
       prices_yet: "ราคา: ยังไม่มีข้อมูล",
       top_posts_title: "โพสต์เด่นในช่วงนี้",
       open_original: "เปิดต้นฉบับ",
-      technical: "รายละเอียดทางเทคนิค"
+      technical: "รายละเอียดทางเทคนิค",
+      trend_title: "แนวโน้ม",
+      trend_sentiment: "คะแนนความรู้สึกตามเวลา",
+      trend_posts: "โพสต์ต่อสัปดาห์ในไฟล์ที่เก็บมา",
+      trend_note: "ตอนนี้มีป้ายกำกับเพียง 2 เดือน แต่ละครั้งที่รีเฟรชจะเพิ่มหนึ่งจุด",
+      trend_layout: "โครงร่างพร้อมแล้ว แต่ละครั้งที่รีเฟรชจะเติมเดือนที่เป็นข้อมูลจริง",
+      no_data_yet: "ยังไม่มีข้อมูล",
+      trend_zero: "0 โพสต์ในไฟล์ที่เก็บมาในสัปดาห์นี้",
+      trend_range: "โพสต์ที่มีวันที่ในตัวกรองนี้อยู่ตั้งแต่"
     }
   };
 
@@ -593,7 +609,9 @@
     mentionSort: "newest",
     keyword: "",
     sentFocus: "",
-    openCaps: {}
+    openCaps: {},
+    trendChannel: "all",
+    trendCharts: []
   };
 
   const MEASUREMENT = /(?<![A-Za-z0-9])\d+(?![A-Za-z0-9-])/;
@@ -1071,7 +1089,10 @@
       button.setAttribute("aria-selected", button.dataset.tab === state.tab ? "true" : "false");
     });
     if (state.tab === "campaigns") drawCharts(state.lastPosts || []);
-    if (state.tab === "scores") drawSentimentCharts();
+    if (state.tab === "scores") {
+      drawSentimentCharts();
+      drawTrendCharts();
+    }
   }
   function windowRows(mode, windowName) {
     return state.data.items.filter(function (item) {
@@ -1955,6 +1976,371 @@ root.innerHTML = html;
   function option(value, label) {
     return '<option value="' + esc(value) + '"' + (state.mentionSort === value ? " selected" : "") + ">" + esc(label) + "</option>";
   }
+  function trendMonths() {
+    const months = [];
+    const start = new Date(Date.UTC(2026, 9, 1));
+    for (let i = 0; i < 12; i += 1) {
+      const date = new Date(start.getTime());
+      date.setUTCMonth(start.getUTCMonth() + i);
+      months.push(date.toISOString().slice(0, 7));
+    }
+    return months;
+  }
+  function monthLabel(ym) {
+    const parts = ym.split("-");
+    const name = MONTHS[state.lang][Number(parts[1]) - 1] || parts[1];
+    return name + " " + parts[0];
+  }
+  function windowForMonth(ym) {
+    if (ym === "2026-10") return "previous";
+    if (ym === "2026-11") return "current";
+    const snaps = (state.data.history && state.data.history.snapshots) || [];
+    const snap = snaps.find(function (row) { return row.month === ym && row.window; });
+    return snap ? snap.window : "";
+  }
+  function weekMonday(iso) {
+    const parts = String(iso || "").slice(0, 10).split("-");
+    if (parts.length !== 3) return "";
+    const date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    if (!Number.isFinite(date.getTime())) return "";
+    const day = date.getUTCDay();
+    const delta = day === 0 ? 6 : day - 1;
+    date.setUTCDate(date.getUTCDate() - delta);
+    return date.toISOString().slice(0, 10);
+  }
+  function frameWeeks() {
+    const weeks = [];
+    let cursor = weekMonday("2026-10-01");
+    const end = weekMonday("2027-09-30");
+    while (cursor && cursor <= end) {
+      weeks.push(cursor);
+      cursor = addDays(cursor, 7);
+    }
+    return weeks;
+  }
+  function trendPostItems(brandId) {
+    const channel = state.trendChannel || "all";
+    return state.data.items.filter(function (item) {
+      if (item.kind !== "post" || item.brand !== brandId || !item.date) return false;
+      if (channel === "all") return item.channel === "facebook" || item.channel === "tiktok" || item.channel === "x";
+      return item.channel === channel;
+    });
+  }
+  function clearTrendCharts() {
+    (state.trendCharts || []).forEach(function (chart) { chart.destroy(); });
+    state.trendCharts = [];
+  }
+  function openSourcesAt(sources, x, y) {
+    if (!sources || !sources.length || !sources.every(goodSource)) return;
+    let probe = document.getElementById("src-probe");
+    if (!probe) {
+      probe = document.createElement("button");
+      probe.id = "src-probe";
+      probe.type = "button";
+      probe.setAttribute("tabindex", "-1");
+      probe.style.position = "fixed";
+      probe.style.width = "1px";
+      probe.style.height = "1px";
+      probe.style.opacity = "0";
+      probe.style.pointerEvents = "none";
+      document.body.appendChild(probe);
+    }
+    probe.dataset.evidence = enc(sources);
+    probe.style.left = Math.max(8, x) + "px";
+    probe.style.top = Math.max(8, y) + "px";
+    showPop(probe, true);
+  }
+  function renderTrends() {
+    const root = document.getElementById("trends");
+    if (!root) return;
+    clearTrendCharts();
+    const chips = [["all", t("all")], ["facebook", channelName("facebook")], ["tiktok", channelName("tiktok")], ["x", "X"]].map(function (pair) {
+      const on = (state.trendChannel || "all") === pair[0] ? " on" : "";
+      return '<button type="button" class="chip' + on + '" data-trend-channel="' + esc(pair[0]) + '">' + esc(pair[1]) + "</button>";
+    }).join("");
+    root.innerHTML = "<h2>" + esc(t("trend_title")) + "</h2>" +
+      '<p class="formula">' + esc(t("trend_layout")) + "</p>" +
+      '<article class="card trend-card"><h3>' + esc(t("trend_sentiment")) + "</h3>" +
+      '<p class="formula">' + esc(t("trend_note")) + "</p>" +
+      '<div class="cv"><canvas id="trend-sentiment"></canvas></div></article>' +
+      '<article class="card trend-card"><h3>' + esc(t("trend_posts")) + "</h3>" +
+      '<div class="chips">' + chips + "</div>" +
+      '<div class="cv"><canvas id="trend-posts"></canvas></div>' +
+      '<p class="hint" id="trend-range"></p></article>';
+  }
+  function shadeEmptyPlugin() {
+    return {
+      id: "shadeEmpty",
+      beforeDatasetsDraw: function (chart) {
+        const area = chart.chartArea;
+        const scale = chart.scales.x;
+        if (!area || !scale) return;
+        const labels = chart.data.labels || [];
+        const ctx = chart.ctx;
+        labels.forEach(function (_label, index) {
+          const empty = chart.data.datasets.every(function (dataset) {
+            const value = dataset.data[index];
+            return value == null;
+          });
+          if (!empty) return;
+          const x = scale.getPixelForTick(index);
+          const next = index + 1 < labels.length ? scale.getPixelForTick(index + 1) : x + (x - scale.getPixelForTick(Math.max(0, index - 1)));
+          const prev = index > 0 ? scale.getPixelForTick(index - 1) : x - (next - x);
+          const left = (prev + x) / 2;
+          const right = (x + next) / 2;
+          ctx.save();
+          ctx.fillStyle = "rgba(27, 36, 30, 0.04)";
+          ctx.fillRect(left, area.top, Math.max(1, right - left), area.bottom - area.top);
+          ctx.beginPath();
+          ctx.setLineDash([2, 3]);
+          ctx.strokeStyle = "rgba(91, 103, 95, 0.7)";
+          ctx.lineWidth = 1.5;
+          ctx.arc(x, (area.top + area.bottom) / 2, 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+    };
+  }
+  function drawTrendCharts() {
+    clearTrendCharts();
+    if (typeof Chart === "undefined") return;
+    const sentimentCanvas = document.getElementById("trend-sentiment");
+    const postsCanvas = document.getElementById("trend-posts");
+    if (!sentimentCanvas || !postsCanvas) return;
+    const mode = activeMode();
+    const modeKey = mode === "without" ? "without_presenter" : "with_presenter";
+    const months = trendMonths();
+    const brands = selectedBrands();
+    const sentimentSeries = {};
+    const sentimentMeta = {};
+    brands.forEach(function (brand) {
+      sentimentSeries[brand.id] = [];
+      sentimentMeta[brand.id] = [];
+      months.forEach(function (month) {
+        const windowName = windowForMonth(month);
+        const rows = windowName ? windowRows(mode, windowName).filter(function (item) { return item.brand === brand.id; }) : [];
+        const health = healthOf(rows);
+        if (!health.n || health.score == null) {
+          sentimentSeries[brand.id].push(null);
+          sentimentMeta[brand.id].push({ month: month, score: null, n: 0, low: false, sources: [] });
+          return;
+        }
+        const sources = scoreSources(health.rows);
+        sentimentSeries[brand.id].push(sources.length === health.n ? health.score : null);
+        sentimentMeta[brand.id].push({
+          month: month,
+          score: sources.length === health.n ? health.score : null,
+          n: health.n,
+          low: health.n < LOW_N,
+          sources: sources
+        });
+      });
+    });
+    const sentimentChart = new Chart(sentimentCanvas, {
+      type: "line",
+      plugins: [shadeEmptyPlugin()],
+      data: {
+        labels: months.map(monthLabel),
+        datasets: brands.map(function (brand) {
+          const color = brand.color || "#0c7a43";
+          return {
+            label: brand.name,
+            data: sentimentSeries[brand.id],
+            meta: sentimentMeta[brand.id],
+            borderColor: color,
+            backgroundColor: color,
+            borderWidth: brand.us ? 3 : 1.5,
+            spanGaps: false,
+            tension: 0,
+            pointRadius: function (ctx) {
+              const point = sentimentMeta[brand.id][ctx.dataIndex];
+              return point && point.score != null ? (point.low ? 6 : 4) : 0;
+            },
+            pointHoverRadius: 7,
+            pointBackgroundColor: function (ctx) {
+              const point = sentimentMeta[brand.id][ctx.dataIndex];
+              if (!point || point.score == null) return "transparent";
+              return point.low ? "#fff" : color;
+            },
+            pointBorderColor: color,
+            pointBorderWidth: 2
+          };
+        })
+      },
+      options: trendOptions(function (ctx) {
+        const point = ctx.dataset.meta[ctx.dataIndex];
+        if (!point || point.score == null) return t("no_data_yet");
+        return ctx.dataset.label + ": " + point.score + (point.low ? " (" + t("indicative") + ")" : "") + " · n " + point.n;
+      }, function (event, elements, chart) {
+        if (!elements.length) return;
+        const el = elements[0];
+        const point = chart.data.datasets[el.datasetIndex].meta[el.index];
+        const native = event.native || event;
+        if (point && point.sources && point.sources.length) openSourcesAt(point.sources, native.clientX, native.clientY);
+      })
+    });
+    const weeks = frameWeeks();
+    const postSeries = {};
+    const postMeta = {};
+    const ranges = {};
+    brands.forEach(function (brand) {
+      const posts = trendPostItems(brand.id);
+      const dates = posts.map(function (item) { return item.date; }).filter(Boolean).sort();
+      const min = dates[0] || "";
+      const max = dates[dates.length - 1] || "";
+      ranges[brand.id] = { min: min, max: max };
+      const minWeek = min ? weekMonday(min) : "";
+      const maxWeek = max ? weekMonday(max) : "";
+      postSeries[brand.id] = [];
+      postMeta[brand.id] = [];
+      weeks.forEach(function (week) {
+        const rows = posts.filter(function (item) { return weekMonday(item.date) === week; });
+        const inRange = !!(minWeek && maxWeek && week >= minWeek && week <= maxWeek);
+        const sources = rows.map(function (item) {
+          return { url: item.url, collected_at: item.collected_at, method: item.method, label: String(item.title || "").slice(0, 80) };
+        }).filter(goodSource);
+        if (!inRange) {
+          postSeries[brand.id].push(null);
+          postMeta[brand.id].push({ week: week, count: null, inRange: false, sources: [] });
+          return;
+        }
+        if (rows.length && sources.length !== rows.length) {
+          postSeries[brand.id].push(null);
+          postMeta[brand.id].push({ week: week, count: null, inRange: true, sources: [] });
+          return;
+        }
+        const bounds = [];
+        if (!rows.length && dates.length) {
+          const first = posts.find(function (item) { return item.date === min; });
+          const last = posts.find(function (item) { return item.date === max; });
+          [first, last].forEach(function (item) {
+            if (!item) return;
+            const source = { url: item.url, collected_at: item.collected_at, method: item.method + "; no dated post in this week inside the collected file", label: "measured zero inside the collected span" };
+            if (goodSource(source)) bounds.push(source);
+          });
+        }
+        if (!rows.length && !bounds.length) {
+          postSeries[brand.id].push(null);
+          postMeta[brand.id].push({ week: week, count: null, inRange: true, sources: [] });
+          return;
+        }
+        postSeries[brand.id].push(rows.length);
+        postMeta[brand.id].push({ week: week, count: rows.length, inRange: true, sources: rows.length ? sources : bounds });
+      });
+    });
+    const postsChart = new Chart(postsCanvas, {
+      type: "bar",
+      plugins: [shadeEmptyPlugin()],
+      data: {
+        labels: weeks.map(function (week) {
+          const parts = week.split("-");
+          return Number(parts[2]) + " " + (MONTHS[state.lang][Number(parts[1]) - 1] || "");
+        }),
+        datasets: brands.map(function (brand) {
+          const color = brand.color || "#0c7a43";
+          return {
+            label: brand.name,
+            data: postSeries[brand.id].map(function (value) { return value ? value : null; }),
+            meta: postMeta[brand.id],
+            backgroundColor: color,
+            borderWidth: 0,
+            maxBarThickness: 8
+          };
+        }).concat(brands.map(function (brand) {
+          const color = brand.color || "#0c7a43";
+          return {
+            type: "line",
+            label: brand.name,
+            data: postSeries[brand.id].map(function (value) { return value === 0 ? 0 : null; }),
+            meta: postMeta[brand.id],
+            showLine: false,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            borderColor: color,
+            backgroundColor: "#fff",
+            pointBorderWidth: 2
+          };
+        }))
+      },
+      options: (function () {
+        const options = trendOptions(function (ctx) {
+          const point = ctx.dataset.meta[ctx.dataIndex];
+          if (!point || point.count == null) return ctx.dataset.label + ": " + t("no_data_yet");
+          if (point.count === 0) return ctx.dataset.label + ": " + t("trend_zero");
+          return ctx.dataset.label + ": " + point.count;
+        }, function (event, elements, chart) {
+          if (!elements.length) return;
+          const el = elements[0];
+          const point = chart.data.datasets[el.datasetIndex].meta[el.index];
+          const native = event.native || event;
+          if (point && point.sources && point.sources.length) openSourcesAt(point.sources, native.clientX, native.clientY);
+        }, false);
+        options.plugins.tooltip.filter = function (item) {
+          const dataset = item.chart.data.datasets[item.datasetIndex];
+          const point = dataset.meta[item.dataIndex];
+          if (!point) return false;
+          if (dataset.showLine === false) return point.count === 0;
+          return point.count > 0;
+        };
+        return options;
+      })()
+    });
+    state.trendCharts = [sentimentChart, postsChart];
+    const range = document.getElementById("trend-range");
+    if (range) {
+      const dated = [];
+      brands.forEach(function (brand) { trendPostItems(brand.id).forEach(function (item) { if (item.date) dated.push(item); }); });
+      dated.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      if (dated.length) {
+        const ends = [dated[0], dated[dated.length - 1]].map(function (item) {
+          return { url: item.url, collected_at: item.collected_at, method: item.method, label: item.date };
+        }).filter(goodSource);
+        range.innerHTML = esc(t("trend_range")) + " " + when(dated[0].date) + " – " + when(dated[dated.length - 1].date) +
+          (ends.length ? ' <button type="button" class="src-link ev" data-evidence="' + enc(ends) + '">' + esc(t("sources_link")) + "</button>" : "");
+      } else range.innerHTML = esc(t("no_data_yet"));
+    }
+    const history = state.data.history || {};
+    window.__trendAudit = {
+      mode: modeKey,
+      months: months,
+      sentiment: sentimentSeries,
+      sentimentMeta: sentimentMeta,
+      weeks: weeks,
+      posts: postSeries,
+      postMeta: postMeta,
+      ranges: ranges,
+      channel: state.trendChannel || "all",
+      historyMonths: ((history.snapshots) || []).map(function (row) { return row.month; })
+    };
+  }
+  function trendOptions(labelFor, onClick, stacked) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      spanGaps: false,
+      interaction: { mode: "nearest", intersect: false },
+      onClick: onClick,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            filter: function (item, data) { return data.datasets[item.datasetIndex].showLine !== false; }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: labelFor
+          }
+        }
+      },
+      scales: {
+        x: { stacked: !!stacked, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
+        y: { beginAtZero: true, ticks: { precision: 0 } }
+      }
+    };
+  }
   function drawSentimentCharts() {
     const host = document.getElementById("sent-charts");
     if (!host || typeof Chart === "undefined") return;
@@ -2324,6 +2710,7 @@ root.innerHTML = html;
   }
   function renderSections() {
     clearCharts();
+    clearTrendCharts();
     paintStatic();
     const collected = document.getElementById("collected-date");
     collected.textContent = fmtDate(state.data.meta.collected_date);
@@ -2352,6 +2739,7 @@ root.innerHTML = html;
     renderActions(document.getElementById("summary"));
     renderBoard();
     renderTopPosts();
+    renderTrends();
     renderDetail();
     renderFrequency(postOnly, comments, ads);
     renderActivities(document.getElementById("timeline"));
@@ -2453,6 +2841,8 @@ root.innerHTML = html;
     if (event.target.id === "pop-close") { closePop(); return; }
     const modeBtn = event.target.closest ? event.target.closest("[data-score-mode]") : null;
     if (modeBtn) { state.scoreMode = modeBtn.getAttribute("data-score-mode"); renderSections(); return; }
+    const trendBtn = event.target.closest ? event.target.closest("[data-trend-channel]") : null;
+    if (trendBtn) { state.trendChannel = trendBtn.getAttribute("data-trend-channel") || "all"; state.tab = "scores"; renderSections(); return; }
     const feedBrand = event.target.closest ? event.target.closest("[data-feed-brand]") : null;
     if (feedBrand) { state.feedBrand = feedBrand.getAttribute("data-feed-brand"); renderSections(); return; }
     const feedPlat = event.target.closest ? event.target.closest("[data-feed-plat]") : null;

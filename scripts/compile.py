@@ -1115,6 +1115,7 @@ TRACKED_SOURCES = [
     "checky_results_all.csv",
     "alerts.json",
     "recommendations.json",
+    "history.json",
 ]
 
 
@@ -1129,7 +1130,7 @@ def source_row_count(folder: Path, name: str) -> int:
     if isinstance(data, list):
         return len(data)
     if isinstance(data, dict):
-        for key in ("alerts", "recommendations", "moves"):
+        for key in ("alerts", "recommendations", "moves", "snapshots"):
             value = data.get(key)
             if isinstance(value, list):
                 return len(value)
@@ -1199,6 +1200,8 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
     evidence = read_json(data_dir, "evidence.json", missing)
     alerts = read_json(data_dir, "alerts.json", missing)
     recommendations = read_json(data_dir, "recommendations.json", missing)
+    # history.json is appended by a refresh. This build only copies it. It does not invent months.
+    history = read_json(data_dir, "history.json", missing)
 
     items = build_items(config, tables, warnings)
     labels_on = apply_labels(items, labels, config, warnings)
@@ -1296,6 +1299,7 @@ def compile_data(data_dir: Path, out_path: Path) -> dict:
         "coverage_previous": coverage_previous,
         "alerts": alerts,
         "recommendations": recommendations,
+        "history": history,
         "sections": {
             "summary": bool(summary and summary.get("moves")),
             "activities": bool(activities),

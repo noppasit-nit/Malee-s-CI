@@ -295,6 +295,8 @@ button.feedback { margin-top: 6px; }
 .thumb img { width: 100%; height: 150px; object-fit: cover; display: block; }
 .thumb-copy, .text-card .quote, .text-card .plain { padding: 12px; margin: 0; }
 .thumb-meta { display: block; padding: 8px 12px 12px; font-size: 13px; color: #5B675F; }
+.trend-card { margin: 0 0 16px; min-width: 0; }
+.trend-card .cv { height: 280px; width: 100%; }
 .site-foot { padding: 8px 0 28px; color: #5B675F; font-size: 13px; }
 .site-foot a { color: #0A6B38; }
 #pop { top: auto; }
