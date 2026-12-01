@@ -344,6 +344,94 @@ def month_model(payload: dict) -> tuple[dict, list]:
     return cells, alerts
 
 
+MONTH_ALIGN = r"""
+() => {
+  const tables = [...document.querySelectorAll("#month-board table.month-table")];
+  const clean = (value) => String(value || "").replace(/\s+/g, " ").trim();
+  function shape(table) {
+    const row1 = [...table.tHead.rows[0].cells];
+    const total = row1.reduce((sum, cell) => sum + cell.colSpan, 0);
+    const bodies = [...table.tBodies[0].rows].map((row) => row.cells.length);
+    return { total, bodies, row2: table.tHead.rows[1].cells.length };
+  }
+  function under(table, groupText, monthText, brandText) {
+    const group = [...table.tHead.rows[0].cells].find((cell) => clean(cell.innerText) === groupText);
+    if (!group) return { error: "missing group " + groupText };
+    const box = group.getBoundingClientRect();
+    const header = [...table.tHead.rows[1].cells].find((cell) => {
+      if (clean(cell.innerText) !== monthText) return false;
+      const b = cell.getBoundingClientRect();
+      const mid = (b.left + b.right) / 2;
+      return mid >= box.left - 1 && mid <= box.right + 1;
+    });
+    if (!header) return { error: "missing " + monthText + " under " + groupText };
+    const mid = (header.getBoundingClientRect().left + header.getBoundingClientRect().right) / 2;
+    const row = [...table.tBodies[0].rows].find((entry) => clean(entry.cells[0].innerText).includes(brandText));
+    if (!row) return { error: "missing brand " + brandText };
+    const cell = [...row.cells].find((entry) => {
+      const b = entry.getBoundingClientRect();
+      return mid >= b.left - 1 && mid <= b.right + 1;
+    });
+    if (!cell) return { error: monthText + " is not over a " + brandText + " cell" };
+    return {
+      count: cell.dataset.count || "",
+      month: cell.dataset.month || "",
+      brand: cell.dataset.brand || "",
+      channel: cell.dataset.channel || "",
+      label: clean(header.innerText)
+    };
+  }
+  return {
+    tables: tables.map(shape),
+    checks: [
+      under(tables[0], "Facebook", "Oct 26", "Malee"),
+      under(tables[0], "Facebook", "Nov 26", "Malee"),
+      under(tables[0], "TikTok", "Nov 26", "Tipco"),
+      under(tables[1], "Public X", "Nov 26", "IF"),
+      under(tables[1], "Public X", "Oct 26", "IF")
+    ],
+    alerts: [...document.querySelectorAll("#month-board [data-alert]")].map((el) => clean(el.innerText))
+  };
+}
+"""
+
+SPOT_MONTHS = (
+    ("own", "malee", "facebook", "2026-10", 13),
+    ("own", "malee", "facebook", "2026-11", 5),
+    ("own", "tipco", "tiktok", "2026-11", 11),
+    ("public", "if", "x", "2026-11", 457),
+    ("public", "if", "x", "2026-10", 59),
+)
+
+
+def assert_month_alignment(page, payload: dict, where: str) -> None:
+    cells, _alerts = month_model(payload)
+    report = page.evaluate(MONTH_ALIGN)
+    for index, table in enumerate(report["tables"]):
+        if any(count != table["total"] for count in table["bodies"]):
+            fail(f"month header columns do not match the body on {where} table {index}: {table}")
+        if table["row2"] != table["total"]:
+            fail(f"month label row is missing the brand column on {where} table {index}: {table}")
+    if len(report["checks"]) != len(SPOT_MONTHS):
+        fail(f"month alignment probe failed on {where}: {report['checks']}")
+    for probe, key in zip(report["checks"], SPOT_MONTHS):
+        table, brand, channel, month, number = key
+        if probe.get("error"):
+            fail(f"month header misaligned on {where}: {probe}")
+        file_count = cells[(table, brand, channel, month)]["count"]
+        if file_count != number:
+            fail(f"file count for {brand} {channel} {month} is {file_count}, expected {number}")
+        if probe.get("month") != month or probe.get("count") != str(number) or probe.get("brand") != brand or probe.get("channel") != channel:
+            fail(f"cell under the month header is wrong on {where}: {probe} vs {key}")
+    oct_label = report["checks"][0]["label"]
+    nov_label = report["checks"][1]["label"]
+    if not report["alerts"]:
+        fail(f"no alert lines to compare with month labels on {where}")
+    for text in report["alerts"]:
+        if oct_label not in text or nov_label not in text:
+            fail(f"alert does not use the table's month labels ({oct_label}, {nov_label}) on {where}: {text}")
+
+
 def main() -> None:
     compile_site()
     payload = json.loads((DOCS / "data.json").read_text(encoding="utf-8"))
@@ -627,6 +715,7 @@ def main() -> None:
                             public_if = expected_cells[("public", "if", "x", "2026-11")]
                             if own_if["count"] not in (None, 0) or not public_if["count"] or own_if["count"] == public_if["count"]:
                                 fail(f"public X leaked into own posts: own {own_if} public {public_if}")
+                            assert_month_alignment(page, payload, "1280")
                             page.locator('[data-trend-channel="tiktok"]').click()
                             page.wait_for_timeout(250)
                             tiktok = page.evaluate("() => window.__trendAudit")
@@ -723,6 +812,12 @@ def main() -> None:
                         fail(f"product-sentiment score changed unexpectedly: {product_before} -> {product_after}")
                     page.locator('#score-switch [data-score-mode="with"]').click()
                     page.locator("#praise").check()
+                    page.wait_for_timeout(200)
+                if lang == "en" and width == 390:
+                    page.locator('[data-tab="scores"]').click()
+                    page.wait_for_timeout(300)
+                    assert_month_alignment(page, payload, "390")
+                    page.locator('[data-tab="overview"]').click()
                     page.wait_for_timeout(200)
                 for section, stem in (("sentiment", "sentiment"), ("timeline", "timeline")):
                     page.evaluate(

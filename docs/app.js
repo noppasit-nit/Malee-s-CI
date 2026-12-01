@@ -2455,13 +2455,13 @@ root.innerHTML = html;
     const groups = channels.map(function (channel) {
       return { id: channel.id, label: channel.label, months: channelMonths(table, channel.id) };
     });
-    let html = '<div class="month-scroll"><table class="month-table"><thead><tr><th class="brand" rowspan="2"></th>';
+    let html = '<div class="month-scroll"><table class="month-table"><thead><tr><th class="brand"></th>';
     groups.forEach(function (group) {
       html += '<th class="group-head" colspan="' + group.months.length + '">' + esc(group.label) + "</th>";
     });
-    html += '</tr><tr>';
+    html += '</tr><tr><th class="brand"></th>';
     groups.forEach(function (group) {
-      group.months.forEach(function (ym) { html += "<th>" + whenMonth(ym) + "</th>"; });
+      group.months.forEach(function (ym) { html += '<th data-col-month="' + ym + '">' + whenMonth(ym) + "</th>"; });
     });
     html += "</tr></thead><tbody>";
     state.data.brands.forEach(function (brand) {
